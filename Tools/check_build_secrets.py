@@ -14,17 +14,17 @@ Usage (from anywhere; Python 3.10+, no packages needed):
 What it looks for:
 
 - Our real secrets, by value: every string field named "...key" (16 characters or more) in this
-  machine's Local/*.json (llm_key.json, stats.json, meshy_key.json and the rest) and every value in
-  Relay/.dev.vars. It searches for each one as UTF-8 and as UTF-16, whole or in part.
+  machine's Local/*.json (llm_key.json, stats.json, billing.json, meshy_key.json and the rest) and
+  every value in Relay/.dev.vars. It searches for each one as UTF-8 and as UTF-16, whole or in part.
   --local <folder> reads the keys from that Local/ folder instead (and Relay/.dev.vars from the
   Relay/ folder next to it), for a checkout with no Local/ of its own, such as a git worktree or
   the deploy worktree that Tools/deploy_itch.py builds in. Nothing is copied out of it.
 - Anything shaped like a key: Anthropic, OpenAI, xAI, Meta, Meshy, Google, GitHub and AWS keys,
   and private keys. The masked example key in errors.json does not match.
 - Files that must never ship: a Local/ folder (llm_key.json holds the keys a tester pasted on the
-  key screen, which the game saves inside the build), any *_key.json, stats.json, switches.json,
-  .dev.vars, .env, .pem and .p12 files, and a Saved/ folder (a test run's logs and save game,
-  with our player id and our machine's paths).
+  key screen, which the game saves inside the build), any *_key.json, stats.json, billing.json,
+  switches.json, .dev.vars, .env, .pem and .p12 files, and a Saved/ folder (a test run's logs and
+  save game, with our player id and our machine's paths).
 
 Where it looks:
 
@@ -88,7 +88,7 @@ SHAPE_NAMES = sorted({label for label, _, _ in PATTERNS})
 CHUNK = 64 * 1024 * 1024
 OVERLAP = 4096  # longer than any needle or key, so a hit across two chunks is still found
 
-SECRET_FILE_NAMES = {"llm_key.json", "stats.json", "switches.json", ".env"}
+SECRET_FILE_NAMES = {"llm_key.json", "stats.json", "billing.json", "switches.json", ".env"}
 SECRET_SUFFIXES = (".pem", ".p12", ".pfx")
 
 
