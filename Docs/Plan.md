@@ -177,6 +177,13 @@ These hold for every task, and for editor work outside the task list too. If one
   - **Touches:** `Relay/src/index.js` (the `/dashboard` route, `ignore_players` in `/stats`), `Relay/src/dashboard.html` (new), `Relay/wrangler.toml` (only if the HTML import needs a rule), `Relay/test/curl-tests.sh`, `Relay/README.md` ("Analytics events", new "Dashboard"), `Tools/analytics_report.py` (the relay's ignore list), `Docs/tasks/T117.md`.
   - **Details:** [Docs/tasks/T117.md](tasks/T117.md)
 
+- [ ] **T130 A dashboard of our API balances**
+  - **Model and effort:** Opus 5.5, high. A new tool that calls six billing APIs, three of them only with admin keys this machine doesn't have yet.
+  - **Depends on:** none. Either machine; it needs no editor and changes no asset.
+  - **Needs:** `Local/leonardo_key.json` and `Local/meshy_key.json` for the live check; the built-in browser, to judge the page. The admin keys for Anthropic, OpenAI and xAI are mine to make later; the task closes without them.
+  - **Touches:** `Tools/balances.py` (new), `Docs/billing.example.json` (new), `Tools/check_build_secrets.py` (only for a key shape it doesn't know), `CLAUDE.md` (the `Tools/` and `Local/` rows), `Docs/tasks/T130.md`.
+  - **Details:** [Docs/tasks/T130.md](tasks/T130.md)
+
 - [ ] **T123 The web, part 1: a spike on the full UE 5.9 release**
   - **Model and effort:** Opus 5.5, high. A spike on a new engine version and platform: it ends in my go for T124 to T128 and my choice of moving the project to 5.9 or building the web from a 5.9 copy.
   - **Depends on:** T112 (done). The PC: Epic's preview builds for the Mac lacked web files. It works in a throwaway copy on 5.9, so it holds no lock and needs no editor in the repo folder.
