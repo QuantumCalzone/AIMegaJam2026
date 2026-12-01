@@ -15,6 +15,9 @@ packaged game. The relay address comes from stats.json's "relay", or else from
                                                         key (prints no key; paste it into
                                                         the Worker's STATS_KEY secret)
 
+On Windows, double-click Tools/analytics.bat: it saves the report to Local/analytics_report.txt
+and opens it.
+
 Other options: --config <path to stats.json>, --relay <address>, --top <n> (rows in the
 long lists, 15 by default). Player ids listed in stats.json's "ignore_players" (our own
 machines) are always left out.
