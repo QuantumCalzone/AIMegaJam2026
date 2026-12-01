@@ -19,8 +19,8 @@ What it looks for:
   --local <folder> reads the keys from that Local/ folder instead (and Relay/.dev.vars from the
   Relay/ folder next to it), for a checkout with no Local/ of its own, such as a git worktree or
   the deploy worktree that Tools/deploy_itch.py builds in. Nothing is copied out of it.
-- Anything shaped like a key: Anthropic, OpenAI, xAI, Meta, Meshy, Google, GitHub and AWS keys,
-  and private keys. The masked example key in errors.json does not match.
+- Anything shaped like a key: Anthropic, OpenAI, xAI, Meta, Meshy, Stability AI, Google, GitHub
+  and AWS keys, and private keys. The masked example key in errors.json does not match.
 - Files that must never ship: a Local/ folder (llm_key.json holds the keys a tester pasted on the
   key screen, which the game saves inside the build), any *_key.json, stats.json, billing.json,
   switches.json, .dev.vars, .env, .pem and .p12 files, and a Saved/ folder (a test run's logs and
@@ -73,6 +73,8 @@ _KEY_SHAPES = [
     ("an xAI API key", rb"xai-", rb"[A-Za-z0-9]{40,}"),
     ("a Meta API key", rb"LLM_", rb"[A-Za-z0-9]{12,}_[A-Za-z0-9]{20,}"),
     ("a Meshy API key", rb"msy_", rb"[A-Za-z0-9]{20,}"),
+    # sk- and exactly 48 letters and digits: Stability AI's shape (and OpenAI's old one).
+    ("a Stability AI key", rb"sk-", rb"[A-Za-z0-9]{48}(?![A-Za-z0-9_\-])"),
     ("a Google API key", rb"AIza", rb"[0-9A-Za-z_\-]{35}"),
     ("a GitHub token", rb"ghp_", rb"[A-Za-z0-9]{36,}"),
     ("a GitHub token", rb"gho_", rb"[A-Za-z0-9]{36,}"),

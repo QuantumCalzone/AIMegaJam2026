@@ -37,6 +37,10 @@ What each service can tell us (checked against each provider's docs on 2026-11-2
              moved its API to pay-as-you-go in dollars; GET /me still reports credits, so if the
              account converts, compare the row with the console.
   Meshy      The credit balance, from GET /v1/balance, with Local/meshy_key.json.
+  Stability  The credit balance (a credit is $0.01), from GET /v1/user/balance, with
+             Local/stability_key.json ({"api_key": "..."}, the Mac's file from T100). Stable Audio
+             made our music and most sounds (T100, T101). The account can go below zero before
+             the API refuses (T100 saw -103), so a negative balance is real.
 
 Local/billing.json holds the admin keys and the balances you noted: copy it from
 Docs/billing.example.json, whose _readme explains each field. Never put an admin key in
@@ -72,6 +76,7 @@ SERVICES = {
     "meta": ("Meta", "the Meta actor", "https://dev.meta.ai/billing"),
     "leonardo": ("Leonardo", "concept art (Tools/art_gen.py)", "https://app.leonardo.ai/api-access"),
     "meshy": ("Meshy", "3D props (Tools/art_gen.py)", "https://www.meshy.ai/settings/api"),
+    "stability": ("Stability AI", "music and sounds (Stable Audio)", "https://platform.stability.ai/account/credits"),
 }
 
 
@@ -129,8 +134,9 @@ def read_json(path: Path) -> dict:
 
 
 def simple_key(local: Path, name: str) -> str:
-    """The key in Local/<name>_key.json ({"key": "..."}, as Tools/art_gen.py reads it), or ''."""
-    return str(read_json(local / f"{name}_key.json").get("key", "")).strip()
+    """The key in Local/<name>_key.json ({"key": "..."} as Tools/art_gen.py reads it, or {"api_key": "..."}), or ''."""
+    data = read_json(local / f"{name}_key.json")
+    return str(data.get("key") or data.get("api_key") or "").strip()
 
 
 def day(s: str) -> dt.date:
@@ -319,7 +325,23 @@ def meshy(local: Path, billing: dict, today: dt.date) -> dict:
     return {"balance": {"amount": credits, "unit": "credits", "kind": "exact", "detail": detail}}
 
 
-CHECKS = {"anthropic": anthropic, "openai": openai, "xai": xai, "meta": meta, "leonardo": leonardo, "meshy": meshy}
+def stability_credits(reply: dict) -> tuple[float, str]:
+    """GET /v1/user/balance -> (credits, a detail line). A credit is one US cent."""
+    credits = float(reply.get("credits") or 0)
+    return credits, f"about {money(credits / 100)}; a credit is $0.01"
+
+
+def stability(local: Path, billing: dict, today: dt.date) -> dict:
+    key = simple_key(local, "stability")
+    if not key:
+        raise NotSetUp("Needs Local/stability_key.json")
+    credits, detail = stability_credits(get_json("https://api.stability.ai/v1/user/balance",
+                                                 {"Authorization": f"Bearer {key}"}))
+    return {"balance": {"amount": credits, "unit": "credits", "kind": "exact", "detail": detail}}
+
+
+CHECKS = {"anthropic": anthropic, "openai": openai, "xai": xai, "meta": meta, "leonardo": leonardo, "meshy": meshy,
+          "stability": stability}
 
 
 def check_all(local: Path, today: dt.date) -> list[dict]:
@@ -350,10 +372,15 @@ def money(x: float) -> str:
     return f"-${-x:,.2f}" if x < 0 else f"${x:,.2f}"
 
 
+def credit_text(x: float) -> str:
+    """Whole credits with commas, or two places for a fractional count."""
+    return f"{x:,.0f}" if x == int(x) else f"{x:,.2f}"
+
+
 def balance_text(b: dict | None) -> str:
     if not b:
         return "-"
-    return money(b["amount"]) if b["unit"] == "USD" else f"{int(b['amount']):,} credits"
+    return money(b["amount"]) if b["unit"] == "USD" else f"{credit_text(b['amount'])} credits"
 
 
 def kind_text(b: dict | None) -> str:
@@ -432,7 +459,7 @@ def card_html(r: dict) -> str:
     b, s = r["balance"], r["spend"]
     parts = [f'<article class="card"><header><h2>{esc(r["name"])}</h2><p class="for">Pays for {esc(r["for"])}</p></header>']
     if b:
-        amount = esc(money(b["amount"])) if b["unit"] == "USD" else f'{int(b["amount"]):,}<span class="unit"> credits</span>'
+        amount = esc(money(b["amount"])) if b["unit"] == "USD" else f'{esc(credit_text(b["amount"]))}<span class="unit"> credits</span>'
         parts.append(f'<p class="value">{amount}</p>'
                      f'<p class="kind"><span class="chip">{esc(kind_text(b).capitalize())}</span> {esc(b["detail"])}</p>')
     if r["state"] == "error":
@@ -591,6 +618,8 @@ def self_test() -> int:
                         "total": {"val": "-1000"}}) == 10.0
     assert leonardo_credits({"user_details": [{"apiPaidTokens": 2310, "apiSubscriptionTokens": None}]})[0] == 2310
     assert meshy_credits({"balance": 60, "monthly_credits": 60, "permanent_credits": 0})[0] == 60
+    assert stability_credits({"credits": -103}) == (-103.0, "about -$1.03; a credit is $0.01")
+    assert [credit_text(x) for x in (2310, -103.0, 12.5)] == ["2,310", "-103", "12.50"]
     for top, step in ((3.2, 2), (3, 1), (0.31, 0.2), (47, 20), (0.004, 0.002), (1200, 500), (7, 2.5)):
         assert nice_step(top) == step, (top, nice_step(top))
     assert [axis_money(v, s) for v, s in ((40, 20), (5, 2.5), (0.4, 0.2), (0.004, 0.002))] == \
