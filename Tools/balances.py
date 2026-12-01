@@ -22,7 +22,8 @@ What each service can tell us (checked against each provider's docs on 2026-11-2
              (sk-ant-admin01-...), made by an organization admin at
              https://platform.claude.com/settings/admin-keys. An individual Console account has
              none until it sets up an organization. The key can also manage the organization's
-             members, workspaces and keys.
+             members, workspaces and keys. Without one (our Console is an individual organization,
+             2026-12-01), the card shows the balance noted in balance_on as it is.
   OpenAI     Spend per day, in US dollars, from the Costs API, and the same estimate. The key is
              an Admin key (sk-admin-...), made by an organization owner at
              https://platform.openai.com/settings/organization/admin-keys. It can also manage
@@ -41,6 +42,9 @@ What each service can tell us (checked against each provider's docs on 2026-11-2
              Local/stability_key.json ({"api_key": "..."}, the Mac's file from T100). Stable Audio
              made our music and most sounds (T100, T101). The account can go below zero before
              the API refuses (T100 saw -103), so a negative balance is real.
+
+For Anthropic and OpenAI, "expiring" in Local/billing.json lists credit grants that run out (a plan's
+promotional credits do, each month): the card shows when, and asks for a new noted balance once one has.
 
 Local/billing.json holds the admin keys and the balances you noted: copy it from
 Docs/billing.example.json, whose _readme explains each field. Never put an admin key in
@@ -197,6 +201,32 @@ def spend_row(conf: dict, daily: dict[dt.date, float], today: dt.date) -> dict:
     return row
 
 
+def noted_row(conf: dict) -> dict:
+    """A balance noted by hand, as it is: with no admin key there is no spend to take away."""
+    since, usd, tops = noted(conf)
+    return {"balance": {
+        "amount": usd + tops, "unit": "USD", "kind": "noted",
+        "detail": f"as noted {since:%b %d}" + (f", with {money(tops)} topped up since" if tops else "")
+                  + "; no admin key, so spend since then isn't taken away",
+    }}
+
+
+def with_expiry(row: dict, conf: dict, today: dt.date) -> dict:
+    """Add the credit grants that expire ("expiring" in billing.json) to the row, and warn once one has."""
+    try:
+        grants = sorted((day(g["date"]), float(g.get("usd", 0)))
+                        for g in conf.get("expiring") or [] if str(g.get("date", "")).strip())
+    except (ValueError, TypeError, KeyError, AttributeError) as e:
+        raise ServiceError(f"expiring in Local/billing.json can't be read ({e})") from None
+    coming = "; ".join(f"{money(usd)} expires {d:%b %d}" for d, usd in grants if d >= today)
+    if coming and row.get("balance"):
+        row["balance"]["detail"] += f"; {coming}"
+    gone = [d for d, _ in grants if d < today]
+    if gone:
+        row["message"] = f"A grant expired on {gone[-1]:%b %d}: note the balance again in Local/billing.json"
+    return row
+
+
 # ---------------------------------------------------------------- the services
 
 def anthropic_daily(pages: list[dict]) -> dict[dt.date, float]:
@@ -216,7 +246,9 @@ def anthropic(local: Path, billing: dict, today: dt.date) -> dict:
     conf = billing.get("anthropic") or {}
     key = str(conf.get("admin_key", "")).strip()
     if not key:
-        raise NotSetUp("Needs an Admin API key (sk-ant-admin...) in Local/billing.json")
+        if not noted(conf):
+            raise NotSetUp("Needs an Admin API key (sk-ant-admin...) or a noted balance in Local/billing.json")
+        return with_expiry(noted_row(conf), conf, today)
     params = {  # with no ending_at, the report runs to now
         "starting_at": utc_midnight(first_day(conf, today)).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "bucket_width": "1d",
@@ -224,7 +256,7 @@ def anthropic(local: Path, billing: dict, today: dt.date) -> dict:
     }
     pages = paged("https://api.anthropic.com/v1/organizations/cost_report", params,
                   {"x-api-key": key, "anthropic-version": "2026-10-21"})
-    return spend_row(conf, anthropic_daily(pages), today)
+    return with_expiry(spend_row(conf, anthropic_daily(pages), today), conf, today)
 
 
 def openai_daily(pages: list[dict]) -> dict[dt.date, float]:
@@ -245,14 +277,16 @@ def openai(local: Path, billing: dict, today: dt.date) -> dict:
     conf = billing.get("openai") or {}
     key = str(conf.get("admin_key", "")).strip()
     if not key:
-        raise NotSetUp("Needs an Admin key (sk-admin-...) in Local/billing.json")
+        if not noted(conf):
+            raise NotSetUp("Needs an Admin key (sk-admin-...) or a noted balance in Local/billing.json")
+        return with_expiry(noted_row(conf), conf, today)
     params = {
         "start_time": str(int(utc_midnight(first_day(conf, today)).timestamp())),
         "bucket_width": "1d",
         "limit": "180",
     }
     pages = paged("https://api.openai.com/v1/organization/costs", params, {"Authorization": f"Bearer {key}"})
-    return spend_row(conf, openai_daily(pages), today)
+    return with_expiry(spend_row(conf, openai_daily(pages), today), conf, today)
 
 
 def xai_balance(reply: dict) -> float:
@@ -614,6 +648,18 @@ def self_test() -> int:
                                                                         {"date": "2026-11-01", "usd": 99}]}
     row = spend_row(conf, {dt.date(2026, 11, 19): 5.0, dt.date(2026, 11, 20): 1.0, today: 2.0}, today)
     assert row["balance"]["amount"] == 57.0 and row["spend"]["today"] == 2.0 and row["spend"]["week"] == 3.0, row
+    plan = {"balance_on": {"date": "2026-12-01", "usd": 100.0},
+            "expiring": [{"date": "2026-12-17", "usd": 60.0}, {"date": "2026-12-09", "usd": 35.5}]}
+    r = anthropic(Path("."), {"anthropic": plan}, dt.date(2026, 12, 1))
+    assert r["balance"]["amount"] == 100.0 and r["balance"]["kind"] == "noted" and "message" not in r, r
+    assert r["balance"]["detail"].endswith("$35.50 expires Dec 09; $60.00 expires Dec 17"), r
+    r = anthropic(Path("."), {"anthropic": plan}, dt.date(2026, 12, 10))
+    assert "Dec 09" in r["message"] and "Dec 09" not in r["balance"]["detail"], r
+    try:
+        anthropic(Path("."), {}, today)
+        raise AssertionError("no key and no noted balance should say what it needs")
+    except NotSetUp:
+        pass
     assert xai_balance({"changes": [{"changeOrigin": "PURCHASE", "amount": {"val": "-1000"}}],
                         "total": {"val": "-1000"}}) == 10.0
     assert leonardo_credits({"user_details": [{"apiPaidTokens": 2310, "apiSubscriptionTokens": None}]})[0] == 2310

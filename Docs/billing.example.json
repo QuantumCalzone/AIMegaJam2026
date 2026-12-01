@@ -1,14 +1,16 @@
 {
-	"_readme": "Copy this file to Local/billing.json (git ignores Local/) for Tools/balances.py (T130). Leave a key empty to skip that service. These are not the keys the game uses: each one reads the account's billing, and each can also manage the account's keys (the Anthropic and OpenAI admin keys its members too), so never put one in Local/llm_key.json, the relay or a build. Where to make each key is in the docstring of Tools/balances.py. Anthropic and OpenAI report spend but no balance, so note a balance you saw in the provider's console in balance_on (the UTC date you saw it, and the amount in US dollars), and list in top_ups only the payments made after you saw it, on or after that date. The script takes away the spend from the start of that UTC day, so its estimate errs low, by at most that day's spend before you looked. xAI's team_id is optional: the script asks the API for the key's team when it is empty. Meta has no billing API, and Leonardo, Meshy and Stability AI report their own balances with their keys in Local/leonardo_key.json, Local/meshy_key.json and Local/stability_key.json.",
+	"_readme": "Copy this file to Local/billing.json (git ignores Local/) for Tools/balances.py (T130). Leave a key empty to skip that service. These are not the keys the game uses: each one reads the account's billing, and each can also manage the account's keys (the Anthropic and OpenAI admin keys its members too), so never put one in Local/llm_key.json, the relay or a build. Where to make each key is in the docstring of Tools/balances.py. Anthropic and OpenAI report spend but no balance, so note a balance you saw in the provider's console in balance_on (the UTC date you saw it, and the amount in US dollars), and list in top_ups only the payments made after you saw it, on or after that date. The script takes away the spend from the start of that UTC day, so its estimate errs low, by at most that day's spend before you looked. With no admin key, a noted balance shows as it is. expiring lists credit grants that run out (a plan's promotional credits), each with the date it expires and the amount left when you looked: the card shows them, and asks for a new balance_on once one has expired. xAI's team_id is optional: the script asks the API for the key's team when it is empty. Meta has no billing API, and Leonardo, Meshy and Stability AI report their own balances with their keys in Local/leonardo_key.json, Local/meshy_key.json and Local/stability_key.json.",
 	"anthropic": {
 		"admin_key": "",
 		"balance_on": {"date": "", "usd": 0},
-		"top_ups": []
+		"top_ups": [],
+		"expiring": []
 	},
 	"openai": {
 		"admin_key": "",
 		"balance_on": {"date": "", "usd": 0},
-		"top_ups": []
+		"top_ups": [],
+		"expiring": []
 	},
 	"xai": {
 		"management_key": "",
