@@ -9,6 +9,8 @@ Usage (from anywhere; Python 3.10+, standard library only):
                                            # worktree has none); the page is written there too
     python Tools/balances.py --self-test   # check the parsers on sample replies, with no call
 
+On Windows, double-click Tools/balances.bat: it runs the script with --open.
+
 Every call only reads, and none costs anything. A service with no key, or one that fails, says
 why in its row; it never stops the others. The script never prints a key.
 
