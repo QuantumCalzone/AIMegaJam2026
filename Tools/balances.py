@@ -28,10 +28,11 @@ What each service can tell us (checked against each provider's docs on 2026-11-2
              an Admin key (sk-admin-...), made by an organization owner at
              https://platform.openai.com/settings/organization/admin-keys. It can also manage
              the organization's members, projects and keys.
-  xAI        The prepaid balance, from the Management API. The key is a management key, made at
-             https://console.x.ai under Settings > Management Keys. team_id is optional: the
-             script asks the API for the key's team when it is empty. The key can also manage
-             the team's API keys.
+  xAI        The prepaid credit left, from the Management API's invoice preview (the credit this
+             billing cycle has, less what its spend has used). The key is a management key, made at
+             https://console.x.ai under Settings > Management Keys, with Billing set to Read only
+             and nothing else. team_id is the id in the console's address; when it is empty, the
+             script asks the API for the key's team (a path that hasn't been tried).
   Meta       Billed after use (at a payment threshold, or monthly), and no API reports usage,
              spend or what is owed, so the row only links the console.
   Leonardo   The API credit balance, from GET /me, with Local/leonardo_key.json. Leonardo has
@@ -60,6 +61,7 @@ import html
 import json
 import math
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -94,12 +96,21 @@ class NotSetUp(Exception):
 
 # ---------------------------------------------------------------- calls and settings
 
-def get_json(url: str, headers: dict[str, str]) -> dict:
+def get_json(url: str, headers: dict[str, str], retries: int = 2) -> dict:
+    """GET a JSON reply. A 429 waits for Retry-After (up to 20 s) and tries again: OpenAI's admin limit
+    (30 calls a minute) counts its own Console's calls too, so a run while that page is open can hit it."""
     req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": UA, **headers})
     try:
         with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
             return json.loads(r.read().decode() or "{}")
     except urllib.error.HTTPError as e:
+        if e.code == 429 and retries > 0:
+            try:
+                wait = min(float(e.headers.get("Retry-After") or 10), 20)
+            except ValueError:
+                wait = 10
+            time.sleep(wait)
+            return get_json(url, headers, retries - 1)
         body = e.read().decode(errors="replace")
         try:
             msg = json.loads(body)
@@ -117,13 +128,15 @@ def get_json(url: str, headers: dict[str, str]) -> dict:
 
 def paged(url: str, params: dict[str, str], headers: dict[str, str]) -> list[dict]:
     """Every page of a list that answers has_more and next_page (Anthropic and OpenAI both do)."""
-    pages = []
+    pages, cursors = [], set()
     while len(pages) < MAX_PAGES:
         page = get_json(url + "?" + urllib.parse.urlencode(params), headers)
         pages.append(page)
-        if not page.get("has_more") or not page.get("next_page"):
+        cursor = str(page.get("next_page") or "")
+        if not page.get("has_more") or not cursor or cursor in cursors:  # a cursor seen before would loop
             break
-        params = {**params, "page": str(page["next_page"])}
+        cursors.add(cursor)
+        params = {**params, "page": cursor}
     return pages
 
 
@@ -289,10 +302,15 @@ def openai(local: Path, billing: dict, today: dt.date) -> dict:
     return with_expiry(spend_row(conf, openai_daily(pages), today), conf, today)
 
 
-def xai_balance(reply: dict) -> float:
-    """The prepaid balance reply -> US dollars. total.val is a string in US cents, and xAI signs it
-    the other way round: a purchase is negative and spend is positive, so credit left is negative."""
-    return -float((reply.get("total") or {}).get("val") or 0) / 100.0
+def xai_credits(reply: dict) -> tuple[float, str]:
+    """The invoice preview reply -> (US dollars of prepaid credit left, a detail line).
+    coreInvoice.prepaidCredits is the credit this billing cycle has and prepaidCreditsUsed what its spend
+    has used so far, each a string in US cents that xAI signs as a credit (negative). The prepaid balance
+    endpoint is no good for this: its total is the sum of top-ups, and spend shows there only later."""
+    inv = reply.get("coreInvoice") or {}
+    cents = lambda f: abs(float((inv.get(f) or {}).get("val") or 0))
+    have, used = cents("prepaidCredits"), cents("prepaidCreditsUsed")
+    return (have - used) / 100.0, f"prepaid credits: {money(have / 100)} this billing cycle, {money(used / 100)} used so far"
 
 
 def xai(local: Path, billing: dict, today: dt.date) -> dict:
@@ -310,8 +328,9 @@ def xai(local: Path, billing: dict, today: dt.date) -> dict:
         team = str(v.get("scopeId") or v.get("teamId") or "").strip()
         if not team:
             raise ServiceError("the key names no team; set team_id in Local/billing.json")
-    reply = get_json(f"https://management-api.x.ai/v1/billing/teams/{urllib.parse.quote(team, safe='')}/prepaid/balance", auth)
-    return {"balance": {"amount": xai_balance(reply), "unit": "USD", "kind": "exact", "detail": "prepaid credits"}}
+    left, detail = xai_credits(get_json(
+        f"https://management-api.x.ai/v1/billing/teams/{urllib.parse.quote(team, safe='')}/postpaid/invoice/preview", auth))
+    return {"balance": {"amount": left, "unit": "USD", "kind": "exact", "detail": detail}}
 
 
 def meta(local: Path, billing: dict, today: dt.date) -> dict:
@@ -660,8 +679,8 @@ def self_test() -> int:
         raise AssertionError("no key and no noted balance should say what it needs")
     except NotSetUp:
         pass
-    assert xai_balance({"changes": [{"changeOrigin": "PURCHASE", "amount": {"val": "-1000"}}],
-                        "total": {"val": "-1000"}}) == 10.0
+    assert xai_credits({"coreInvoice": {"prepaidCredits": {"val": "-380"}, "prepaidCreditsUsed": {"val": "0"}}})[0] == 3.8
+    assert xai_credits({"coreInvoice": {"prepaidCredits": {"val": "-380"}, "prepaidCreditsUsed": {"val": "-120"}}})[0] == 2.6
     assert leonardo_credits({"user_details": [{"apiPaidTokens": 2310, "apiSubscriptionTokens": None}]})[0] == 2310
     assert meshy_credits({"balance": 60, "monthly_credits": 60, "permanent_credits": 0})[0] == 60
     assert stability_credits({"credits": -103}) == (-103.0, "about -$1.03; a credit is $0.01")
