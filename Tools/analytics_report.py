@@ -14,9 +14,11 @@ packaged game. The relay address comes from stats.json's "relay", or else from
     python Tools/analytics_report.py --new-key          write Local/stats.json with a fresh
                                                         key (prints no key; paste it into
                                                         the Worker's STATS_KEY secret)
+    python Tools/analytics_report.py --open            the same, and the report as a page,
+                                                        Local/analytics.html, in the browser
+                                                        (--html writes it without opening it)
 
-On Windows, double-click Tools/analytics.bat: it saves the report to Local/analytics_report.txt
-and opens it.
+On Windows, double-click Tools/analytics.bat: it runs the report with --open.
 
 Other options: --config <path to stats.json>, --relay <address>, --top <n> (rows in the
 long lists, 15 by default). Player ids listed in stats.json's "ignore_players" (our own
@@ -35,6 +37,7 @@ commit this clone hasn't fetched). Everything else is not a release.
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import re
 import secrets
@@ -43,6 +46,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import webbrowser
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -181,10 +185,33 @@ def table(rows: list[list], header: list[str]) -> None:
             print("  " + "  ".join("-" * w for w in widths))
 
 
-def builds_table(events: list[dict]) -> None:
-    """Players, shows and events per build, newest first (by the build's first event), with the releases marked."""
+def analyze(events: list[dict], top: int) -> dict:
+    """Every number the report shows, worked out once for the text and the page."""
+    def f(e: dict, name: str, default=None):
+        return (e.get("fields") or {}).get(name, default)
+
+    d: dict = {"events": len(events), "days": sorted({e["ts"][:10] for e in events})}
+
+    # players, and players and shows per UTC day
+    seen_days: dict[str, set] = defaultdict(set)
+    launches: dict[str, int] = defaultdict(int)
+    day_players: dict[str, set] = defaultdict(set)
+    day_shows: Counter = Counter()
+    for e in events:
+        seen_days[e["player"]].add(e["ts"][:10])
+        day_players[e["ts"][:10]].add(e["player"])
+        if e["event"] == "launch":
+            launches[e["player"]] = max(launches[e["player"]], int(f(e, "launches", 1) or 1))
+        if e["event"] == "show_start":
+            day_shows[e["ts"][:10]] += 1
+    d["players"] = len(seen_days)
+    d["came_back"] = len([p for p in seen_days if launches[p] > 1 or len(seen_days[p]) > 1])
+    d["day_players"] = {k: len(v) for k, v in day_players.items()}
+    d["day_shows"] = dict(day_shows)
+
+    # builds: players, shows and events per build, newest first (by the build's first event)
     players: dict[str, set] = defaultdict(set)
-    shows: dict[str, set] = defaultdict(set)
+    shows_of: dict[str, set] = defaultdict(set)
     count: Counter = Counter()
     first: dict[str, dict] = {}
     last: dict[str, dict] = {}
@@ -192,42 +219,14 @@ def builds_table(events: list[dict]) -> None:
         b = build_of(e)
         players[b].add(e["player"])
         if e["event"] == "show_start":
-            shows[b].add(e["session"])
+            shows_of[b].add(e["session"])
         count[b] += 1
         first.setdefault(b, e)
         last[b] = e
     ref = release_ref()
-    heading("builds" + (f" (release: its commit is on {ref})" if ref else " (release: ? = not in the repo, so git can't tell)"))
-    names = sorted(count, key=lambda b: -first[b]["id"])
-    table(
-        [[b or "(none)", is_release(b, ref), len(players[b]), len(shows[b]), count[b], first[b]["ts"][:10], last[b]["ts"][:10]]
-         for b in names],
-        ["build", "release", "players", "shows", "events", "first seen", "last seen"],
-    )
-
-
-def report(events: list[dict], top: int) -> None:
-    def f(e: dict, name: str, default=None):
-        return (e.get("fields") or {}).get(name, default)
-
-    days = sorted({e["ts"][:10] for e in events})
-    print(f"{len(events)} events" + (f", {days[0]} to {days[-1]} (UTC)" if days else ""))
-
-    # players
-    seen_days: dict[str, set] = defaultdict(set)
-    launches: dict[str, int] = defaultdict(int)
-    for e in events:
-        seen_days[e["player"]].add(e["ts"][:10])
-        if e["event"] == "launch":
-            launches[e["player"]] = max(launches[e["player"]], int(f(e, "launches", 1) or 1))
-    back = [p for p in seen_days if launches[p] > 1 or len(seen_days[p]) > 1]
-    heading("players")
-    table(
-        [["players", len(seen_days)], ["came back (launches over 1, or seen on 2+ days)", len(back)]],
-        ["", "count"],
-    )
-
-    builds_table(events)
+    d["release_ref"] = ref
+    d["builds"] = [[b or "(none)", is_release(b, ref), len(players[b]), len(shows_of[b]), count[b], first[b]["ts"][:10], last[b]["ts"][:10]]
+                   for b in sorted(count, key=lambda b: -first[b]["id"])]
 
     # modes
     starts = [e for e in events if e["event"] == "show_start"]
@@ -237,9 +236,8 @@ def report(events: list[dict], top: int) -> None:
         if e.get("mode") and e["event"] != "launch":
             mode_players[e["mode"]].add(e["player"])
     mode_shows = Counter(e.get("mode") or "(none)" for e in starts)
-    heading("modes")
     names = sorted(set(mode_players) | set(mode_shows), key=lambda m: (-mode_shows.get(m, 0), m))
-    table([[m, len(mode_players.get(m, ())), mode_shows.get(m, 0)] for m in names], ["mode", "players", "shows"])
+    d["modes"] = [[m, len(mode_players.get(m, ())), mode_shows.get(m, 0)] for m in names]
 
     # drop-off: a show is a session with a show_start; its drop-off point is the last phase it sent.
     shows = {e["session"] for e in starts}
@@ -266,14 +264,13 @@ def report(events: list[dict], top: int) -> None:
         else:
             last_phase["(no phase)"] += 1
     mean = {n: sum(v) / len(v) for n, v in order.items()}
-    heading(f"drop-off ({len(shows)} shows, {len(ended)} ended)")
     keys = sorted(reached, key=lambda k: (k[0], mean.get(k[1], 0), k[1]))
-    table([[f"scene {sc}, {ph}", len(reached[(sc, ph)])] for sc, ph in keys], ["phase reached", "shows"])
-    print()
-    results = Counter((str(f(e, "result", "") or "(none)"), str(f(e, "reason", "") or "(none)")) for e in events if e["event"] == "show_end")
-    table([[r, why, n] for (r, why), n in results.most_common()], ["show_end result", "reason", "shows"])
-    print()
-    table([[k, n] for k, n in last_phase.most_common()], ["no show_end: last phase", "shows"])
+    d["shows"], d["ended"] = len(shows), len(ended)
+    d["dropoff"] = [[f"scene {sc}, {ph}", len(reached[(sc, ph)])] for sc, ph in keys]
+    results = Counter((str(f(e, "result", "") or "(none)"), str(f(e, "reason", "") or "(none)"))
+                      for e in events if e["event"] == "show_end")
+    d["results"] = [[r, why, n] for (r, why), n in results.most_common()]
+    d["no_end"] = [[k, n] for k, n in last_phase.most_common()]
 
     # calls
     calls: dict[tuple, list[int]] = defaultdict(lambda: [0, 0, 0, 0])
@@ -282,19 +279,13 @@ def report(events: list[dict], top: int) -> None:
             c = calls[(str(f(e, "provider", "") or "(none)"), str(f(e, "model", "") or "(none)"))]
             for i, name in enumerate(["calls", "failed", "tokens_in", "tokens_out"]):
                 c[i] += int(f(e, name, 0) or 0)
-    heading("calls")
-    table(
-        [[p, m, *v] for (p, m), v in sorted(calls.items(), key=lambda kv: -kv[1][0])],
-        ["provider", "model", "calls", "failed", "tokens in", "tokens out"],
-    )
+    d["calls"] = [[p, m, *v] for (p, m), v in sorted(calls.items(), key=lambda kv: -kv[1][0])]
 
     # errors
-    heading("errors")
     errors = Counter(str(f(e, "kind", "") or "(none)") for e in events if e["event"] == "error")
-    table([[k, n] for k, n in errors.most_common()], ["kind", "count"])
+    d["errors"] = [[k, n] for k, n in errors.most_common()]
 
     # unsupported actions: the most common words, newest first among ties
-    heading("unsupported actions")
     words: Counter = Counter()
     latest: dict[tuple, int] = {}
     for e in events:
@@ -303,14 +294,116 @@ def report(events: list[dict], top: int) -> None:
             words[k] += 1
             latest[k] = e["id"]
     rows = sorted(words.items(), key=lambda kv: (-kv[1], -latest[kv[0]]))[:top]
-    table([[w or "(empty)", src, n] for (w, src), n in rows], ["words", "source", "count"])
-    if len(words) > top:
-        print(f"  ... and {len(words) - top} more (--top)")
+    d["unsupported"] = [[w or "(empty)", src, n] for (w, src), n in rows]
+    d["unsupported_more"] = max(0, len(words) - top)
 
-    off = {e["player"] for e in events if e["event"] == "analytics_off"}
-    if off:
+    d["turned_off"] = len({e["player"] for e in events if e["event"] == "analytics_off"})
+    return d
+
+
+def print_report(d: dict) -> None:
+    days = d["days"]
+    print(f"{d['events']} events" + (f", {days[0]} to {days[-1]} (UTC)" if days else ""))
+    heading("players")
+    table([["players", d["players"]], ["came back (launches over 1, or seen on 2+ days)", d["came_back"]]], ["", "count"])
+    ref = d["release_ref"]
+    heading("builds" + (f" (release: its commit is on {ref})" if ref else " (release: ? = not in the repo, so git can't tell)"))
+    table(d["builds"], ["build", "release", "players", "shows", "events", "first seen", "last seen"])
+    heading("modes")
+    table(d["modes"], ["mode", "players", "shows"])
+    heading(f"drop-off ({d['shows']} shows, {d['ended']} ended)")
+    table(d["dropoff"], ["phase reached", "shows"])
+    print()
+    table(d["results"], ["show_end result", "reason", "shows"])
+    print()
+    table(d["no_end"], ["no show_end: last phase", "shows"])
+    heading("calls")
+    table(d["calls"], ["provider", "model", "calls", "failed", "tokens in", "tokens out"])
+    heading("errors")
+    table(d["errors"], ["kind", "count"])
+    heading("unsupported actions")
+    table(d["unsupported"], ["words", "source", "count"])
+    if d["unsupported_more"]:
+        print(f"  ... and {d['unsupported_more']} more (--top)")
+    if d["turned_off"]:
         heading("turned off")
-        table([["players who turned analytics off", len(off)]], ["", "count"])
+        table([["players who turned analytics off", d["turned_off"]]], ["", "count"])
+
+
+# ---------------------------------------------------------------- the page (--html)
+
+CHART_DAYS_MAX = 120
+
+
+def per_day(counts: dict[str, int], start: dt.date, end: dt.date) -> list[tuple[dt.date, int]]:
+    """A count for every UTC day from start to end, zero where nothing happened."""
+    days = [start + dt.timedelta(days=i) for i in range((end - start).days + 1)]
+    return [(day, counts.get(day.isoformat(), 0)) for day in days]
+
+
+def page_html(d: dict, meta: dict) -> str:
+    """The report as a page: tiles, charts and tables, in the look of Tools/balances.py (Tools/pagekit.py)."""
+    from pagekit import card, column_chart, esc, hbars, page, tiles
+    from pagekit import table as html_table
+
+    days, now = d["days"], meta["now"]
+    today = now.date()
+    start = dt.date.fromisoformat(meta["since"]) if meta["since"] else (dt.date.fromisoformat(days[0]) if days else today)
+    start = min(max(start, today - dt.timedelta(days=CHART_DAYS_MAX - 1)), today)
+    span = f"{days[0]} to {days[-1]} (UTC)" if days else "none"
+    what = ["test events included" if meta["test"] else "real events only"]
+    if meta["build"] is not None:
+        what.append(f"build {meta['build']} alone")
+    if meta["since"]:
+        what.append(f"from {meta['since']} on")
+    if meta["left_out"]:
+        what.append(f"{meta['left_out']:,} events from our own machines left out")
+    sub = (f"Checked {esc(f'{now:%b %d, %Y at %H:%M} UTC')} by <code>Tools/analytics_report.py</code>. "
+           f"{d['events']:,} events, {esc(span)}: {esc(', '.join(what))}.")
+
+    calls = sum(r[2] for r in d["calls"])
+    failed = sum(r[3] for r in d["calls"])
+    tile_rows = [
+        ("Players", f"{d['players']:,}", f"{d['came_back']:,} came back"),
+        ("Shows", f"{d['shows']:,}", f"{d['ended']:,} reached the end"),
+        ("AI calls", f"{calls:,}", f"{failed:,} failed" + (f" ({failed / calls:.1%})" if calls else "")),
+        ("Errors", f"{sum(n for _, n in d['errors']):,}", "of every kind"),
+    ]
+    if d["turned_off"]:
+        tile_rows.append(("Turned stats off", f"{d['turned_off']:,}", "players"))
+
+    caption = f"Per day, {start:%b %d} to {today:%b %d} (UTC)"
+    ended = html_table(["Result", "Reason", "Shows"], d["results"], empty="No show reached its end.")
+    if d["no_end"]:
+        ended += "<h3>Shows that never ended: the last phase they sent</h3>" + html_table(["Last phase", "Shows"], d["no_end"])
+    more = f'<p class="note">And {d["unsupported_more"]:,} more (--top).</p>' if d["unsupported_more"] else ""
+    calls_rows = [[p, m, c, fl, f"{fl / c:.1%}" if c else "-", ti, to] for p, m, c, fl, ti, to in d["calls"]]
+    # Small cards fill the gaps beside the wide ones (grid-auto-flow: dense), so this order reads well
+    # at three columns, at two and at one.
+    cards = [
+        card("Players", column_chart(per_day(d["day_players"], start, today), caption=caption, name="Players per day",
+                                     empty="No players in this time.", head=("Day", "Players"), whole=True),
+             sub="Different players who sent an event that day"),
+        card("Shows", column_chart(per_day(d["day_shows"], start, today), caption=caption, name="Shows per day",
+                                   empty="No shows in this time.", head=("Day", "Shows"), whole=True),
+             sub="Shows started that day"),
+        card("Modes", html_table(["Mode", "Players", "Shows"], d["modes"]), sub="Players who played each mode, and shows started"),
+        card("How far shows got", hbars(d["dropoff"], name="Shows that reached each phase", empty="No show sent a phase."),
+             sub=f"Shows that reached each phase, of {d['shows']:,} started; {d['ended']:,} reached the end", wide=True),
+        card("How shows ended", ended, sub="The result and reason of each show that reached its end"),
+        card("Errors", hbars(d["errors"], name="Errors by kind", empty="No errors."), sub="By kind"),
+        card("Unsupported actions", html_table(["Words", "Source", "Count"], d["unsupported"]) + more,
+             sub="What players asked for that the stage can't do, most common first"),
+        card("AI calls", html_table(["Provider", "Model", "Calls", "Failed", "Failed %", "Tokens in", "Tokens out"], calls_rows,
+                                    numeric=[False, False, True, True, True, True, True]),
+             sub="Per provider and model", wide=True),
+        card("Builds", html_table(["Build", "Release", "Players", "Shows", "Events", "First seen", "Last seen"], d["builds"]),
+             sub="Newest first. A release is a build whose commit is on " + (d["release_ref"] or "main (? when git can't tell)"),
+             wide=True),
+    ]
+    footer = ("A player is an anonymous player id, and a show is a session that sent show_start. The player ids of our own "
+              "machines (ignore_players in <code>Local/stats.json</code>) never count. Days are UTC.")
+    return page("Play stats", sub, tiles(tile_rows) + '<div class="cards">' + "\n".join(cards) + "</div>", footer)
 
 
 def main() -> None:
@@ -323,6 +416,9 @@ def main() -> None:
     ap.add_argument("--relay", default=None, help="relay address (overrides stats.json)")
     ap.add_argument("--top", type=int, default=15, help="rows in the long lists")
     ap.add_argument("--new-key", action="store_true", help="write a stats.json with a fresh key")
+    ap.add_argument("--html", action="store_true",
+                    help="also write the report as a page, analytics.html, next to stats.json (Local/)")
+    ap.add_argument("--open", action="store_true", help="write the page and open it in the browser")
     args = ap.parse_args()
 
     if args.new_key:
@@ -336,8 +432,10 @@ def main() -> None:
     events = fetch_events(relay, key, args.since, args.test)
     # Our own machines' player ids (ignore_players in stats.json) never count.
     kept = [e for e in events if e["player"] not in ignore]
+    left_out = 0
     print(f"relay: {relay}" + ("  (test events included)" if args.test else ""))
     if len(kept) < len(events):
+        left_out = len(events) - len(kept)
         print(f"left out {len(events) - len(kept)} events from the {len(ignore)} ignored players in {args.config.name}")
     events = kept
     if args.build is not None:
@@ -348,7 +446,17 @@ def main() -> None:
             return
         print(f"build: {args.build} alone ({len(one)} of {len(events)} events)")
         events = one
-    report(events, args.top)
+    d = analyze(events, args.top)
+    print_report(d)
+    if args.html or args.open:
+        out = args.config.parent / "analytics.html"
+        meta = {"now": dt.datetime.now(dt.timezone.utc), "since": args.since, "test": args.test,
+                "build": args.build, "left_out": left_out}
+        out.write_text(page_html(d, meta), encoding="utf-8")
+        print()
+        print(f"Page: {out}")
+        if args.open:
+            webbrowser.open(out.resolve().as_uri())
 
 
 if __name__ == "__main__":

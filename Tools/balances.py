@@ -59,9 +59,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
-import html
 import json
-import math
 import sys
 import time
 import urllib.error
@@ -69,6 +67,8 @@ import urllib.parse
 import urllib.request
 import webbrowser
 from pathlib import Path
+
+from pagekit import column_chart, esc, nice_step, page
 
 ROOT = Path(__file__).resolve().parent.parent
 UA = "nhos-balances/1.0"
@@ -465,17 +465,6 @@ def print_table(rows: list[dict]) -> None:
 
 # ---------------------------------------------------------------- the page
 
-def esc(s) -> str:
-    return html.escape(str(s), quote=True)
-
-
-def nice_step(top: float) -> float:
-    """A clean gridline step (1, 2, 2.5 or 5 times a power of ten) that gives two or three gridlines."""
-    raw = top / 3
-    mag = 10 ** math.floor(math.log10(raw))
-    return next(round(m * mag, 12) for m in (1, 2, 2.5, 5, 10) if m * mag >= raw * (1 - 1e-9))
-
-
 def axis_money(v: float, step: float) -> str:
     """Whole dollars for a whole-dollar step, else cents, or as many places as the step needs."""
     if step == int(step):
@@ -485,29 +474,9 @@ def axis_money(v: float, step: float) -> str:
 
 
 def chart_html(spend: dict, name: str) -> str:
-    days = spend["daily"]
-    peak_day, peak = max(days, key=lambda dv: dv[1])
-    if peak <= 0:
-        return f'<p class="empty">No spend in the last {CHART_DAYS} days.</p>'
-    step = nice_step(peak)
-    top = step * -(-peak // step)
-    lines = []
-    v = 0.0
-    while v <= top + 1e-9:
-        lines.append(f'<div class="grid" style="bottom:{v / top * 100:.2f}%"><span>{esc(axis_money(v, step))}</span></div>')
-        v += step
-    cols = []
-    for d, val in days:
-        label = f"{d:%b %d}: {money(val)}"
-        cols.append(f'<div class="col" tabindex="0" aria-label="{esc(label)}" data-d="{d:%a %b %d}" data-v="{esc(money(val))}">'
-                    f'<div class="bar" style="height:{val / top * 100:.2f}%"></div></div>')
-    rows = "".join(f"<tr><td>{d:%a %b %d}</td><td>{esc(money(val))}</td></tr>" for d, val in reversed(days))
-    summary = f"{name}: spend per day over the last {CHART_DAYS} days, highest {money(peak)} on {peak_day:%b %d}"
-    return (f'<figure class="chart"><figcaption>Spend per day, last {CHART_DAYS} days (UTC)</figcaption>'
-            f'<div class="plot" role="group" aria-label="{esc(summary)}">{"".join(lines)}<div class="bars">{"".join(cols)}</div></div>'
-            f'<div class="xaxis"><span>{days[0][0]:%b %d}</span><span>{days[-1][0]:%b %d}</span></div>'
-            f'<details><summary>Show as a table</summary><table><thead><tr><th>Day</th><th>Spend</th></tr></thead>'
-            f'<tbody>{rows}</tbody></table></details></figure>')
+    return column_chart(spend["daily"], caption=f"Spend per day, last {CHART_DAYS} days (UTC)", name=name,
+                        empty=f"No spend in the last {CHART_DAYS} days.", value_text=money, axis_text=axis_money,
+                        head=("Day", "Spend"))
 
 
 def card_html(r: dict) -> str:
@@ -530,124 +499,12 @@ def card_html(r: dict) -> str:
     return "".join(parts)
 
 
-PAGE = """<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>API balances</title>
-<style>
-:root {
-  color-scheme: light;
-  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
-  --grid: #e1e0d9; --base: #c3c2b7; --border: rgba(11,11,11,0.10); --series: #2a78d6;
-  --critical: #d03b3b; --link: #1c5cab;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
-    --grid: #2c2c2a; --base: #383835; --border: rgba(255,255,255,0.10); --series: #3987e5;
-    --critical: #d03b3b; --link: #86b6ef;
-  }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
-  --grid: #2c2c2a; --base: #383835; --border: rgba(255,255,255,0.10); --series: #3987e5;
-  --critical: #d03b3b; --link: #86b6ef;
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 1120px; margin: 0 auto; padding: 32px 16px 48px; }
-h1 { font-size: 24px; margin: 0 0 4px; font-weight: 600; }
-.sub { color: var(--ink-2); margin: 0 0 24px; }
-.cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: start; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; min-width: 0; }
-.card header { margin-bottom: 12px; }
-h2 { font-size: 17px; margin: 0; font-weight: 600; }
-.for { margin: 2px 0 0; color: var(--ink-2); font-size: 13px; }
-.value { font-size: 34px; font-weight: 600; margin: 0; line-height: 1.15; letter-spacing: -0.01em; }
-.unit { font-size: 16px; font-weight: 500; color: var(--ink-2); letter-spacing: 0; }
-.kind { margin: 6px 0 0; color: var(--ink-2); font-size: 13px; }
-.chip { display: inline-block; border: 1px solid var(--base); border-radius: 999px; padding: 0 8px; margin-right: 4px; color: var(--ink); font-size: 12px; }
-.status { display: flex; gap: 8px; align-items: baseline; margin: 10px 0 0; color: var(--ink-2); font-size: 13px; }
-.status strong { color: var(--ink); font-weight: 600; }
-.icon { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; font-size: 11px; font-weight: 700; color: #fff; background: var(--critical); transform: translateY(2px); }
-.icon.muted { background: none; color: var(--muted); border: 1.5px solid var(--muted); }
-.spend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 0; }
-.spend div { min-width: 0; }
-.spend dt { color: var(--muted); font-size: 12px; }
-.spend dd { margin: 0; font-size: 16px; font-weight: 600; }
-.chart { margin: 16px 0 0; }
-.chart figcaption { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
-.plot { position: relative; height: 120px; margin-left: 44px; }
-.grid { position: absolute; left: 0; right: 0; border-top: 1px solid var(--grid); }
-.grid:first-child { border-top-color: var(--base); }
-.grid span { position: absolute; right: calc(100% + 6px); top: -8px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.bars { position: absolute; inset: 0; display: flex; align-items: flex-end; }
-.col { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; outline: none; cursor: default; }
-.bar { width: min(24px, calc(100% - 2px)); background: var(--series); border-radius: 4px 4px 0 0; }
-.col:hover .bar, .col:focus-visible .bar { filter: brightness(1.15); }
-.col:focus-visible { box-shadow: inset 0 0 0 2px var(--link); border-radius: 4px; }
-.xaxis { display: flex; justify-content: space-between; margin: 4px 0 0 44px; font-size: 11px; color: var(--muted); }
-details { margin-top: 8px; font-size: 13px; color: var(--ink-2); }
-summary { cursor: pointer; }
-table { border-collapse: collapse; margin-top: 6px; font-variant-numeric: tabular-nums; }
-th, td { text-align: left; padding: 2px 16px 2px 0; }
-td:last-child, th:last-child { text-align: right; }
-th { color: var(--muted); font-weight: 500; }
-.empty { color: var(--muted); font-size: 13px; margin: 12px 0 0; }
-.console { margin: 14px 0 0; font-size: 13px; }
-a { color: var(--link); }
-.tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); display: none; white-space: nowrap; }
-.tip strong { display: block; color: var(--ink); font-size: 14px; }
-footer { margin-top: 24px; color: var(--muted); font-size: 12px; }
-</style>
-</head>
-<body>
-<main>
-<h1>API balances</h1>
-<p class="sub">Checked __WHEN__ by <code>Tools/balances.py</code>. Run it again for fresh numbers.</p>
-<div class="cards">
-__CARDS__
-</div>
-<footer>Estimates take the provider's reported spend away from the balance you noted in <code>Local/billing.json</code>, from the start of that UTC day, so they err low. Spend reports can lag a few hours.</footer>
-</main>
-<div class="tip" role="status"><strong></strong><span></span></div>
-<script>
-(() => {
-  const tip = document.querySelector(".tip"), v = tip.firstChild, d = tip.lastChild;
-  const show = (col, x, y) => {
-    v.textContent = col.dataset.v; d.textContent = col.dataset.d;
-    tip.style.display = "block";
-    const w = tip.offsetWidth, h = tip.offsetHeight;
-    tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + "px";
-    tip.style.top = Math.max(8, y - h - 12) + "px";
-  };
-  const hide = () => { tip.style.display = "none"; };
-  document.addEventListener("pointermove", e => {
-    const col = e.target.closest && e.target.closest(".col");
-    col ? show(col, e.clientX, e.clientY) : hide();
-  });
-  document.addEventListener("focusin", e => {
-    const col = e.target.closest && e.target.closest(".col");
-    if (!col) return hide();
-    const r = col.getBoundingClientRect();
-    show(col, r.left + r.width / 2, r.top);
-  });
-  document.addEventListener("focusout", hide);
-})();
-</script>
-</body>
-</html>
-"""
-
-
 def page_html(rows: list[dict], when: dt.datetime) -> str:
-    return (PAGE.replace("__WHEN__", esc(f"{when:%b %d, %Y at %H:%M} UTC"))
-                .replace("__CARDS__", "\n".join(card_html(r) for r in rows)))
+    return page("API balances",
+                f"Checked {esc(f'{when:%b %d, %Y at %H:%M} UTC')} by <code>Tools/balances.py</code>. Run it again for fresh numbers.",
+                '<div class="cards">' + "\n".join(card_html(r) for r in rows) + "</div>",
+                "Estimates take the provider's reported spend away from the balance you noted in <code>Local/billing.json</code>, "
+                "from the start of that UTC day, so they err low. Spend reports can lag a few hours.")
 
 
 # ---------------------------------------------------------------- self-test
