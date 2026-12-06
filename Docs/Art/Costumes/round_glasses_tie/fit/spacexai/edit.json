@@ -1,0 +1,16 @@
+[
+  {
+    "time": "2026-12-06 20:44 UTC",
+    "generation": "1f1f1b5c-0fdd-6030-8adb-d7347d11ba49",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/_canvas/panel_spacexai.png",
+    "refs": [
+      "Docs/Art/Costumes/_canvas/ref_round_glasses_tie.png"
+    ],
+    "prompt": "Put the leader's set: the small round dark clay glasses and the short, wide wine red clay tie from the second image on the character in the first image, the lime round-headed robot with a dark visor, a cocked brow, a long cream nose, a toothy grin and cream ear pods. It has no antenna and no light on its head; do not add one, fitted to its head like a stop-motion costume fitting. Two changes. 1. The small round dark glasses sit on the dark screen face over both eyes; the mouth below stays visible. 2. The short, wide wine red tie hangs at the front of the neck, just under the head: its fat knot right under the chin and its blade lying on the top of the chest. The tie is small beside the body, so the body's color stays visible all round it. Only the glasses and the tie: no shirt, no collar, no jacket. The glasses sit over its dark visor; the long nose and the grin stay visible below them. The tie hangs from its spring neck. Leave the right half plain light gray and empty: draw nothing there. Keep the character exactly as it is: its face, colors, body, pose, size and place, the red curtain and the wooden stage. Same matte clay style, same lighting.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  }
+]

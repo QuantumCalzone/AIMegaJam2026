@@ -1,0 +1,14 @@
+[
+  {
+    "time": "2026-12-06 20:31 UTC",
+    "generation": "1f1f1b3f-0cc0-6ae0-9dae-59f3a54cda47",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/round_glasses_collar/candidate_1.png",
+    "refs": [],
+    "prompt": "Remove the coat below the collar completely: its shoulders, its sleeves, its chest and the dark opening down its front. Leave only two things: the pair of round dark glasses at the top, and the tall wine red stand-up collar on its own, a thick open ring that stands up, open at the front in a V, ending in a clean straight bottom edge where the shoulders began. Keep the glasses and the collar exactly as they are: the same shape, size, place, colors and matte clay look. Fill what you remove with the plain light gray background. Soft even studio light, no cast shadow.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  }
+]

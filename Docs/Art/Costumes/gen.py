@@ -1,4 +1,6 @@
-"""T96: Leonardo candidates and edits for the costumes, with each call's cost logged. Standard library only.
+"""T96: Leonardo candidates and edits for the costumes, with each call's cost logged. With Pillow installed
+it uses canvas.py for the images and runs on the Mac and the PC (T129). Without Pillow it is standard
+library only and uses the Mac's sips and swift.
 
   python Docs/Art/Costumes/gen.py cand <costume id> [...] [--count 2] [--force]
       One lucid-origin generation of --count images at 1024 x 1024 per costume, into
@@ -7,7 +9,8 @@
   python Docs/Art/Costumes/gen.py edit --out DIR --image SRC.png --prompt "..." [--ref R.png ...] [--count 1]
       Tools/art_gen.py edit (gemini-2.5-flash-image), then the takes converted to real PNGs.
   python Docs/Art/Costumes/gen.py sheet <costume id> [...] --out OUT.png
-      A contact sheet of the costumes' candidates, one column per costume (Docs/Art/Props/sheet.swift).
+      A contact sheet of the costumes' candidates, one column per costume (canvas.py cands, or
+      Docs/Art/Props/sheet.swift without Pillow).
 
 Every paid call reads the Leonardo API balance before and after and logs both in log.json, with the
 nominal cost (8.5 per lucid-origin image at 1024 x 1024, 26 per edited image). Other tasks spend from the
@@ -15,7 +18,6 @@ same balance at the same time, so the README counts the nominal cost. The key is
 Tools/art_gen.py from Local/leonardo_key.json and never printed.
 """
 import argparse
-import fcntl
 import json
 import subprocess
 import sys
@@ -27,6 +29,16 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "Tools"))
 import art_gen  # noqa: E402
 
+try:
+    import canvas   # Pillow
+except ImportError:
+    canvas = None   # no Pillow: the Mac's sips and swift
+try:
+    import fcntl
+except ImportError:
+    fcntl = None    # Windows
+    import msvcrt
+
 P = json.loads((HERE / "prompts.json").read_text(encoding="utf-8"))
 LOG = HERE / "log.json"
 
@@ -37,20 +49,30 @@ def balance():
 
 
 def to_png(files):
+    if canvas:
+        return canvas.to_png(files)
     for f in files:
         subprocess.run(["sips", "-s", "format", "png", str(f), "--out", str(f)], check=True, capture_output=True)
 
 
 def add_log(entry):
     with open(HERE / ".log.lock", "w") as lock:   # several edits run at once (fit.py)
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        if fcntl:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        else:
+            while True:
+                try:
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)   # gives up after 10 seconds
+                    break
+                except OSError:
+                    pass
         entries = json.loads(LOG.read_text(encoding="utf-8")) if LOG.exists() else []
         entries.append(entry)
         LOG.write_text(json.dumps(entries, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def rel(p):
-    return str(Path(p).resolve().relative_to(ROOT))
+    return Path(p).resolve().relative_to(ROOT).as_posix()
 
 
 def cmd_cand(a):
@@ -108,7 +130,10 @@ def cmd_sheet(a):
     for cid in a.ids:
         files = sorted((HERE / cid).glob("candidate_*.png"))
         args += [P["costumes"][cid]["name"]] + [str(f) for f in files] + ["-"] * (rows - len(files))
-    subprocess.run(["swift", str(ROOT / "Docs/Art/Props/sheet.swift"), a.out, str(rows)] + args, check=True)
+    if canvas:
+        canvas.main(["cands", a.out, str(rows)] + args)
+    else:
+        subprocess.run(["swift", str(ROOT / "Docs/Art/Props/sheet.swift"), a.out, str(rows)] + args, check=True)
 
 
 def main():

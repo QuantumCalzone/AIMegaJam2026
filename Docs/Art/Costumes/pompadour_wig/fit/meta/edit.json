@@ -1,0 +1,16 @@
+[
+  {
+    "time": "2026-12-06 20:29 UTC",
+    "generation": "1f1f1b3a-b70c-6350-99d6-7300f804cc90",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/_canvas/panel_meta.png",
+    "refs": [
+      "Docs/Art/Costumes/_canvas/ref_pompadour_wig.png"
+    ],
+    "prompt": "Put the black clay pompadour wig from the second image on the character in the first image, the silver android with slicked-back black hair, small ears and thick black glasses, fitted to its head like a stop-motion costume fitting. The wig covers its slicked black hair completely, the quiff rising above its black glasses, the short sides in front of its ears. The face, glasses and smile stay visible. On the right, on the plain light gray background: the same piece on its own, worn by no one, as it is fitted on the left, in a three-quarter front view, whole and centered, no cast shadow. Keep the character exactly as it is: its face, colors, body, pose, size and place, the red curtain and the wooden stage. Same matte clay style, same lighting.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "time": "2026-12-06 20:32 UTC",
+    "generation": "1f1f1b42-6d4b-6ec0-958a-00a2bb70afc6",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/_canvas/panel_spacexai.png",
+    "refs": [
+      "Docs/Art/Costumes/_canvas/ref_round_glasses_collar.png"
+    ],
+    "prompt": "Put the leader's set: the small round dark clay glasses and the tall wine red clay stand-up collar from the second image on the character in the first image, the lime round-headed robot with a dark visor, a cocked brow, a long cream nose, a toothy grin and cream ear pods. It has no antenna and no light on its head; do not add one, fitted to its head like a stop-motion costume fitting. The small round dark glasses sit on the dark screen face over both eyes; the mouth below stays visible. The tall stand-up collar stands round the neck, on the shoulders, open at the front, rising behind the head to about the height of the ear pods. The collar does not cover the face, the mouth or the belly. The glasses sit over its dark visor; the long nose and the grin stay visible below them. On the right, on the plain light gray background: the same piece on its own, worn by no one, as it is fitted on the left, in a three-quarter front view, whole and centered, no cast shadow. Keep the character exactly as it is: its face, colors, body, pose, size and place, the red curtain and the wooden stage. Same matte clay style, same lighting.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  },
+  {
+    "time": "2026-12-06 20:33 UTC",
+    "generation": "1f1f1b44-7839-68d0-8c89-fdf9696ef6e5",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/_canvas/panel_spacexai.png",
+    "refs": [
+      "Docs/Art/Costumes/_canvas/ref_round_glasses_collar.png"
+    ],
+    "prompt": "Put the leader's set: the small round dark clay glasses and the tall wine red clay stand-up collar from the second image on the character in the first image, the lime round-headed robot with a dark visor, a cocked brow, a long cream nose, a toothy grin and cream ear pods. It has no antenna and no light on its head; do not add one, fitted to its head like a stop-motion costume fitting. Two changes. 1. The small round dark glasses sit on the dark screen face over both eyes; the mouth below stays visible. 2. The wine red collar stands on the shoulders and wraps round the back and both sides of the neck, like the tall stiff stand-up collar of a vampire's cape: it rises behind and beside the lower half of the head, as high as the ear pods, and it is wide open at the front, so the whole face, the mouth and the belly stay visible in front of it. The collar is one stiff piece: not a ring round the face, not a hood, and not small flat lapels. The glasses sit over its dark visor; the long nose and the grin stay visible below them. Leave the right half plain light gray and empty: draw nothing there. Keep the character exactly as it is: its face, colors, body, pose, size and place, the red curtain and the wooden stage. Same matte clay style, same lighting.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  }
+]

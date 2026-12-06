@@ -3,7 +3,11 @@
     "T96's fit prompts. fit.py makes one edit per costume and character: the source is the character's panel of the approved lineup (Docs/Art/Cast/lineup.png, with headroom added by canvas.swift pad) on the left of a 614 x 864 canvas, plain gray on the right; the reference is the costume's pick.png on a canvas of the same shape.",
     "The prompt is: 'Put the <costume> from the second image on <character>' + the costume's fit for that head shape (round, meta or cube, with the character's own note if it has one) + 'On the right, on the plain gray: ' + the standalone line + the keep line.",
     "The edit model dresses only one character per call reliably (T96's bob wig test), so every panel is its own edit.",
-    "Round 2 changed the dwarf's spacexai, meta and cube notes (the beard hid the mouth), the dino hood's cube note (twisted, hid an eye slot) and the cap's cube note (peak to the side)."
+    "Round 2 changed the dwarf's spacexai, meta and cube notes (the beard hid the mouth), the dino hood's cube note (twisted, hid an eye slot) and the cap's cube note (peak to the side).",
+    "T129 added the 8 costumes from aviator_cap on. 'ref' names the image a costume is fitted from when it is not pick.png: a free tint of the pick in the color my person chose (canvas.py tint).",
+    "T129: 'empty_right' lists the characters whose edit leaves the right half empty. Twice an edit drew the aviator cap only on the right and left Meta bare; with nothing to draw on the right, the costume has one place to go. T129 also stopped fit.py from writing Meta's fit into its prompt twice, as it did in T96.",
+    "T129: the headscarf is fitted from candidate_1.png, which has a blank head inside it and hangs to the chest: the fix edit that should have emptied and shortened it returned an empty gray image. Its name says what to leave out, and its right half stays empty.",
+    "T129, round 2 of the leader's set: round 1 drew the collar as a ring round OpenAI's whole head, as small lapels on Anthropic and SpaceXAI, and not at all on the cube, whose glasses came out square; Anthropic lost its gold glasses and got none. The fits are now two numbered changes, and the right half stays empty."
   ],
   "characters": {
     "openai": {
@@ -37,6 +41,7 @@
     "meta": "the same piece on its own, worn by no one, as it is fitted on the left, in a three-quarter front view, whole and centered, no cast shadow.",
     "cube": "the exact cube version that the box character wears on the left, lifted off and shown on its own, worn by no one, with its square shape, in a three-quarter front view, whole and centered, no cast shadow."
   },
+  "empty_right": "Leave the right half plain light gray and empty: draw nothing there.",
   "keep": "Keep the character exactly as it is: its face, colors, body, pose, size and place, the red curtain and the wooden stage. Same matte clay style, same lighting.",
   "costumes": {
     "hood": {
@@ -132,6 +137,109 @@
       "anthropic": "The amber light on its stalk pokes up beside the pompom.",
       "meta": "The beanie is pulled over its slicked hair, the cuff above its glasses and ears.",
       "cube": "Remake the beanie for a cube head, not a round one: a boxy knit beanie with a flat top and square corners, pulled down over the box's top edges, its cuff straight across above the eye slots, the pompom on top. The straw and ping-pong ball poke up beside the pompom."
+    },
+    "aviator_cap": {
+      "name": "red-brown clay aviator cap with its goggles on the forehead",
+      "round": "The cap is pulled snugly over the top of the round dome, its two ear flaps hanging down over the cream ear pods at the sides, and the goggles resting pushed up on the forehead, above the dark screen face. The face, eyes and mouth stay fully visible.",
+      "anthropic": "The goggles sit above its gold glasses, and the amber light on its stalk pokes up through the top of the cap.",
+      "spacexai": "The goggles sit above its dark visor; the long nose and the grin stay visible.",
+      "meta": "The android wears the cap on its head now: the cap's dome covers the top of its head and all of its slicked black hair, the two ear flaps hang down over its ears to the jaw, and the goggles rest pushed up on the forehead, above its black glasses. The face, glasses and smile stay visible.",
+      "cube": "Remake the cap for a cube head, not a round one: a boxy cap with a flat square top and square corners that fits down over the box's top edges, two flat straight ear flaps hanging down the box's flat sides, and the goggles pushed up along the top front edge, above the two eye slots. The eye slots and the drawn smile stay fully visible. The straw and ping-pong ball poke up through the cap's flat top.",
+      "meta_round1": "The cap covers its slicked black hair completely, the ear flaps hanging over its ears, the goggles pushed up on the forehead above its black glasses. The face, glasses and smile stay visible.",
+      "empty_right": [
+        "meta"
+      ]
+    },
+    "hard_hat": {
+      "name": "safety white clay hard hat",
+      "ref": "color/white.png",
+      "round": "The hard hat sits on top of the round dome, level, its thick brim above the dark screen face. The face, eyes and mouth stay fully visible.",
+      "anthropic": "The amber light's stalk is longer now, so the light pokes up out of the top of the hard hat.",
+      "meta": "The hard hat sits on its slicked hair, the brim above its glasses.",
+      "cube": "Remake the hard hat for a cube head, not a round one: its dome has a square base that sits flat on the box's flat lid, with the thick brim level around it, above the eye slots. The straw and ping-pong ball poke up out of the top of the hard hat."
+    },
+    "newsboy_cap": {
+      "name": "olive green clay newsboy cap",
+      "round": "The cap's soft puffy crown sits over the top of the round dome, slouching forward, its short peak pointing forward above the dark screen face. The face, eyes and mouth stay fully visible.",
+      "anthropic": "The amber light on its stalk pokes up through the cap's button.",
+      "meta": "The cap sits on its slicked hair, the peak forward above its glasses.",
+      "cube": "Remake the cap for a cube head, not a round one: a boxy newsboy cap with a puffy square crown that sits down over the box's top edges, its button on top, and its short peak pointing straight forward toward the viewer from the box's top front edge, over the eye slots, not to the side. The straw and ping-pong ball poke up through the top."
+    },
+    "bowler_hat": {
+      "name": "charcoal clay bowler hat",
+      "ref": "color/charcoal.png",
+      "round": "The bowler sits on top of the round dome, level, its short curled brim resting on the head above the screen face. The face, eyes and mouth stay fully visible.",
+      "anthropic": "The amber light's stalk is longer now, so the light pokes up out of the top of the bowler.",
+      "meta": "The bowler sits on its slicked hair, the brim above its glasses.",
+      "cube": "Remake the bowler for a cube head, not a round one: its round dome has a square base that sits flat on the box's flat lid, the short curled brim level around it, above the eye slots. The straw and ping-pong ball poke up out of the top of the bowler."
+    },
+    "pompadour_wig": {
+      "name": "black clay pompadour wig",
+      "round": "The wig sits snugly on the round dome like a helmet of hair: the big quiff rises above the forehead, over the top of the dark screen face, and the short sides come down in front of the ear pods. The face, eyes and mouth stay fully visible.",
+      "anthropic": "The quiff sits above its gold glasses, and the amber light on its stalk pokes up through the top of the wig, behind the quiff.",
+      "meta": "The wig covers its slicked black hair completely, the quiff rising above its black glasses, the short sides in front of its ears. The face, glasses and smile stay visible.",
+      "cube": "Remake the wig for a cube head, not a round one: a boxy pompadour with flat straight sides and square corners that sits down over the box's top edges, and a big blocky quiff that rises along the box's top front edge and rolls back over the flat lid, above the two eye slots. The eye slots and the drawn smile stay fully visible. The straw and ping-pong ball poke up through the wig, behind the quiff."
+    },
+    "boxing_headgear": {
+      "name": "red clay open-face boxing headgear",
+      "round": "The headgear goes over the round head: its thick padded brow band across the forehead above the dark screen face, its cheek pads at the sides of the screen, over the ear pods, and its strap under the chin. The whole dark screen face, eyes and mouth show in the open front, with nothing across them.",
+      "anthropic": "Its gold glasses show in the open front, and the amber light on its stalk pokes up through the top of the headgear.",
+      "spacexai": "The long nose and the whole toothy grin show in the open front, above the chin strap.",
+      "meta": "The headgear goes over its slicked hair and ears, the brow band above its black glasses, the cheek pads beside its cheeks, the strap under its chin. The whole face, glasses and smile show in the open front.",
+      "cube": "Remake the headgear for a cube head, not a round one: boxy padded headgear with flat sides and square corners that fits over the box head, a thick straight brow pad along the box's top front edge, flat cheek pads down the box's two front side edges, and a straight strap along the bottom front edge. Its big square opening frames the box's whole front, so both eye slots and the whole drawn smile stay fully visible. The straw and ping-pong ball poke up through the top."
+    },
+    "round_glasses_collar": {
+      "name": "leader's set: the small round dark clay glasses and the tall wine red clay stand-up collar",
+      "round": "Two changes. 1. The small round dark glasses sit on the dark screen face over both eyes; the mouth below stays visible. 2. The wine red collar stands on the shoulders and wraps round the back and both sides of the neck, like the tall stiff stand-up collar of a vampire's cape: it rises behind and beside the lower half of the head, as high as the ear pods, and it is wide open at the front, so the whole face, the mouth and the belly stay visible in front of it. The collar is one stiff piece: not a ring round the face, not a hood, and not small flat lapels.",
+      "anthropic": "It must wear the small round dark glasses: take its round gold glasses off and put the dark glasses in their place.",
+      "spacexai": "The glasses sit over its dark visor; the long nose and the grin stay visible below them.",
+      "meta": "The small round dark glasses replace its thick black glasses: take the black glasses off. The collar stands round its neck, on its shoulders, open at the front, behind its gold chain. The face and smile stay visible.",
+      "cube": "Remake the set for a cube head, not a round one. Two changes. 1. Two small round dark glasses, each one a circle only a little bigger than an eye slot, one over each eye slot, joined by a short straight bridge: round, not square, and much smaller than the box's front. The drawn smile stays visible below. 2. A tall square stand-up collar in wine red clay, with flat sides and square corners, that stands on the top of the box body, round the back and both sides of the striped scarf, wide open at the front, rising behind the box head to half its height.",
+      "round_round1": "The small round dark glasses sit on the dark screen face over both eyes; the mouth below stays visible. The tall stand-up collar stands round the neck, on the shoulders, open at the front, rising behind the head to about the height of the ear pods. The collar does not cover the face, the mouth or the belly.",
+      "anthropic_round1": "The small dark glasses replace its round gold glasses: take the gold glasses off.",
+      "cube_round1": "Remake the set for a cube head, not a round one: the two small round dark glasses sit flat on the box's front, one over each eye slot, joined by a short straight bridge; the drawn smile stays visible below. The collar is a tall square stand-up collar with flat sides and square corners that stands on the box body's top edges, round the striped scarf, open at the front, rising behind the box head to half its height.",
+      "empty_right": [
+        "openai",
+        "anthropic",
+        "spacexai",
+        "meta",
+        "you"
+      ],
+      "openai": "Only the collar: no cape and no cloak, nothing hangs down its back or over its gray sweater.",
+      "turned_down": "Replaced by round_glasses_tie after my person saw this sheet (2026-12-06)."
+    },
+    "headscarf": {
+      "name": "lilac clay headscarf with its side knot (only the scarf: the blank lilac head inside it in the second image is a stand, not part of the costume, and the scarf is shorter than drawn there)",
+      "ref": "candidate_1.png",
+      "empty_right": [
+        "openai",
+        "anthropic",
+        "spacexai",
+        "meta",
+        "you"
+      ],
+      "round": "The headscarf is wrapped over the top and back of the round head and down round the cheeks, over the ear pods, its edge framing the whole dark screen face, and tied at one side with the big knot and its two short tails. It ends at the neck; nothing covers the belly. The face, eyes and mouth stay fully visible.",
+      "anthropic": "Its gold glasses show inside the scarf's opening, and the amber light on its stalk pokes up through the top of the scarf.",
+      "spacexai": "The long nose and the grin show inside the scarf's opening.",
+      "meta": "The headscarf goes over its hair and ears, its edge framing the whole face and glasses, tied at one side with the knot and its two short tails, ending at the neck above the gold chain.",
+      "cube": "Remake the headscarf for a cube head, not a round one: a boxy scarf with a flat top and square corners that fits over the box head, its big square opening framing the box's whole front with both eye slots and the drawn smile, the big knot and its two short tails at one side, ending at the box head's bottom edge. The straw and ping-pong ball poke up through the scarf's top."
+    },
+    "round_glasses_tie": {
+      "name": "leader's set: the small round dark clay glasses and the short, wide wine red clay tie",
+      "empty_right": [
+        "openai",
+        "anthropic",
+        "spacexai",
+        "meta",
+        "you"
+      ],
+      "round": "Two changes. 1. The small round dark glasses sit on the dark screen face over both eyes; the mouth below stays visible. 2. The short, wide wine red tie hangs at the front of the neck, just under the head: its fat knot right under the chin and its blade lying on the top of the chest. The tie is small beside the body, so the body's color stays visible all round it. Only the glasses and the tie: no shirt, no collar, no jacket.",
+      "openai": "The glasses sit on its dark screen face, in front of both eyes, not on top of its head. The tie hangs over the top of its gray sweater, from under its gold collar. Keep its pose: both hands pressed together in front of its chest.",
+      "anthropic": "It must wear the small round dark glasses: take its round gold glasses off and put the dark glasses in their place. The tie hangs above its three buttons.",
+      "spacexai": "The glasses sit over its dark visor; the long nose and the grin stay visible below them. The tie hangs from its spring neck.",
+      "meta": "Two changes. 1. The small round dark glasses replace its thick black glasses: take the black glasses off. 2. The short, wide wine red tie hangs at its neck, its fat knot under the chin and its blade on its chest, over the gold chain. Only the glasses and the tie: no shirt, no collar, no jacket. The face and smile stay visible.",
+      "cube": "Remake the set for a cube head, not a round one. Two changes. 1. Two small round dark glasses, each one a circle only a little bigger than an eye slot, one over each eye slot, joined by a short straight bridge: round, not square, and much smaller than the box's front. The drawn smile stays visible below. 2. The short, wide wine red tie hangs from under the striped scarf, its fat knot just below the scarf and its blade flat on the front of the box body. Only the glasses and the tie: no shirt, no collar, no jacket.",
+      "openai_round1": "The tie hangs over the top of its gray sweater, from under its gold collar."
     }
   }
 }

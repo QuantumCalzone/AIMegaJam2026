@@ -1,6 +1,6 @@
 # The costumes: concepts (T96)
 
-T96 drew a costume for every role in T94's direction ([../Direction/README.md](../Direction/README.md)), and fitted each one to all five approved characters from T95 ([../Cast/README.md](../Cast/README.md)). My person approved the picks on 2026-11-18 and every fit sheet the same day. T104 makes the models from the views here and writes `costumes.json` and `scenes.json` from the role table below.
+T96 drew a costume for every role in T94's direction ([../Direction/README.md](../Direction/README.md)), and fitted each one to all five approved characters from T95 ([../Cast/README.md](../Cast/README.md)). My person approved the picks on 2026-11-18 and every fit sheet the same day. T104 makes the models from the views here and writes `costumes.json` and `scenes.json` from the role table below. T129 added a costume of its own for each of 8 roles (2026-12-06), which T122 makes: see "The 8 costumes of T129".
 
 ![The 13 approved costumes, one row of five head shots each, in seat order: OpenAI, Anthropic, SpaceXAI, Meta and You](approved.png)
 
@@ -32,18 +32,68 @@ There are 13 costumes, one per headpiece, shared by the roles that share it toda
 
 Every view is one object on plain light gray, from a Leonardo generation or edit; nothing in them glows or is see-through.
 
+## The 8 costumes of T129
+
+T129 drew the costume my person picked in T121 for each of the 8 roles that played bare-headed, and fitted each one to all five characters. My person approved all 8 fit sheets on 2026-12-06. T122 makes the models from the views here.
+
+![T129's 8 costumes, one row of five each, in seat order: OpenAI, Anthropic, SpaceXAI, Meta and You](approved_new.png)
+
+`approved_new.png` is the overview. Each costume's full sheet is `<costume>/fit_sheet.png`, and `<costume>/colors.png` is the free tint sheet its color was picked on.
+
+**Versions. T122 makes 13 models: 9 round, 4 cube.** The round version fits the three round heads and Meta. The leader's glasses and tie are two models, because they attach apart. Four soft pieces have a cube version; the others sit on the cube as they are.
+
+| Costume (folder) | Role and color | Round version | Cube version: You | Notes for T122 |
+|---|---|---|---|---|
+| aviator cap (`aviator_cap`) | smuggler pilot, #8E4A2C | `pick.png` | `view_cube.png` | The pick kept two small ear shapes at its sides from the head that was taken out: leave them off. The flaps hang over the ear pods, and the goggles stay on the forehead. |
+| hard hat (`hard_hat`) | nervous lawyer, #DDE3E6 | `pick.png` (drawn in orange; `color/white.png` is the color) | shares the round model | Sits flat on the lid. |
+| newsboy cap (`newsboy_cap`) | youngest son, #6B6B30 | `pick.png` | shares the round model | The cube fit came out round and sits on the lid, peak forward. |
+| bowler hat (`bowler_hat`) | family adviser, #55565C | `pick.png` | shares the round model | Sits flat on the lid. The cube panel's brown band is drawing drift: one color. |
+| pompadour wig (`pompadour_wig`) | chatty errand man, #121216 | `pick.png` | `view_cube.png` | It hid Anthropic's light in the sheet; the stalk lift brings it out. |
+| boxing headgear (`boxing_headgear`) | runaway boxer, #B8262A | `pick.png` | `view_cube.png` | **Open face:** leave out the inner straps and the bar that cross the opening in `pick.png`. Set the cheek pads wider on OpenAI, where they touch the outer edge of the eyes (my person's approval note). The cube view shows the front frame only: build a boxy helmet over the box's top and sides, as in the cube panel of `fit_sheet.png`. |
+| round glasses and tie (`round_glasses_tie`) | grand leader, #6E1E2A | `view_glasses.png` and `view_tie.png` | shares both | **Glasses: rims with no lenses,** so every robot's eyes show and they read apart from the agent's shades (my person's call; the view's lenses are dark). They hide Anthropic's and Meta's own glasses (T47's `glasses` tag). **Tie: its own attach point at the neck** (my person's OK on a part off the head). Short and wide. SpaceXAI's fit grew a small collar: leave it out. |
+| headscarf (`headscarf`) | fortune-teller, #B9A3DE | `pick.png` | `view_cube.png` | `pick.png` is the scarf lifted off OpenAI and kept its two cream ear pods: leave them out. It ends at the neck, so the seat color shows. |
+
+`round_glasses_collar/` is the leader's first costume, which my person turned down on its fit sheet. No role wears it.
+
+### Rounds (T129)
+
+| Step | What was made | My person's words | Result |
+|---|---|---|---|
+| Cost | Estimate 1,700; balance 2,310 | "Cap 1,800 (Recommended)" | |
+| Candidates, round 1 | 2 per costume, 8 generations (`sheet_c.png`, `sheet_d.png`) | | Aviator 1 was on a head with a face. Both wigs were on a head. Both collars had the coat's shoulders. Headscarf 1 had a blank head inside |
+| Candidates, round 2 | The wig redrawn as a hollow shell | | Take 2 clean |
+| Picks | One question per costume | "1, head taken out", "1, brim all round", "2, in olive", "2, the round dome", "2, the rolled quiff", "1, open face", "1, the tall collar", "1, side knot, fixed" (each the recommended one) | In [picks.json](picks.json) |
+| Colors | Free tints: `aviator_cap/colors.png`, `hard_hat/colors.png`, `bowler_hat/colors.png` | "B: red-brown", "A: safety white", "A: charcoal" (each the recommended one) | #8E4A2C, #DDE3E6, #55565C |
+| Fix edits | Aviator: head taken out. Collar: coat cut away. Headscarf: emptied and shortened | (in the picks) | The aviator's landed. The collar's removed the collar too; the headscarf's returned plain gray (see the lessons) |
+| Fit sheets | 8 costumes × 5 characters | | Seven clean. The aviator cap left Meta bare twice, and went on at the third try, with the right half empty. The leader's set was wrong on four characters, and right after a redo with numbered changes and one more for OpenAI's cape |
+| The leader's set | The round glasses and collar on all five | "This one looks weird. We might need to just replace the prop with something different.", then "What movie is this for, and what character is this supposed to represent?" (The Matrix; the leader nods to Morpheus), then "Maybe it could be the round glasses and a tie and vest, or does that break the pattern?" (the tie fits; a vest covers the seat color and needs a model per body), then "Glasses and a chunky tie (Recommended)" | Collar turned down; `round_glasses_tie` |
+| The tie | 2 candidates, then the glasses and tie on all five; OpenAI redone (glasses on top of its head) | "2, the wide one (Recommended)" | Clean |
+| Approval | All 8 fit sheets, `approved_new.png` | "Approve all 8, clear lenses (Recommended)" | **approved** |
+| Views | Cube views of the aviator cap, the wig, the headgear and the headscarf, and the headscarf's round view | | All five landed |
+| Design doc | The Costumes section and the 8 Headpiece cells | "Yes, make the edit (Recommended)" | Made |
+
+### Cost (T129)
+
+**1,756 Leonardo API credits,** under the cap of 1,800. The balance went from 2,310 to 554, which matches the nominal count, because no other task spent from it.
+
+- 10 `lucid-origin` generations of two images, 17 each: 170.
+- 61 edited images at 26 each: 1,586. Of these: 3 fix edits, 53 fit takes (45 first takes for 9 costumes, 8 redos) and 5 views.
+- The turned-down collar took 303 of it: its candidates, its fix edit and 10 fit takes.
+
 ## The role table
 
 One row per role, in each card's seat order in `Content/NHOS/Data/scenes.json`. The colors are T47's, unchanged. T104 writes `costumes.json` and the seats' `headpiece` and `color` from it.
 
 **Changed on 2026-11-19, after T104:** a costume goes only on roles where it fits the story (my person's call). The hood stays on the ring quest and the space saga, and the shades on the bowling night and the simulation; the slacker trades the hood for the shades, in their near-black. The 8 roles marked "none yet" had nothing that fits: their seats' `headpiece` is empty, so they play bare-headed until T129 draws the costume my person picked for each in T121 (2026-11-20) and T122 makes it. Their colors are kept for those costumes and may change with them.
 
+**Changed on 2026-12-06 (T129):** the 8 roles have their costumes, and three have a new color that my person picked: the pilot #8E4A2C, the lawyer #DDE3E6 and the adviser #55565C. Their seats' `headpiece` stays empty until T122 makes the models; T122 writes `costumes.json` and the seats' `headpiece` and `color` from these rows. No role on another card wears one of the 8.
+
 | Card | Seat | Role | Costume (folder) | Color |
 |---|---|---|---|---|
 | `space_plans` | 1 | A farm kid | wide-brim hat (`wide_brim_hat`) | #E3C770 |
 | `space_plans` | 2 | A masked villain | saucepan helmet (`saucepan_helmet`) | #222226 |
 | `space_plans` | 3 | An old desert hermit | hood (`hood`) | #7A5232 |
-| `space_plans` | 4 | A smuggler pilot | none yet: aviator cap, picked in T121 (T129, T122) | #1A1A1E |
+| `space_plans` | 4 | A smuggler pilot | aviator cap (`aviator_cap`), model in T122 | #8E4A2C |
 | `space_plans` | 5 | A rebel princess | tiara (`tiara`) | #D9DEE6 |
 | `mine_bridge` | 1 | A barefoot homebody | bob wig (`bob_wig`) | #8B4A26 |
 | `mine_bridge` | 2 | A bossy old wizard | wizard hat (`wizard_hat`) | #8C8A86 |
@@ -54,16 +104,16 @@ One row per role, in each card's seat order in `Content/NHOS/Data/scenes.json`. 
 | `dino_island` | 2 | A dinosaur expert | wide-brim hat (`wide_brim_hat`) | #7A7A3A |
 | `dino_island` | 3 | A runaway dinosaur with tiny arms | dino hood (`dino_hood`) | #5DA642 |
 | `dino_island` | 4 | A kid on the tour | ball cap (`ball_cap`) | #C8202E |
-| `dino_island` | 5 | The park's nervous lawyer | none yet: hard hat, picked in T121 (T129, T122) | #1A1A1E |
+| `dino_island` | 5 | The park's nervous lawyer | hard hat (`hard_hat`), model in T122 | #DDE3E6 |
 | `favor_father` | 1 | The family boss, father of the bride | fedora (`fedora`) | #2A2A2E |
 | `favor_father` | 2 | The hot-headed eldest son | ball cap, worn backwards (`ball_cap`) | #E0482E |
-| `favor_father` | 3 | The reluctant youngest son | none yet: newsboy cap, picked in T121 (T129, T122) | #6B6B30 |
-| `favor_father` | 4 | The family adviser | none yet: bowler hat, picked in T121 (T129, T122) | #1A1A1E |
+| `favor_father` | 3 | The reluctant youngest son | newsboy cap (`newsboy_cap`), model in T122 | #6B6B30 |
+| `favor_father` | 4 | The family adviser | bowler hat (`bowler_hat`), model in T122 | #55565C |
 | `favor_father` | 5 | A washed-up crooner | top hat (`top_hat`) | #8A3FB8 |
-| `glowing_briefcase` | 1 | A chatty errand man in a black suit | none yet: pompadour wig, picked in T121 (T129, T122) | #121216 |
+| `glowing_briefcase` | 1 | A chatty errand man in a black suit | pompadour wig (`pompadour_wig`), model in T122 | #121216 |
 | `glowing_briefcase` | 2 | A nosy errand man in a black suit | fedora (`fedora`) | #4A4A4E |
 | `glowing_briefcase` | 3 | The boss's bored wife | bob wig (`bob_wig`) | #141416 |
-| `glowing_briefcase` | 4 | A runaway boxer who refused to lose | none yet: boxing headgear, picked in T121 (T129, T122) | #B8262A |
+| `glowing_briefcase` | 4 | A runaway boxer who refused to lose | boxing headgear (`boxing_headgear`), model in T122 | #B8262A |
 | `glowing_briefcase` | 5 | A smooth fixer in a tuxedo | top hat (`top_hat`) | #1C1C20 |
 | `league_night` | 1 | A laid-back slacker in a bathrobe | dark shades (`dark_shades`) | #1A1A1E |
 | `league_night` | 2 | A hot-headed teammate who knows every rule | saucepan helmet (`saucepan_helmet`) | #6E7438 |
@@ -71,10 +121,10 @@ One row per role, in each card's seat order in `Content/NHOS/Data/scenes.json`. 
 | `league_night` | 4 | A flashy rival bowler | top hat (`top_hat`) | #F0459A |
 | `league_night` | 5 | An avant-garde artist | bob wig (`bob_wig`) | #1F4FC8 |
 | `pick_a_pill` | 1 | A sleepy office worker | beanie (`beanie`) | #6E7F92 |
-| `pick_a_pill` | 2 | A grand leader in a long coat | none yet: round glasses and high collar, picked in T121 (T129, T122) | #6E1E2A |
+| `pick_a_pill` | 2 | A grand leader in a long coat | round glasses and tie (`round_glasses_tie`), models in T122 | #6E1E2A |
 | `pick_a_pill` | 3 | A rebel in black leather | bob wig (`bob_wig`) | #18181C |
 | `pick_a_pill` | 4 | A stern agent in a dark suit | dark shades (`dark_shades`) | #1A1A1E |
-| `pick_a_pill` | 5 | A fortune-teller baking cookies | none yet: headscarf, picked in T121 (T129, T122) | #B9A3DE |
+| `pick_a_pill` | 5 | A fortune-teller baking cookies | headscarf (`headscarf`), model in T122 | #B9A3DE |
 
 ## How it was made
 
@@ -84,6 +134,7 @@ One row per role, in each card's seat order in `Content/NHOS/Data/scenes.json`. 
 - **Cube views:** an edit on a crop of the cube fit that removes the box character and leaves the piece (`<costume>/view_cube/`). The cap's and the pan's are crops of the gray right half of a fit take, where the edit drew the cube version on its own.
 - **Images:** [canvas.swift](canvas.swift) makes the canvases (`pad`, `tile`, `crop`), the fit sheets (`sheet`) and `approved.png` (`grid`). The candidate sheets `sheet_a.png` and `sheet_b.png` were made with T97's `Docs/Art/Props/sheet.swift`.
 - [log.json](log.json) holds every call: its generation id, prompt, source and references, files, nominal cost and the balance before and after.
+- **On the PC (T129):** [canvas.py](canvas.py) does in Pillow what `canvas.swift`, `sheet.swift` and `sips` do on the Mac, with the same sizes and places. `gen.py` and `fit.py` use it when Pillow is installed, and the Mac's own tools when it is not. It also makes a free preview of a color (`tint`, with `chip` for the colors beside it) lays rows of one take over another (`rows`) and puts two parts in one picture (`stack`).
 
 ## Rounds
 
@@ -119,6 +170,11 @@ One row per role, in each card's seat order in `Content/NHOS/Data/scenes.json`. 
 - **A beard goes over the mouth.** The model kept hanging the beard from just under the eyes. Stronger words ("starts below the grin", "no moustache") made it leave the costume off instead.
 - **`sips -c` ignores `--cropOffset`** and crops from the centre. One test edit went to the wrong characters because of it. Crop with `canvas.swift crop`.
 - **A wait loop that greps for its own command line never ends** (`pgrep -f` matches the shell running the loop).
+- **An empty right half dresses a character that an edit left bare (T129).** Twice an edit drew the aviator cap alone on the gray right half and left Meta bare. With "leave the right half empty" in the prompt (`empty_right` in `fits.json`), the cap went on Meta at the first try. The right half rarely gives a cube version anyway: for the cube it mostly repeats the round piece.
+- **A "remove" edit can remove everything (T129).** Taking the head out of the aviator cap worked. Taking the coat off the leader's collar removed the collar too, and emptying the headscarf returned plain gray. A costume drawn with a blank head inside can be fitted as it is: say in its name that the head is a stand and not part of it.
+- **Two parts in one fit need numbering (T129).** The leader's glasses and collar as one sentence gave a ring round one head, lapels on two and square shades on the cube. As "Two changes. 1. ... 2. ..." all five got both parts.
+- **A simile leaks (T129).** "Like the collar of a vampire's cape" gave OpenAI a whole cape. Say what must not be added.
+- **Pick a color on a free tint (T129).** `canvas.py tint` repaints the one object on gray in a hex and keeps its shading, as `M_Clay` does to a one-color model. It costs nothing and shows the true hex next to its neighbors' chips.
 
 ## In the game (T104)
 

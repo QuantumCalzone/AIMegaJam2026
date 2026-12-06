@@ -1,0 +1,16 @@
+[
+  {
+    "time": "2026-12-06 20:32 UTC",
+    "generation": "1f1f1b42-6e1d-6e20-9aae-1815cf070c04",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/_canvas/panel_you.png",
+    "refs": [
+      "Docs/Art/Costumes/_canvas/ref_headscarf.png"
+    ],
+    "prompt": "Put the lilac clay headscarf with its side knot (only the scarf: the blank lilac head inside it in the second image is a stand, not part of the costume, and the scarf is shorter than drawn there) from the second image on the character in the first image, the teal cardboard box character, whose head is a cube with two eye slots, a smile drawn in marker, and a ping-pong ball on a straw on top, fitted to its head like a stop-motion costume fitting. Remake the headscarf for a cube head, not a round one: a boxy scarf with a flat top and square corners that fits over the box head, its big square opening framing the box's whole front with both eye slots and the drawn smile, the big knot and its two short tails at one side, ending at the box head's bottom edge. The straw and ping-pong ball poke up through the scarf's top. Leave the right half plain light gray and empty: draw nothing there. Keep the character exactly as it is: its face, colors, body, pose, size and place, the red curtain and the wooden stage. Same matte clay style, same lighting.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  }
+]

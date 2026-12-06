@@ -4,6 +4,7 @@ This is the list of every task that is done or cancelled, one line each, newest 
 
 | ID | Title | Result | Date |
 |---|---|---|---|
+| [T129](T129.md) | New costumes, part 1: concepts for the 8 picked costumes, fitted to every character | done | 2026-12-06 |
 | [T119](T119.md) | The three glow props glow in the packaged game | done | 2026-12-06 |
 | [T117](T117.md) | A live dashboard of the prod play stats, on the relay | done | 2026-12-06 |
 | [T118](T118.md) | Hide the title's Play stats button | done | 2026-12-06 |

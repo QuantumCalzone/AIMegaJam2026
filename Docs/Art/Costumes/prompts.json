@@ -4,7 +4,8 @@
     "style, ref_suffix and the start of negative are the style guide's lines (Docs/Art/Direction/README.md), word for word; T96 adds 'Shown on its own, worn by no one.' to ref_suffix and head and character words to negative.",
     "Each costume is drawn in one of its roles' colors (color_role). The model is one color, tinted per role by M_Clay (T47), so the drawn color only has to read well.",
     "drop: words taken out of the negative for that costume (the wig and the beard are sculpted hair, as one solid mass).",
-    "extra_negative: words added to the negative for that costume. subject_round1: the subject before a redraw."
+    "extra_negative: words added to the negative for that costume. subject_round1: the subject before a redraw.",
+    "T129 added the 8 costumes from aviator_cap on. Each is drawn in its role's color; the three colors that were open (pilot, lawyer, adviser) are drawn in a first guess and settled with my person at the picks. The leader's glasses and collar are drawn as one set, so 'multiple objects' is dropped from its negative."
   ],
   "style": "Stop-motion claymation style: hand-sculpted from matte modeling clay with faint thumbprints, soft rounded chunky forms, bold simple shapes and a clean readable silhouette, saturated slightly chalky colors, from the same world as a gold, crimson and cream 19th-century clay opera house.",
   "ref_suffix": "Shown on its own, worn by no one. Single object, centered, three-quarter front view, whole object in frame, plain light gray background, soft even studio light, no cast shadow, no text, no logos.",
@@ -85,6 +86,67 @@
       "name": "beanie",
       "color_role": "office worker (gray-blue)",
       "subject": "A snug knit beanie in gray-blue clay: a short rounded dome with a thick folded cuff at the bottom and a few broad vertical ribs, and one big round pompom on top. Short and round, not tall."
+    },
+    "aviator_cap": {
+      "name": "aviator cap",
+      "color_role": "smuggler pilot (brown leather)",
+      "subject": "An old-time aviator's flying cap in warm brown clay: a snug rounded dome cap with two long thick ear flaps hanging down at the sides, a wide empty face opening at the front, and a pair of chunky round flying goggles pushed up on the forehead, with thick round frames, one thick strap round the cap, and flat opaque matte lenses of darker brown clay. Bold and simple, no stitching, no buckles, no lining.",
+      "extra_negative": "glass, shiny lenses, fleece, wool lining"
+    },
+    "hard_hat": {
+      "name": "hard hat",
+      "color_role": "nervous lawyer (muted safety orange, or pale safety white)",
+      "subject": "A chunky construction hard hat in muted safety orange clay: a tall rounded dome with three thick raised ridges running from front to back over the top, and a thick rounded brim all the way round that sticks out furthest at the front. Plain, no sticker, no lamp, no chin strap.",
+      "extra_negative": "headlamp, visor, ear muffs"
+    },
+    "newsboy_cap": {
+      "name": "newsboy cap",
+      "color_role": "youngest son (olive)",
+      "subject": "A newsboy cap in olive green clay: a soft, wide, puffy round crown made of eight panels that meet at one big round button on top, the crown slouching forward over a short, thick, stiff peak at the front. Chunky and floppy, plain, no pattern."
+    },
+    "bowler_hat": {
+      "name": "bowler hat",
+      "color_role": "family adviser (charcoal)",
+      "subject": "A bowler hat in charcoal gray clay: a tall, perfectly round dome crown with no dent and no crease, a thick band around its base, and a short narrow brim curled up all the way round. Stiff, neat and round."
+    },
+    "pompadour_wig": {
+      "name": "pompadour wig",
+      "color_role": "chatty errand man (black)",
+      "subject": "An empty 1950s greaser pompadour wig in matte black clay, lying on its own like a helmet, sculpted as one smooth solid hollow shell with no separate strands: a huge swooping quiff that rises tall above the forehead and rolls back over the top like a wave, short slicked sides that end above the ears, and a neat tapered back. Underneath it is hollow, and the plain gray background shows under the quiff where a face would be. A few broad comb grooves, nothing fine.",
+      "drop": [
+        "hair"
+      ],
+      "subject_round1": "A 1950s greaser pompadour wig in matte black clay, sculpted as one smooth solid mass with no separate strands: a huge swooping quiff that rises tall at the front and rolls back over the top like a wave, short slicked sides, and a neat tapered back, with an open hollow underneath where a head would go. A few broad comb grooves, nothing fine.",
+      "extra_negative": "nose, eyes, ears, skin, mouth, neck, bust, wig stand, head inside"
+    },
+    "boxing_headgear": {
+      "name": "boxing headgear",
+      "color_role": "runaway boxer (red)",
+      "subject": "Open-face padded sparring headgear for boxing in bright red clay: a thick padded band across the brow, two big thick cheek pads at the sides, thick padded straps crossing over the top, and one thick strap under the chin, all around a big empty face opening at the front, and the plain gray background shows through it. Chunky padded forms, plain, no lettering, no laces.",
+      "extra_negative": "boxing gloves, nose, eyes, ears, skin, mouth, head inside"
+    },
+    "round_glasses_collar": {
+      "name": "round glasses and high collar",
+      "color_role": "grand leader (wine red)",
+      "subject": "An empty costume set of two clay pieces, front view. Above: a pair of small round dark glasses with thick round frames, flat opaque matte black lenses and a thick pinch bridge over the nose, with no temple arms. Below: the tall stiff stand-up collar of a long dramatic coat in deep wine red clay, a thick open ring that flares outward toward its top and is open at the front in a V. The two pieces float one above the other with empty plain gray space between them, where a face would be. Nothing inside, nothing else.",
+      "drop": [
+        "multiple objects"
+      ],
+      "extra_negative": "nose, eyes, ears, skin, mouth, neck, coat, shoulders, glass, shiny lenses",
+      "turned_down": "My person on the fit sheet, 2026-12-06: 'This one looks weird. We might need to just replace the prop with something different.' The collar kept coming out as lapels. Replaced by round_glasses_tie, which keeps these glasses."
+    },
+    "headscarf": {
+      "name": "headscarf",
+      "color_role": "fortune-teller (lilac)",
+      "subject": "A fortune-teller's headscarf in soft lilac clay, sculpted as thick heavy cloth: it wraps smoothly over the top and the back of a head, and is tied at one side with one big round knot, with two short thick tails hanging from the knot. A wide empty face opening at the front, and the plain gray background shows through it. Broad soft folds, plain, no coins, no pattern, no fringe.",
+      "extra_negative": "nose, eyes, ears, skin, mouth, head inside, earrings"
+    },
+    "round_glasses_tie": {
+      "name": "round glasses and tie",
+      "color_role": "grand leader (wine red)",
+      "subject": "A short, wide, chunky cartoon necktie in deep wine red clay: one big fat knot at the top and, hanging from it, a short broad blade that widens downward and ends in a blunt point. Thick, stiff and flat, like a toy tie. Plain, no pattern, no stripes, no clip.",
+      "extra_negative": "shirt, collar, neck, suit, jacket, bow tie, tie pin",
+      "note": "Only the tie is drawn here. The glasses are the ones drawn for round_glasses_collar (its fix edit left them alone on gray: round_glasses_collar/fix/edit_1.png)."
     }
   }
 }

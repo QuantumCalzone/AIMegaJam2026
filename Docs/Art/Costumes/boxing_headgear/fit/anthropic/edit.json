@@ -1,0 +1,16 @@
+[
+  {
+    "time": "2026-12-06 20:29 UTC",
+    "generation": "1f1f1b3c-4ef6-67a0-a8ea-b55d1d798227",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/_canvas/panel_anthropic.png",
+    "refs": [
+      "Docs/Art/Costumes/_canvas/ref_boxing_headgear.png"
+    ],
+    "prompt": "Put the red clay open-face boxing headgear from the second image on the character in the first image, the orange round-headed robot with round gold glasses on its dark screen face, cream ear pods, and an amber light on a short stalk on top of its head, fitted to its head like a stop-motion costume fitting. The headgear goes over the round head: its thick padded brow band across the forehead above the dark screen face, its cheek pads at the sides of the screen, over the ear pods, and its strap under the chin. The whole dark screen face, eyes and mouth show in the open front, with nothing across them. Its gold glasses show in the open front, and the amber light on its stalk pokes up through the top of the headgear. On the right, on the plain light gray background: the same piece on its own, worn by no one, as it is fitted on the left, in a three-quarter front view, whole and centered, no cast shadow. Keep the character exactly as it is: its face, colors, body, pose, size and place, the red curtain and the wooden stage. Same matte clay style, same lighting.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  }
+]

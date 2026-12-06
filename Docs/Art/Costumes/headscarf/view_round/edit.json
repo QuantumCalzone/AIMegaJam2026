@@ -1,0 +1,14 @@
+[
+  {
+    "time": "2026-12-06 20:46 UTC",
+    "generation": "1f1f1b60-fe36-6a20-b357-45a3fe7bb44b",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/_canvas/roundhead_headscarf.png",
+    "refs": [],
+    "prompt": "Remove the pale blue robot completely: its round head, dark screen face, glowing eyes, smile, ear pods, gold collar, gray sweater, hands and body. Leave only the lilac headscarf that it wears on its head, with its wide round face opening and its knot and two short tails at the side, on its own, worn by no one, keeping exactly the same round shape, proportions, size, color and matte clay look, with an empty hollow where the head was. Replace the red curtain and everything else with a plain light gray background, soft even studio light, no cast shadow. Single object, centered, whole in frame, seen from the front and a little from one side.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  }
+]

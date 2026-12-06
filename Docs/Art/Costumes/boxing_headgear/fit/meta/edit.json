@@ -1,0 +1,16 @@
+[
+  {
+    "time": "2026-12-06 20:29 UTC",
+    "generation": "1f1f1b3c-4f0a-6020-be24-14f60a8cd8af",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/_canvas/panel_meta.png",
+    "refs": [
+      "Docs/Art/Costumes/_canvas/ref_boxing_headgear.png"
+    ],
+    "prompt": "Put the red clay open-face boxing headgear from the second image on the character in the first image, the silver android with slicked-back black hair, small ears and thick black glasses, fitted to its head like a stop-motion costume fitting. The headgear goes over its slicked hair and ears, the brow band above its black glasses, the cheek pads beside its cheeks, the strap under its chin. The whole face, glasses and smile show in the open front. On the right, on the plain light gray background: the same piece on its own, worn by no one, as it is fitted on the left, in a three-quarter front view, whole and centered, no cast shadow. Keep the character exactly as it is: its face, colors, body, pose, size and place, the red curtain and the wooden stage. Same matte clay style, same lighting.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  }
+]

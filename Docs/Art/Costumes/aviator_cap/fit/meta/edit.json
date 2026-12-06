@@ -1,0 +1,44 @@
+[
+  {
+    "time": "2026-12-06 20:19 UTC",
+    "generation": "1f1f1b24-4b6c-6f20-97d4-a998d19c61c0",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/_canvas/panel_meta.png",
+    "refs": [
+      "Docs/Art/Costumes/_canvas/ref_aviator_cap.png"
+    ],
+    "prompt": "Put the red-brown clay aviator cap with its goggles on the forehead from the second image on the character in the first image, the silver android with slicked-back black hair, small ears and thick black glasses, fitted to its head like a stop-motion costume fitting. The cap covers its slicked black hair completely, the ear flaps hanging over its ears, the goggles pushed up on the forehead above its black glasses. The face, glasses and smile stay visible. The cap covers its slicked black hair completely, the ear flaps hanging over its ears, the goggles pushed up on the forehead above its black glasses. The face, glasses and smile stay visible. On the right, on the plain light gray background: the same piece on its own, worn by no one, as it is fitted on the left, in a three-quarter front view, whole and centered, no cast shadow. Keep the character exactly as it is: its face, colors, body, pose, size and place, the red curtain and the wooden stage. Same matte clay style, same lighting.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  },
+  {
+    "time": "2026-12-06 20:20 UTC",
+    "generation": "1f1f1b27-6312-6140-abe8-e972e6d081b1",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/_canvas/panel_meta.png",
+    "refs": [
+      "Docs/Art/Costumes/_canvas/ref_aviator_cap.png"
+    ],
+    "prompt": "Put the red-brown clay aviator cap with its goggles on the forehead from the second image on the character in the first image, the silver android with slicked-back black hair, small ears and thick black glasses, fitted to its head like a stop-motion costume fitting. The cap covers its slicked black hair completely, the ear flaps hanging over its ears, the goggles pushed up on the forehead above its black glasses. The face, glasses and smile stay visible. The cap covers its slicked black hair completely, the ear flaps hanging over its ears, the goggles pushed up on the forehead above its black glasses. The face, glasses and smile stay visible. On the right, on the plain light gray background: the same piece on its own, worn by no one, as it is fitted on the left, in a three-quarter front view, whole and centered, no cast shadow. Keep the character exactly as it is: its face, colors, body, pose, size and place, the red curtain and the wooden stage. Same matte clay style, same lighting.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  },
+  {
+    "time": "2026-12-06 20:23 UTC",
+    "generation": "1f1f1b2d-feba-60b0-a7ae-986123cc1176",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/_canvas/panel_meta.png",
+    "refs": [
+      "Docs/Art/Costumes/_canvas/ref_aviator_cap.png"
+    ],
+    "prompt": "Put the red-brown clay aviator cap with its goggles on the forehead from the second image on the character in the first image, the silver android with slicked-back black hair, small ears and thick black glasses, fitted to its head like a stop-motion costume fitting. The android wears the cap on its head now: the cap's dome covers the top of its head and all of its slicked black hair, the two ear flaps hang down over its ears to the jaw, and the goggles rest pushed up on the forehead, above its black glasses. The face, glasses and smile stay visible. Leave the right half plain light gray and empty: draw nothing there. Keep the character exactly as it is: its face, colors, body, pose, size and place, the red curtain and the wooden stage. Same matte clay style, same lighting.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  }
+]

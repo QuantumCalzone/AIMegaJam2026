@@ -1,0 +1,14 @@
+[
+  {
+    "time": "2026-12-06 20:13 UTC",
+    "generation": "1f1f1b17-2eeb-6cf0-956a-9829fae095e1",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/aviator_cap/candidate_1.png",
+    "refs": [],
+    "prompt": "Remove the clay head completely: its face, nose, lips, closed eyes, ears, neck and bust. Leave only the brown aviator's cap with its two long ear flaps and the round goggles pushed up on its forehead, on its own, worn by no one, with an empty hollow where the head was, so the plain light gray background shows through the face opening. Keep the cap, the ear flaps and the goggles exactly as they are: the same shape, size, place, brown color and matte clay look. Keep the plain light gray background and the soft even light. No cast shadow.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "time": "2026-12-06 20:32 UTC",
+    "generation": "1f1f1b42-7039-66f0-aa51-6b52aa9ed308",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/_canvas/panel_openai.png",
+    "refs": [
+      "Docs/Art/Costumes/_canvas/ref_round_glasses_collar.png"
+    ],
+    "prompt": "Put the leader's set: the small round dark clay glasses and the tall wine red clay stand-up collar from the second image on the character in the first image, the pale blue round-headed robot with a dark screen face and cream ear pods, in a gray sweater, fitted to its head like a stop-motion costume fitting. The small round dark glasses sit on the dark screen face over both eyes; the mouth below stays visible. The tall stand-up collar stands round the neck, on the shoulders, open at the front, rising behind the head to about the height of the ear pods. The collar does not cover the face, the mouth or the belly. On the right, on the plain light gray background: the same piece on its own, worn by no one, as it is fitted on the left, in a three-quarter front view, whole and centered, no cast shadow. Keep the character exactly as it is: its face, colors, body, pose, size and place, the red curtain and the wooden stage. Same matte clay style, same lighting.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  },
+  {
+    "time": "2026-12-06 20:33 UTC",
+    "generation": "1f1f1b44-78a0-6170-93d8-485471592a6e",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/_canvas/panel_openai.png",
+    "refs": [
+      "Docs/Art/Costumes/_canvas/ref_round_glasses_collar.png"
+    ],
+    "prompt": "Put the leader's set: the small round dark clay glasses and the tall wine red clay stand-up collar from the second image on the character in the first image, the pale blue round-headed robot with a dark screen face and cream ear pods, in a gray sweater, fitted to its head like a stop-motion costume fitting. Two changes. 1. The small round dark glasses sit on the dark screen face over both eyes; the mouth below stays visible. 2. The wine red collar stands on the shoulders and wraps round the back and both sides of the neck, like the tall stiff stand-up collar of a vampire's cape: it rises behind and beside the lower half of the head, as high as the ear pods, and it is wide open at the front, so the whole face, the mouth and the belly stay visible in front of it. The collar is one stiff piece: not a ring round the face, not a hood, and not small flat lapels. Leave the right half plain light gray and empty: draw nothing there. Keep the character exactly as it is: its face, colors, body, pose, size and place, the red curtain and the wooden stage. Same matte clay style, same lighting.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  },
+  {
+    "time": "2026-12-06 20:34 UTC",
+    "generation": "1f1f1b45-dd91-60b0-8e38-d25831ebe605",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/_canvas/panel_openai.png",
+    "refs": [
+      "Docs/Art/Costumes/_canvas/ref_round_glasses_collar.png"
+    ],
+    "prompt": "Put the leader's set: the small round dark clay glasses and the tall wine red clay stand-up collar from the second image on the character in the first image, the pale blue round-headed robot with a dark screen face and cream ear pods, in a gray sweater, fitted to its head like a stop-motion costume fitting. Two changes. 1. The small round dark glasses sit on the dark screen face over both eyes; the mouth below stays visible. 2. The wine red collar stands on the shoulders and wraps round the back and both sides of the neck, like the tall stiff stand-up collar of a vampire's cape: it rises behind and beside the lower half of the head, as high as the ear pods, and it is wide open at the front, so the whole face, the mouth and the belly stay visible in front of it. The collar is one stiff piece: not a ring round the face, not a hood, and not small flat lapels. Only the collar: no cape and no cloak, nothing hangs down its back or over its gray sweater. Leave the right half plain light gray and empty: draw nothing there. Keep the character exactly as it is: its face, colors, body, pose, size and place, the red curtain and the wooden stage. Same matte clay style, same lighting.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  }
+]

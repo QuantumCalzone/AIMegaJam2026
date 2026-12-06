@@ -1,0 +1,14 @@
+[
+  {
+    "time": "2026-12-06 20:31 UTC",
+    "generation": "1f1f1b3f-f13e-6550-865d-efaf5f3cb58e",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/headscarf/candidate_1.png",
+    "refs": [],
+    "prompt": "Make two changes to the lilac headscarf. 1. Remove the blank head inside it completely, so the scarf is empty and hollow, worn by no one, and the plain light gray background shows through its face opening. 2. Shorten the scarf: cut away the long cloth that hangs below the chin, so the scarf ends in a soft edge at the neck, just under the knot's height, and nothing drapes over the shoulders or chest. Keep the rest of the scarf exactly as it is: the wrap over the top and back of the head, the wide face opening, the big knot at the side with its two short tails, the lilac color and the matte clay look. Keep the plain light gray background and the soft even light. No cast shadow.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  }
+]

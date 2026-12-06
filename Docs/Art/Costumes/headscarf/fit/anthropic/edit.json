@@ -1,0 +1,16 @@
+[
+  {
+    "time": "2026-12-06 20:32 UTC",
+    "generation": "1f1f1b42-7032-61c0-9505-966450370c67",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/_canvas/panel_anthropic.png",
+    "refs": [
+      "Docs/Art/Costumes/_canvas/ref_headscarf.png"
+    ],
+    "prompt": "Put the lilac clay headscarf with its side knot (only the scarf: the blank lilac head inside it in the second image is a stand, not part of the costume, and the scarf is shorter than drawn there) from the second image on the character in the first image, the orange round-headed robot with round gold glasses on its dark screen face, cream ear pods, and an amber light on a short stalk on top of its head, fitted to its head like a stop-motion costume fitting. The headscarf is wrapped over the top and back of the round head and down round the cheeks, over the ear pods, its edge framing the whole dark screen face, and tied at one side with the big knot and its two short tails. It ends at the neck; nothing covers the belly. The face, eyes and mouth stay fully visible. Its gold glasses show inside the scarf's opening, and the amber light on its stalk pokes up through the top of the scarf. Leave the right half plain light gray and empty: draw nothing there. Keep the character exactly as it is: its face, colors, body, pose, size and place, the red curtain and the wooden stage. Same matte clay style, same lighting.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  }
+]

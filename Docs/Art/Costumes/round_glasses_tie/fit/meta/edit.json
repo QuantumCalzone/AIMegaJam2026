@@ -1,0 +1,16 @@
+[
+  {
+    "time": "2026-12-06 20:44 UTC",
+    "generation": "1f1f1b5c-29dc-6490-9e89-f03a23d65b65",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/_canvas/panel_meta.png",
+    "refs": [
+      "Docs/Art/Costumes/_canvas/ref_round_glasses_tie.png"
+    ],
+    "prompt": "Put the leader's set: the small round dark clay glasses and the short, wide wine red clay tie from the second image on the character in the first image, the silver android with slicked-back black hair, small ears and thick black glasses, fitted to its head like a stop-motion costume fitting. Two changes. 1. The small round dark glasses replace its thick black glasses: take the black glasses off. 2. The short, wide wine red tie hangs at its neck, its fat knot under the chin and its blade on its chest, over the gold chain. Only the glasses and the tie: no shirt, no collar, no jacket. The face and smile stay visible. Leave the right half plain light gray and empty: draw nothing there. Keep the character exactly as it is: its face, colors, body, pose, size and place, the red curtain and the wooden stage. Same matte clay style, same lighting.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  }
+]

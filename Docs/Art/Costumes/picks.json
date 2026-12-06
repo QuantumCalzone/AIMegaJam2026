@@ -2,18 +2,108 @@
   "_readme": "T96: my person's pick for each costume (2026-11-18), the file it is, and the edit made to it before fitting. pick.png in each folder is the picked image after its edit.",
   "words": "My picks + 3 edits (Recommended)",
   "costumes": {
-    "hood": {"pick": "candidate_2.png", "edit": "shortened to end at the shoulders, so the seat color shows"},
-    "dark_shades": {"pick": "candidate_2.png"},
-    "top_hat": {"pick": "candidate_1.png"},
-    "bob_wig": {"pick": "candidate_1.png"},
-    "ball_cap": {"pick": "candidate_2.png"},
-    "wide_brim_hat": {"pick": "candidate_1.png"},
-    "saucepan_helmet": {"pick": "candidate_1.png", "round": 2, "edit": "handle turned out to the side"},
-    "wizard_hat": {"pick": "candidate_1.png"},
-    "tiara": {"pick": "candidate_2.png"},
-    "fedora": {"pick": "candidate_1.png"},
-    "horned_helmet_beard": {"pick": "r1_candidate_1.png", "round": 1, "edit": "the face taken out, an empty gap left"},
-    "dino_hood": {"pick": "candidate_2.png"},
-    "beanie": {"pick": "candidate_1.png"}
+    "hood": {
+      "pick": "candidate_2.png",
+      "edit": "shortened to end at the shoulders, so the seat color shows"
+    },
+    "dark_shades": {
+      "pick": "candidate_2.png"
+    },
+    "top_hat": {
+      "pick": "candidate_1.png"
+    },
+    "bob_wig": {
+      "pick": "candidate_1.png"
+    },
+    "ball_cap": {
+      "pick": "candidate_2.png"
+    },
+    "wide_brim_hat": {
+      "pick": "candidate_1.png"
+    },
+    "saucepan_helmet": {
+      "pick": "candidate_1.png",
+      "round": 2,
+      "edit": "handle turned out to the side"
+    },
+    "wizard_hat": {
+      "pick": "candidate_1.png"
+    },
+    "tiara": {
+      "pick": "candidate_2.png"
+    },
+    "fedora": {
+      "pick": "candidate_1.png"
+    },
+    "horned_helmet_beard": {
+      "pick": "r1_candidate_1.png",
+      "round": 1,
+      "edit": "the face taken out, an empty gap left"
+    },
+    "dino_hood": {
+      "pick": "candidate_2.png"
+    },
+    "beanie": {
+      "pick": "candidate_1.png"
+    }
+  },
+  "t129": {
+    "_readme": "T129: my person's pick for each of the 8 new costumes (2026-12-06), in my person's words, the file it is, what was done to it before fitting, and the role's color. pick.png in each folder is the round view for the model.",
+    "costumes": {
+      "aviator_cap": {
+        "pick": "candidate_1.png",
+        "words": "1, head taken out (Recommended)",
+        "edit": "the head and face taken out (fix/edit_1.png)",
+        "color": "#8E4A2C",
+        "color_words": "B: red-brown (Recommended)"
+      },
+      "hard_hat": {
+        "pick": "candidate_1.png",
+        "words": "1, brim all round (Recommended)",
+        "color": "#DDE3E6",
+        "color_words": "A: safety white (Recommended)"
+      },
+      "newsboy_cap": {
+        "pick": "candidate_2.png",
+        "words": "2, in olive (Recommended)",
+        "color": "#6B6B30"
+      },
+      "bowler_hat": {
+        "pick": "candidate_2.png",
+        "words": "2, the round dome (Recommended)",
+        "color": "#55565C",
+        "color_words": "A: charcoal (Recommended)"
+      },
+      "pompadour_wig": {
+        "pick": "candidate_2.png",
+        "round": 2,
+        "words": "2, the rolled quiff (Recommended)",
+        "color": "#121216"
+      },
+      "boxing_headgear": {
+        "pick": "candidate_1.png",
+        "words": "1, open face (Recommended)",
+        "color": "#B8262A"
+      },
+      "round_glasses_collar": {
+        "pick": "candidate_1.png",
+        "words": "1, the tall collar (Recommended)",
+        "edit": "the fix edit removed the collar with the coat, so pick.png is its glasses plus candidate 1's collar, cut off at the shoulders by hand (canvas.py rows)",
+        "turned_down": "This one looks weird. We might need to just replace the prop with something different. (on its fit sheet; replaced by round_glasses_tie)"
+      },
+      "round_glasses_tie": {
+        "pick": "candidate_2.png (the tie), with round_glasses_collar's glasses",
+        "words": "Glasses and a chunky tie (Recommended), then 2, the wide one (Recommended)",
+        "edit": "pick.png is view_glasses.png stacked on the tie (canvas.py stack)",
+        "color": "#6E1E2A",
+        "lenses": "clear: rims with no lenses (Approve all 8, clear lenses)"
+      },
+      "headscarf": {
+        "pick": "candidate_1.png",
+        "words": "1, side knot, fixed (Recommended)",
+        "edit": "the fix edit returned plain gray, so it was fitted from candidate_1.png as drawn; pick.png is the scarf alone, from the OpenAI fit (view_round/edit_1.png)",
+        "color": "#B9A3DE"
+      }
+    }
   }
 }

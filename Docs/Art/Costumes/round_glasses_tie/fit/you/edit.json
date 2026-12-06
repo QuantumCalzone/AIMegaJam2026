@@ -1,0 +1,16 @@
+[
+  {
+    "time": "2026-12-06 20:44 UTC",
+    "generation": "1f1f1b5c-1a4b-6e90-84ef-fc8461299f93",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/_canvas/panel_you.png",
+    "refs": [
+      "Docs/Art/Costumes/_canvas/ref_round_glasses_tie.png"
+    ],
+    "prompt": "Put the leader's set: the small round dark clay glasses and the short, wide wine red clay tie from the second image on the character in the first image, the teal cardboard box character, whose head is a cube with two eye slots, a smile drawn in marker, and a ping-pong ball on a straw on top, fitted to its head like a stop-motion costume fitting. Remake the set for a cube head, not a round one. Two changes. 1. Two small round dark glasses, each one a circle only a little bigger than an eye slot, one over each eye slot, joined by a short straight bridge: round, not square, and much smaller than the box's front. The drawn smile stays visible below. 2. The short, wide wine red tie hangs from under the striped scarf, its fat knot just below the scarf and its blade flat on the front of the box body. Only the glasses and the tie: no shirt, no collar, no jacket. Leave the right half plain light gray and empty: draw nothing there. Keep the character exactly as it is: its face, colors, body, pose, size and place, the red curtain and the wooden stage. Same matte clay style, same lighting.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  }
+]

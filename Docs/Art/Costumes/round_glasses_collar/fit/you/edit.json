@@ -1,0 +1,30 @@
+[
+  {
+    "time": "2026-12-06 20:32 UTC",
+    "generation": "1f1f1b42-6eef-6d80-8792-ae869012dc2f",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/_canvas/panel_you.png",
+    "refs": [
+      "Docs/Art/Costumes/_canvas/ref_round_glasses_collar.png"
+    ],
+    "prompt": "Put the leader's set: the small round dark clay glasses and the tall wine red clay stand-up collar from the second image on the character in the first image, the teal cardboard box character, whose head is a cube with two eye slots, a smile drawn in marker, and a ping-pong ball on a straw on top, fitted to its head like a stop-motion costume fitting. Remake the set for a cube head, not a round one: the two small round dark glasses sit flat on the box's front, one over each eye slot, joined by a short straight bridge; the drawn smile stays visible below. The collar is a tall square stand-up collar with flat sides and square corners that stands on the box body's top edges, round the striped scarf, open at the front, rising behind the box head to half its height. On the right, on the plain light gray background: the exact cube version that the box character wears on the left, lifted off and shown on its own, worn by no one, with its square shape, in a three-quarter front view, whole and centered, no cast shadow. Keep the character exactly as it is: its face, colors, body, pose, size and place, the red curtain and the wooden stage. Same matte clay style, same lighting.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  },
+  {
+    "time": "2026-12-06 20:33 UTC",
+    "generation": "1f1f1b44-77ba-6990-8965-b99f312210c6",
+    "model": "gemini-2.5-flash-image",
+    "source": "Docs/Art/Costumes/_canvas/panel_you.png",
+    "refs": [
+      "Docs/Art/Costumes/_canvas/ref_round_glasses_collar.png"
+    ],
+    "prompt": "Put the leader's set: the small round dark clay glasses and the tall wine red clay stand-up collar from the second image on the character in the first image, the teal cardboard box character, whose head is a cube with two eye slots, a smile drawn in marker, and a ping-pong ball on a straw on top, fitted to its head like a stop-motion costume fitting. Remake the set for a cube head, not a round one. Two changes. 1. Two small round dark glasses, each one a circle only a little bigger than an eye slot, one over each eye slot, joined by a short straight bridge: round, not square, and much smaller than the box's front. The drawn smile stays visible below. 2. A tall square stand-up collar in wine red clay, with flat sides and square corners, that stands on the top of the box body, round the back and both sides of the striped scarf, wide open at the front, rising behind the box head to half its height. Leave the right half plain light gray and empty: draw nothing there. Keep the character exactly as it is: its face, colors, body, pose, size and place, the red curtain and the wooden stage. Same matte clay style, same lighting.",
+    "api_credit_cost": null,
+    "images": [
+      "edit_1.png"
+    ]
+  }
+]
