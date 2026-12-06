@@ -4,7 +4,7 @@ argument-hint: "[task ID]"
 ---
 # Next task
 
-This does one task from start to finish: pick, claim, build on a task branch, let a separate agent check it, and merge it into `main` as one commit. It ends with a short report. The rules it uses are in `CLAUDE.md`.
+This does one task from start to finish: pick, claim, build on a task branch, let a separate agent check it, and merge it into `dev` as one commit. It ends with a short report. The rules it uses are in `CLAUDE.md`.
 
 Arguments: $ARGUMENTS. An ID means: do that task, if it can start.
 
@@ -15,11 +15,11 @@ Look at "Settings" in `CLAUDE.md` before you start. With both settings off, read
 
 ## 1. Sync
 
-1. Run `git fetch`. Read the index with `git show origin/main:tasks/index.md`. Do not switch branches yet.
+1. Run `git fetch`. Read the index with `git show origin/dev:tasks/index.md`. Do not switch branches yet.
 2. If a task has a claim that starts with the name of this computer and is younger than the claim timeout, another run works in this folder. Stop, change nothing, and say so in one line.
-3. If the folder is not clean or not on `main`, an earlier run died here. Save what it left, and name it in the report:
-   - On a task branch: commit what is there with the message `rescue <ID>`, push the branch, and switch to `main`.
-   - On `main`: run `git stash -u`.
+3. If the folder is not clean or not on `dev`, an earlier run died here. Save what it left, and name it in the report:
+   - On a task branch: commit what is there with the message `rescue <ID>`, push the branch, and switch to `dev`.
+   - On `dev`: run `git stash -u`.
 4. Run `git pull`. Read `tasks/index.md` and `notes/index.md`.
 5. Follow `.claude/commands/clean-up.md`. It removes what finished runs left on this computer.
 
@@ -34,14 +34,14 @@ Look at "Settings" in `CLAUDE.md` before you start. With both settings off, read
 
 1. Read `tasks/<ID>.md`, the design file that it links to, and the notes whose index line fits the task. Read no other task, design or note.
 2. Open the design with the link in the design file. Use the Artifact tool. Remember its version. Build only what the design shows. If you cannot open the design, never build from the description alone. The task needs the user: go to step 5.
-3. Create the branch `task/<ID>` from `main`. If `origin/task/<ID>` exists, an earlier run started this task: continue from that branch, merge `main` into it, and read "Last check" and "Answers from the user" in the task file.
+3. Create the branch `task/<ID>` from `dev`. If `origin/task/<ID>` exists, an earlier run started this task: continue from that branch, merge `dev` into it, and read "Last check" and "Answers from the user" in the task file.
 4. Build what the goal says. Stay inside the areas of the task.
 5. If the task needs the user, follow "When a task needs the user" in `CLAUDE.md`. Then go to section 6.
 6. Commit on the task branch and push the branch.
 
 ## 4. Check
 
-1. If the status is not `checking` yet, switch to `main`, run `git pull`, and record the build:
+1. If the status is not `checking` yet, switch to `dev`, run `git pull`, and record the build:
    - If the index line no longer shows your claim, another run took the task. Stop and say so.
    - In the index, set the status to `checking` and the time of the claim to now. If the build changed files outside the task's areas, add them to its areas.
    - In the task file, set "Built against design version" to the version that the build used, or to `none`.
@@ -53,19 +53,19 @@ Look at "Settings" in `CLAUDE.md` before you start. With both settings off, read
 
 ## 5. Finish
 
-First run `git switch main` and `git pull`. If the index line no longer shows your claim, another run took the task. Stop and say so.
+First run `git switch dev` and `git pull`. If the index line no longer shows your claim, another run took the task. Stop and say so.
 
 Every line passed:
 
 1. If the task has a design, read the design file again. If its version is higher than "Built against design version" in the task file, the task did not pass. Use the reason "the design changed".
-2. Run `git merge --squash task/<ID>`. If the merge has conflicts, undo it with `git reset --hard origin/main`. The task did not pass. Use the reason "conflicts with newer work on main".
+2. Run `git merge --squash task/<ID>`. If the merge has conflicts, undo it with `git reset --hard origin/dev`. The task did not pass. Use the reason "conflicts with newer work on dev".
 3. Put these tracker changes into the same commit: remove the task's line from `tasks/index.md`, add it at the top of `tasks/archive.md` with the result `done`, and set "Last check: passed, <date>" in the task file.
 4. Commit with the message `<ID>: <title>`, and push. If the push fails, follow rule 9 and repeat from step 1.
 5. Delete the task branch, here and on the remote.
 
 A line failed, or the task did not pass:
 
-1. On `main`, raise "Checks failed so far" by one in the task file, and write "Last check: failed, <short reason>".
+1. On `dev`, raise "Checks failed so far" by one in the task file, and write "Last check: failed, <short reason>".
 2. Set the status to `needs rework` and empty the claim. Keep the task branch.
 3. If the task has now failed twice, follow "When a task needs the user" instead of step 2. Ask the user how to go on.
 4. Commit with the message `rework <ID>`, and push.

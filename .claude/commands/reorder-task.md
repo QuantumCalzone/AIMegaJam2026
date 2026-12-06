@@ -8,7 +8,7 @@ This moves a task by changing its priority number in the index. Nothing else cha
 
 Request: $ARGUMENTS
 
-1. Run `git pull` on `main`. Read `tasks/index.md`.
+1. Run `git pull` on `dev`. Read `tasks/index.md`.
 2. If the task is `in progress` or `checking`, say that a move has no effect now. Stop.
 3. Choose the new priority: a free number between the priorities of the two neighbors. For `first`, use a number below the lowest. For `last`, use 10 above the highest. If no number is free, give every open task a new priority in steps of 10, in the new order.
 4. If the task now sits before a task that it depends on, tell the user that it still waits for that task.

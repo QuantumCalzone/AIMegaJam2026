@@ -8,7 +8,7 @@ Run this after you change a design in Claude Design, or to add a new design. It 
 
 Request: $ARGUMENTS
 
-1. Run `git pull` on `main`. Find the file of the design in `designs/`. If it is not clear which one, list the files and ask.
+1. Run `git pull` on `dev`. Find the file of the design in `designs/`. If it is not clear which one, list the files and ask.
 2. A new design has no file yet. Write one from `designs/template.md`: 2 to 3 plain sentences on what it shows and what the user does there, the link, the artboard, and `Version: 1`. Commit with the message `design <name>`, push, report, and stop.
 3. If the user did not say what changed, ask for one line.
 4. In the design file, raise the version by one, and set "Last change" to today and that line. Change the description only if the design now shows or does something else. Never copy colors, sizes or other details. They live in Claude Design only.

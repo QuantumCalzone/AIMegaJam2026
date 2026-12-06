@@ -8,7 +8,7 @@ This changes one task and keeps the index, the task file and the dependencies of
 
 Request: $ARGUMENTS
 
-1. Run `git pull` on `main`. Read `tasks/index.md` and find the task.
+1. Run `git pull` on `dev`. Read `tasks/index.md` and find the task.
 2. Act by its status:
    - `todo`, `blocked` or `needs rework`: change it.
    - `in progress` or `checking`: do not change it. Tell the user who holds it and since when. Stop.

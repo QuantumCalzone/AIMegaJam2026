@@ -8,7 +8,7 @@ This adds one new task: a line in the index and a task file, in one commit. The 
 
 Request: $ARGUMENTS
 
-1. Run `git pull` on `main`. Read `tasks/index.md`.
+1. Run `git pull` on `dev`. Read `tasks/index.md`.
 2. Compare the request with `brief.md`. If the brief lists it as out of scope, say so, and ask the user before you go on.
 3. If the goal or the "Done when" lines are unclear, ask one question at a time. Give a recommended answer and a one-line reason with each.
 4. Check the size. A task must fit in one session. If it needs more than four "Done when" lines, split it into several tasks, and show the user the split first.

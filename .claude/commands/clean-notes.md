@@ -5,7 +5,7 @@ description: Delete the notes that no longer apply, and list the notes that nobo
 
 This keeps the shared notes few and true. It deletes each note whose "Delete if" condition is met. It lists the notes that nobody confirmed as useful in the last 30 days, so that you can decide about them.
 
-1. Run `git pull` on `main`. Read `notes/index.md` and every note. This is the only command that reads them all.
+1. Run `git pull` on `dev`. Read `notes/index.md` and every note. This is the only command that reads them all.
 2. Check the "Delete if" condition of each note against the project as it is now. If the condition is met, delete the note and its index line. If you are not sure, keep the note.
 3. If two notes cover the same subject, merge them into one.
 4. Commit with the message `clean notes`, and push.

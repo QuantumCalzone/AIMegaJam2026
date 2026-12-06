@@ -10,7 +10,7 @@ Request: $ARGUMENTS
 
 A design review task is a task whose title starts with "Design review". `/next-task` sends such a task here. It has no build and no check, because the user decides on each finding. To plan one, use `/add-task` or `/insert-task`: it depends on the tasks that build the screens, and its areas and its design are `none`.
 
-1. Run `git pull` on `main`. Read `tasks/index.md`.
+1. Run `git pull` on `dev`. Read `tasks/index.md`.
 2. Choose what to review:
    - The ID of a design review task: the designs of the tasks in its "Depends on".
    - The name of a design: that design.
@@ -19,7 +19,7 @@ A design review task is a task whose title starts with "Design review". `/next-t
    - If its status is `blocked`, its findings wait in `waiting-on-you.md`. Tell the user to run `/answer-questions`, and stop.
    - If `/next-task` did not send you here, claim the task first, as "Claim a task" in `CLAUDE.md` says.
    - If its task file holds answers under "Answers from the user", the review is done. Go to step 8.
-4. Build and run the product from `main`, as "Build and run" in `CLAUDE.md` says. Open each design with the link in its design file. Use the Artifact tool. Look at each built screen beside its design. Leave out a screen that is not built yet or that you cannot open, and name it in the report.
+4. Build and run the product from `dev`, as "Build and run" in `CLAUDE.md` says. Open each design with the link in its design file. Use the Artifact tool. Look at each built screen beside its design. Leave out a screen that is not built yet or that you cannot open, and name it in the report.
 5. Review each screen in three ways. Use the skill of the `design` plugin when the session has it. Without it, do that review yourself, and say so in the report.
    - The look, with `design-critique`: does the screen match its design, and is it clear what to do there?
    - The accessibility, with `accessibility-review`: the contrast, the size of text and buttons, and the labels for a screen reader.

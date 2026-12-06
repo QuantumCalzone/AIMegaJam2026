@@ -5,7 +5,7 @@ description: Go through the open questions one at a time, and unblock the tasks.
 
 This shows each open question from `waiting-on-you.md`, one at a time, with the recommended answer and the reason. The answer goes into the task, the question is removed, and the task can run again.
 
-1. Run `git pull` on `main`. Read `waiting-on-you.md`. If it has no question, say so and stop.
+1. Run `git pull` on `dev`. Read `waiting-on-you.md`. If it has no question, say so and stop.
 2. Take the oldest question. Show the title of the task, the question, the recommended answer and the reason, in plain English. Wait for the answer. "Yes" or "ok" means the recommended answer.
 3. If the user wants to skip the question, leave it and take the next one.
 4. Write the answer in the task file under "Answers from the user": one line with the question in short and the answer. If the answer changes the goal or the "Done when" lines, change them too. The rules are in step 6 of `.claude/commands/add-task.md`.

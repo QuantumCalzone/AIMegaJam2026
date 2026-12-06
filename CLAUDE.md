@@ -21,19 +21,20 @@ The tracker files are `tasks/`, `designs/`, `notes/`, `brief.md` and `waiting-on
 
 1. One fact lives in one place. Link to it. Never copy it.
 2. Write for the user: plain English, a summary of 2 to 3 sentences at the top of every document, and cut rather than add. A task file stays under 20 lines, a note under 20 lines, and this file under 80.
-3. One task fits in one session and becomes one commit on `main`.
-4. Tracker changes go straight to `main`. Code goes on the branch `task/<ID>` and reaches `main` as one squashed commit, only after the check passes. Never change tracker files on a task branch.
+3. One task fits in one session and becomes one commit on `dev`.
+4. Tracker changes go straight to `dev`. Code goes on the branch `task/<ID>` and reaches `dev` as one squashed commit, only after the check passes. Never change tracker files on a task branch.
 5. Never force-push.
 6. Never mark your own work done. A separate agent checks it against the "Done when" lines of the task.
 7. Add, insert, change or reorder a task only through its slash command.
 8. Never guess when a task needs the user. Follow "When a task needs the user".
-9. If a push to `main` fails, run `git fetch` and `git reset --hard origin/main`, make your change again, and push again. Never fix a tracker conflict by hand.
+9. If a push to `dev` fails, run `git fetch` and `git reset --hard origin/dev`, make your change again, and push again. Never fix a tracker conflict by hand.
 10. End every run with a report of under 10 lines: what changed, what was decided, and what the user should look at.
 11. Keep the tracker files outside `Content/`, `Source/`, `Config/` and `Plugins/`, and out of the packaging settings.
 12. API keys never go into git, and never into the chat. Before you zip or upload a build, run the secrets check in `Docs/Working.md`.
 13. A task that changes a `.uasset` or `.umap` needs the Unreal editor open and Unreal MCP connected. Build it in the main folder, never in a worktree. If the editor is not connected, say so in one line and stop before you claim.
 14. A task file may name the computer that it needs, the Mac or the PC. On the other computer, leave that task and pick the next one.
 15. When the user is here and must decide, ask with the multiple-choice question tool: one question per call, your recommendation first.
+16. The working branch is `dev`. `main` holds the last release. Never push `main`, except for a release that the user asks for in chat ("Releases" in `Docs/Working.md`).
 
 ## Pick a task
 
@@ -55,7 +56,7 @@ Git is the only coordination. Computers never talk to each other directly.
 
 ## When a task needs the user
 
-1. Commit your work on the task branch first, if there is any. Then on `main`, set the status of the task to `blocked` and empty its claim.
+1. Commit your work on the task branch first, if there is any. Then on `dev`, set the status of the task to `blocked` and empty its claim.
 2. Add the question to `waiting-on-you.md`, in the layout that the file shows.
 3. Commit with the message `block <ID>`, and push. Push the task branch too when it holds work.
 4. Stop work on that task.

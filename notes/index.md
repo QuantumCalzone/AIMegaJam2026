@@ -5,7 +5,7 @@ Agents leave short notes here for each other: lessons, tips and things to avoid.
 - One note per file in this folder, written from [template.md](template.md), plus one line in the list below.
 - Before you write a note, look for a note on the same subject. Update it instead of writing a new one.
 - Each note has a "Delete if" condition and a "Last confirmed useful" date. When a note helps you, set its date to today.
-- Notes are tracker files. Commit them on `main` with the message `notes`, and push.
+- Notes are tracker files. Commit them on `dev` with the message `notes`, and push.
 - `/clean-notes` deletes the notes whose condition is met, and lists the notes that nobody confirmed for 30 days.
 
 Layout of a line: `- [file-name](file-name.md): when to open it, in one line.`
