@@ -22,7 +22,9 @@ On Windows, double-click Tools/analytics.bat: it runs the report with --open.
 
 Other options: --config <path to stats.json>, --relay <address>, --top <n> (rows in the
 long lists, 15 by default). Player ids listed in stats.json's "ignore_players" (our own
-machines) are always left out.
+machines) are always left out, and so are the ids on the relay's own list (its var
+IGNORE_PLAYERS, which GET /stats answers as "ignore_players"; T117). The relay's dashboard
+(GET /dashboard) shows the same numbers in a browser.
 
 Builds (T111): every event carries the build that sent it. A build that Tools/deploy_itch.py
 makes reports its version label, <commit date>-<short sha>, the label of its file on
@@ -107,8 +109,10 @@ def load_config(path: Path, relay_arg: str | None) -> tuple[str, str, set[str]]:
     return relay.rstrip("/"), key, ignore
 
 
-def fetch_events(relay: str, key: str, since: str, test: bool) -> list[dict]:
+def fetch_events(relay: str, key: str, since: str, test: bool) -> tuple[list[dict], set[str]]:
+    """Every event, oldest first, and the relay's own list of player ids to leave out (T117)."""
     events: list[dict] = []
+    ignore: set[str] = set()
     after = 0
     while True:
         query = {"after": after, "limit": PAGE, "test": "1" if test else "0"}
@@ -128,8 +132,10 @@ def fetch_events(relay: str, key: str, since: str, test: bool) -> list[dict]:
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
             fail(f"can't read {relay}/stats: {e}")
         events.extend(page.get("events", []))
+        # A relay from before T117 answers no list.
+        ignore |= {str(p).strip().lower() for p in page.get("ignore_players") or [] if str(p).strip()}
         if page.get("next") is None:
-            return events
+            return events, ignore
         after = page["next"]
 
 
@@ -252,10 +258,15 @@ def analyze(events: list[dict], top: int) -> dict:
     for s, evs in by_show.items():
         evs.sort(key=lambda e: e["id"])
         phases = [e for e in evs if e["event"] == "phase"]
-        for i, e in enumerate(phases):
+        # A phase's place in the list is its mean place inside its scene, over every show that sent it.
+        # (Its place in the whole show put a phase that only some scenes have, last_word, after vote.)
+        in_scene: Counter = Counter()
+        for e in phases:
             name = str(f(e, "phase", "") or "(none)")
-            reached[(int(f(e, "scene", 0) or 0), name)].add(s)
-            order[name].append(i)
+            scene = int(f(e, "scene", 0) or 0)
+            reached[(scene, name)].add(s)
+            order[name].append(in_scene[scene])
+            in_scene[scene] += 1
         if any(e["event"] == "show_end" for e in evs):
             ended.add(s)
         elif phases:
@@ -402,7 +413,7 @@ def page_html(d: dict, meta: dict) -> str:
              wide=True),
     ]
     footer = ("A player is an anonymous player id, and a show is a session that sent show_start. The player ids of our own "
-              "machines (ignore_players in <code>Local/stats.json</code>) never count. Days are UTC.")
+              "machines (ignore_players in <code>Local/stats.json</code>, and the relay's IGNORE_PLAYERS) never count. Days are UTC.")
     return page("Play stats", sub, tiles(tile_rows) + '<div class="cards">' + "\n".join(cards) + "</div>", footer)
 
 
@@ -429,14 +440,16 @@ def main() -> None:
     if args.build is not None and not 1 <= len(args.build) <= 20:
         fail("--build must be 1 to 20 characters (a build's label, as the builds table lists it)")
     relay, key, ignore = load_config(args.config, args.relay)
-    events = fetch_events(relay, key, args.since, args.test)
-    # Our own machines' player ids (ignore_players in stats.json) never count.
+    events, relay_ignore = fetch_events(relay, key, args.since, args.test)
+    # Our own machines' player ids never count: ignore_players in stats.json, and the relay's own list (T117).
+    ignore |= relay_ignore
     kept = [e for e in events if e["player"] not in ignore]
     left_out = 0
     print(f"relay: {relay}" + ("  (test events included)" if args.test else ""))
     if len(kept) < len(events):
         left_out = len(events) - len(kept)
-        print(f"left out {len(events) - len(kept)} events from the {len(ignore)} ignored players in {args.config.name}")
+        gone = len({e["player"] for e in events} & ignore)
+        print(f"left out {left_out} events from ignored players ({gone} of the {len(ignore)} ids in {args.config.name} and the relay's IGNORE_PLAYERS)")
     events = kept
     if args.build is not None:
         one = [e for e in events if build_of(e) == args.build]

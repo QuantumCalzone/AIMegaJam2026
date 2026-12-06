@@ -1,0 +1,922 @@
+<!doctype html>
+<!--
+No Humans On Set: the play stats dashboard (T117). The relay serves this file at GET /dashboard.
+
+The page holds no data. It asks for the relay's stats key, keeps it in this browser's localStorage,
+reads every page of GET /stats with it and works out the numbers here, the way
+Tools/analytics_report.py does. By default it shows the prod game only: no test events, no player
+on the relay's ignore list (IGNORE_PLAYERS), no "local" build.
+
+Because the key lives in the page's storage, everything is inline: no outside script, font or style.
+The relay puts a fresh nonce in place of the nonce mark below with each answer, and its
+Content-Security-Policy header lets only that script and style run and only /stats be called.
+Every piece of data goes into the page as text (textContent), never as HTML. The look is the one in
+Tools/pagekit.py.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<title>Play stats: No Humans On Set</title>
+<style nonce="__NONCE__">
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --base: #c3c2b7; --border: rgba(11,11,11,0.10); --series: #2a78d6; --series-2: #f47230;
+  --critical: #d03b3b; --link: #1c5cab; --warn-bg: #fdf1dc; --warn-ink: #6b4700;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --base: #383835; --border: rgba(255,255,255,0.10); --series: #3987e5; --series-2: #e76624;
+    --critical: #e5605f; --link: #86b6ef; --warn-bg: #33270f; --warn-ink: #f2d9a0;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 32px 16px 48px; }
+.top { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-start; justify-content: space-between; margin: 0 0 20px; }
+.top > div:first-child { min-width: 0; flex: 1 1 280px; }
+h1 { font-size: 24px; margin: 0 0 4px; font-weight: 600; }
+.sub { color: var(--ink-2); margin: 0; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+button, input, select { font: inherit; color: var(--ink); }
+button, input[type="date"], input[type="password"], select {
+  height: 36px; padding: 0 12px; border: 1px solid var(--base); border-radius: 8px; background: var(--surface);
+}
+button { cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button.primary { background: var(--ink); color: var(--page); border-color: var(--ink); font-weight: 600; }
+button:disabled { opacity: 0.55; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, svg:focus-visible {
+  outline: 2px solid var(--link); outline-offset: 2px;
+}
+.gate { max-width: 520px; }
+.gate form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.gate input { flex: 1 1 220px; min-width: 0; }
+.gate label, .flabel { display: block; color: var(--ink-2); font-size: 13px; }
+.gate label { flex: 1 1 100%; }
+.err { display: flex; gap: 8px; align-items: baseline; margin: 12px 0; color: var(--ink); font-size: 14px; }
+.err strong { font-weight: 600; }
+.icon { flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; font-size: 11px; font-weight: 700; color: #fff; background: var(--critical); transform: translateY(2px); }
+.filters { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; margin: 0 0 16px; }
+.field { min-width: 0; }
+.field > .flabel { margin-bottom: 4px; }
+.field .row { display: flex; gap: 8px; }
+.field select { max-width: 100%; }
+.switch { position: relative; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; min-height: 36px; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.switch .knob { flex: none; width: 36px; height: 20px; border-radius: 999px; background: var(--base); position: relative; transition: background 0.15s; }
+.switch .knob::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); transition: transform 0.15s; }
+.switch input:checked + .knob { background: var(--series); }
+.switch input:checked + .knob::after { transform: translateX(16px); }
+.switch input:focus-visible + .knob { outline: 2px solid var(--link); outline-offset: 2px; }
+.state { margin: 0 0 16px; color: var(--ink-2); font-size: 13px; }
+.notice { display: flex; gap: 8px; align-items: baseline; margin: 0 0 16px; padding: 10px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--warn-ink); font-size: 14px; }
+.notice .icon { background: var(--warn-ink); color: var(--warn-bg); }
+#view { transition: opacity 0.15s; }
+#view.busy { opacity: 0.5; }
+.cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: start; grid-auto-flow: row dense; }
+.cards .wide { grid-column: 1 / -1; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; min-width: 0; }
+.card header { margin-bottom: 12px; }
+h2 { font-size: 17px; margin: 0; font-weight: 600; }
+h3 { font-size: 13px; margin: 18px 0 6px; font-weight: 600; color: var(--ink-2); }
+.for { margin: 2px 0 0; color: var(--ink-2); font-size: 13px; }
+.tiles { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); margin: 0 0 16px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; min-width: 0; }
+.tlabel { color: var(--ink-2); font-size: 13px; }
+.tvalue { font-size: 34px; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
+.tsub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.chart { margin: 0; }
+.chart figcaption { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 8px; padding: 0; list-style: none; font-size: 12px; color: var(--ink-2); }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.key { flex: none; width: 10px; height: 10px; border-radius: 2px; }
+.key.s1, .tkey.s1 { background: var(--series); }
+.key.s2, .tkey.s2 { background: var(--series-2); }
+.plot { min-width: 0; overflow: hidden; }
+.plot svg { display: block; border-radius: 4px; outline-offset: -2px; }
+.gridline { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
+.baseline { stroke: var(--base); stroke-width: 1; shape-rendering: crispEdges; }
+.ax { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.bar.s1 { fill: var(--series); }
+.bar.s2 { fill: var(--series-2); }
+.hit { fill: transparent; }
+.col.on .bar { filter: brightness(1.15); }
+.col.on .hit { fill: var(--border); }
+.hbars { display: grid; grid-template-columns: fit-content(55%) minmax(40px, 1fr) auto; gap: 6px 10px; align-items: center; font-size: 13px; }
+.hrow { display: contents; }
+.hlabel { color: var(--ink-2); overflow-wrap: anywhere; }
+.hcell { display: block; height: 12px; min-width: 0; overflow: hidden; }
+.hcell svg { display: block; }
+.hval { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.hval small { color: var(--muted); font-size: 12px; }
+details { margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+summary { cursor: pointer; border-radius: 4px; }
+.scroll { overflow-x: auto; }
+table.data { width: auto; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+details table.data { margin-top: 6px; }
+table.data th, table.data td { padding: 5px 24px 5px 0; border-bottom: 1px solid var(--grid); text-align: left; white-space: nowrap; color: var(--ink); }
+table.data th:last-child, table.data td:last-child { padding-right: 0; }
+table.data tr:last-child td { border-bottom: none; }
+table.data th { color: var(--muted); font-weight: 500; }
+table.data .num { text-align: right; }
+table.data td.wrap { white-space: normal; overflow-wrap: anywhere; min-width: 10ch; }
+table.data tr.picked td { font-weight: 600; }
+.empty { color: var(--muted); font-size: 13px; margin: 0; }
+.note { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+a { color: var(--link); }
+.tip { position: fixed; z-index: 5; left: 0; top: 0; pointer-events: none; background: var(--surface); color: var(--ink-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); white-space: nowrap; }
+.tip strong { display: block; color: var(--ink); font-size: 14px; }
+.tip .tline { display: flex; align-items: center; gap: 6px; }
+.tkey { flex: none; width: 10px; height: 2px; border-radius: 1px; }
+footer { margin-top: 24px; color: var(--muted); font-size: 12px; }
+footer p { margin: 0 0 4px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
+/* A table of many columns reads as a list on a phone: one block per row, each value under its column's name. */
+@media (max-width: 560px) {
+  table.stack, table.stack tbody, table.stack tr { display: block; width: 100%; }
+  table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table.stack tr { padding: 8px 0; border-bottom: 1px solid var(--grid); }
+  table.stack tr:first-child { padding-top: 0; }
+  table.stack tr:last-child { border-bottom: none; padding-bottom: 0; }
+  table.stack td, table.stack td:last-child { display: flex; justify-content: space-between; gap: 16px; padding: 2px 0; border-bottom: none; white-space: normal; overflow-wrap: anywhere; text-align: right; }
+  table.stack td::before { content: attr(data-label); flex: none; color: var(--muted); text-align: left; }
+  table.stack td:first-child { font-weight: 600; text-align: left; }
+  table.stack td:first-child::before { content: none; }
+}
+@media (max-width: 480px) {
+  .card { padding: 16px; }
+  .tile { padding: 14px 16px; }
+  .tvalue { font-size: 28px; }
+  .filters .field.grow { flex: 1 1 100%; }
+  .field select { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>Play stats</h1>
+      <p class="sub" id="sub">No Humans On Set</p>
+    </div>
+    <div class="actions" id="actions" hidden>
+      <button type="button" id="refresh">Refresh</button>
+      <button type="button" id="forget">Forget key</button>
+    </div>
+  </div>
+
+  <section class="card gate" id="gate" hidden aria-labelledby="gatetitle">
+    <header>
+      <h2 id="gatetitle">Stats key</h2>
+      <p class="for">Paste the relay's stats key to see the play stats. The key stays in this browser until you click "Forget key".</p>
+    </header>
+    <form id="keyform" autocomplete="off">
+      <label for="key">Stats key</label>
+      <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      <button type="submit" class="primary" id="keygo">Show the stats</button>
+    </form>
+    <p class="err" id="gateerr" role="alert" hidden><span class="icon" aria-hidden="true">!</span><span></span></p>
+  </section>
+
+  <section id="dash" hidden aria-label="Play stats">
+    <div class="filters">
+      <div class="field">
+        <label class="flabel" for="since">Start date (UTC)</label>
+        <div class="row">
+          <input id="since" type="date">
+          <button type="button" id="alltime" title="Clear the start date">All time</button>
+        </div>
+      </div>
+      <div class="field grow">
+        <label class="flabel" for="build">Build</label>
+        <select id="build"></select>
+      </div>
+      <div class="field">
+        <label class="switch"><input type="checkbox" id="all"><span class="knob" aria-hidden="true"></span><span>Show test events and ignored players</span></label>
+      </div>
+    </div>
+    <p class="err" id="loaderr" role="alert" hidden><span class="icon" aria-hidden="true">!</span><span></span></p>
+    <p class="notice" id="notice" hidden><span class="icon" aria-hidden="true">i</span><span></span></p>
+    <p class="state" id="state" role="status"></p>
+    <div id="view">
+      <div class="tiles" id="tiles"></div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+
+  <footer id="foot" hidden>
+    <p>A player is an anonymous player id, and a show is a session that sent <code>show_start</code>. A player came back when a launch of theirs was not their first, or when they played on two or more days. Days are UTC.</p>
+    <p>Prod means: not a test event, not a player on the relay's ignore list (<code>IGNORE_PLAYERS</code>), and not a <code>local</code> build (the editor, or a build packaged by hand).</p>
+    <p id="readline"></p>
+  </footer>
+</main>
+<div class="tip" id="tip" role="status" hidden></div>
+<script nonce="__NONCE__">
+(() => {
+"use strict";
+
+const STORE = "nhos_stats_key";   // where the key lives in localStorage
+const PAGE = 5000;                // events per GET /stats, the relay's cap
+const TOP = 15;                   // rows in the long lists
+const CHART_DAYS_MAX = 120;       // the per-day charts never go further back than this
+const SVGNS = "http://www.w3.org/2000/svg";
+// The build picker's value for every build. A build's label is 20 characters at most, so no label is this.
+const EVERY = "every build (not a build's label)";
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Number(n).toLocaleString("en-US");
+const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
+
+// Every node is built here, and data only ever goes in as text.
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === "text") n.textContent = v;
+    else if (k === "class") n.className = v;
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  n.append(...kids.flat().filter((k) => k != null));
+  return n;
+}
+function svg(tag, attrs, ...kids) {
+  const n = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null) n.setAttribute(k, v);
+  n.append(...kids.flat().filter((k) => k != null));
+  return n;
+}
+
+// ---------------------------------------------------------------- days (all UTC)
+
+const today = () => new Date().toISOString().slice(0, 10);
+const dayDate = (day) => new Date(day + "T00:00:00Z");
+const dayAdd = (day, n) => new Date(dayDate(day).getTime() + n * 86400000).toISOString().slice(0, 10);
+const dayShort = (day) => dayDate(day).toLocaleDateString("en-US", { month: "short", day: "2-digit", timeZone: "UTC" });
+const dayLong = (day) => dayDate(day).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "2-digit", timeZone: "UTC" });
+
+// ---------------------------------------------------------------- the key and the read
+
+const state = {
+  key: "", events: [], ignore: [], loaded: false,
+  since: "", build: "", all: false,
+  readMs: 0, readAt: null, error: "",
+};
+let seq = 0;        // the newest read wins
+let redraws = [];   // charts that are drawn to their box's width
+
+function storedKey() {
+  try { return localStorage.getItem(STORE) || ""; } catch { return ""; }
+}
+function storeKey(key) {
+  try { localStorage.setItem(STORE, key); return true; } catch { return false; }
+}
+function dropKey() {
+  try { localStorage.removeItem(STORE); } catch { /* nothing was stored */ }
+}
+
+class ReadError extends Error {
+  constructor(code, message) { super(message); this.code = code; }
+}
+
+// Every page of GET /stats, oldest first. The relay answers not_found (404) to a wrong key.
+async function readAll(key, since, all, progress) {
+  // A key is one run of printable characters; anything else can't be the relay's key.
+  if (!/^[\x21-\x7e]+$/.test(key)) throw new ReadError("wrong_key", "");
+  const events = [];
+  let ignore = [];
+  let after = 0;
+  for (;;) {
+    const q = new URLSearchParams({ after: String(after), limit: String(PAGE), test: all ? "1" : "0" });
+    if (since) q.set("since", since);
+    let r;
+    try {
+      r = await fetch("stats?" + q, { headers: { authorization: "Bearer " + key }, cache: "no-store", credentials: "omit" });
+    } catch {
+      throw new ReadError("failed", "Can't reach the relay. Check your connection, then click Refresh.");
+    }
+    if (r.status === 404) throw new ReadError("wrong_key", "");
+    let page = null;
+    try { page = await r.json(); } catch { /* not JSON */ }
+    if (!r.ok || !page || !Array.isArray(page.events)) {
+      const detail = page && page.error && typeof page.error.detail === "string" ? `: ${page.error.detail}` : "";
+      throw new ReadError("failed", `The relay answered HTTP ${r.status}${detail}. Click Refresh to try again.`);
+    }
+    for (const e of page.events) events.push(e);
+    if (Array.isArray(page.ignore_players)) ignore = page.ignore_players.map((p) => String(p).toLowerCase());
+    if (page.next == null) break;
+    after = page.next;
+    progress(events.length);
+  }
+  events.sort((a, b) => a.id - b.id);
+  return { events, ignore };
+}
+
+async function load() {
+  const my = ++seq;
+  const { key, since, all } = state;
+  $("view").classList.add("busy");
+  $("refresh").disabled = true;
+  $("state").textContent = "Reading the stats...";
+  const t0 = performance.now();
+  try {
+    const got = await readAll(key, since, all, (n) => {
+      if (my === seq) $("state").textContent = `Reading the stats... ${fmt(n)} events so far`;
+    });
+    if (my !== seq) return "stale";
+    Object.assign(state, { events: got.events, ignore: got.ignore, loaded: true, error: "", readMs: performance.now() - t0, readAt: new Date() });
+    return "ok";
+  } catch (e) {
+    if (my !== seq) return "stale";
+    if (e.code === "wrong_key") return "wrong_key";
+    state.error = e.code === "failed" ? e.message : "The page could not read the stats. Click Refresh to try again.";
+    return "failed";
+  } finally {
+    if (my === seq) {
+      $("view").classList.remove("busy");
+      $("refresh").disabled = false;
+    }
+  }
+}
+
+function showGate(message) {
+  seq++;   // a read that is still running no longer counts
+  Object.assign(state, { key: "", events: [], ignore: [], loaded: false, error: "" });
+  $("dash").hidden = true;
+  $("actions").hidden = true;
+  $("foot").hidden = true;
+  $("gate").hidden = false;
+  $("sub").textContent = "No Humans On Set";
+  $("tiles").replaceChildren();
+  $("cards").replaceChildren();
+  redraws = [];
+  hideTip();
+  setErr("gateerr", message);
+  $("keygo").disabled = false;
+  $("keygo").textContent = "Show the stats";
+  $("key").value = "";
+  $("key").focus();
+}
+
+function showDash() {
+  $("gate").hidden = true;
+  $("dash").hidden = false;
+  $("actions").hidden = false;
+}
+
+function setErr(id, message) {
+  const box = $(id);
+  box.hidden = !message;
+  box.lastElementChild.textContent = message || "";
+}
+
+const WRONG_KEY = "Wrong key. The relay did not accept it. Paste the whole stats key (stats_key in Local/stats.json) and try again.";
+
+// Read with the key in state, then draw. A wrong key forgets the key and asks for it again.
+async function refresh() {
+  const result = await load();
+  if (result === "stale") return;
+  if (result === "wrong_key") {
+    dropKey();
+    showGate(WRONG_KEY);
+    return;
+  }
+  render();
+}
+
+async function submitKey(ev) {
+  ev.preventDefault();
+  const key = $("key").value.trim();
+  if (!key) return setErr("gateerr", "Paste the stats key first.");
+  setErr("gateerr", "");
+  $("keygo").disabled = true;
+  $("keygo").textContent = "Checking the key...";
+  state.key = key;
+  const result = await load();
+  if (result === "stale") return;
+  if (result === "wrong_key") return showGate(WRONG_KEY);
+  if (result === "failed") {
+    const why = state.error;
+    return showGate(why);
+  }
+  $("key").value = "";
+  if (!storeKey(key)) state.error = "This browser would not save the key, so the page will ask for it again next time.";
+  showDash();
+  render();
+}
+
+// ---------------------------------------------------------------- the numbers (as Tools/analytics_report.py)
+
+const field = (e, name, fallback) => {
+  const v = e.fields && e.fields[name];
+  return v == null || v === "" ? fallback : v;
+};
+const buildOf = (e) => String(e.build || "");
+const buildName = (b) => b || "(none)";
+
+// The events that count. Prod: no test event, no ignored player, no "local" build.
+function scope() {
+  if (state.all) return { events: state.events, ignored: 0, local: 0 };
+  const ignore = new Set(state.ignore);
+  let ignored = 0, local = 0;
+  const events = state.events.filter((e) => {
+    if (e.test) return false;
+    if (ignore.has(e.player)) { ignored++; return false; }
+    if (buildOf(e) === "local") { local++; return false; }
+    return true;
+  });
+  return { events, ignored, local };
+}
+
+// Players, shows and events per build, newest first (by the build's first event).
+function buildsOf(events) {
+  const by = new Map();
+  for (const e of events) {
+    const b = buildOf(e);
+    let r = by.get(b);
+    if (!r) by.set(b, r = { build: b, players: new Set(), shows: new Set(), events: 0, first: e, last: e });
+    r.players.add(e.player);
+    if (e.event === "show_start") r.shows.add(e.session);
+    r.events++;
+    r.last = e;
+  }
+  return [...by.values()].sort((a, b) => b.first.id - a.first.id);
+}
+
+function countBy(list) {
+  const m = new Map();
+  for (const k of list) m.set(k, (m.get(k) || 0) + 1);
+  return [...m.entries()].sort((a, b) => b[1] - a[1]);
+}
+
+function analyze(events) {
+  const d = { events: events.length };
+
+  // players, and players and shows per UTC day
+  const seenDays = new Map(), launches = new Map(), dayPlayers = new Map(), dayBack = new Map(), dayShows = new Map();
+  for (const e of events) {
+    const day = e.ts.slice(0, 10), p = e.player;
+    if (!seenDays.has(p)) seenDays.set(p, new Set());
+    seenDays.get(p).add(day);
+    if (e.event === "launch") launches.set(p, Math.max(launches.get(p) || 0, Number(field(e, "launches", 1)) || 1));
+    if (!dayPlayers.has(day)) { dayPlayers.set(day, new Set()); dayBack.set(day, new Set()); }
+    dayPlayers.get(day).add(p);
+    // Came back, as of this day: seen on an earlier day, or a launch that was not the first.
+    if (seenDays.get(p).size > 1 || (launches.get(p) || 0) > 1) dayBack.get(day).add(p);
+    if (e.event === "show_start") dayShows.set(day, (dayShows.get(day) || 0) + 1);
+  }
+  d.days = [...dayPlayers.keys()].sort();
+  d.players = seenDays.size;
+  d.cameBack = [...seenDays.keys()].filter((p) => (launches.get(p) || 0) > 1 || seenDays.get(p).size > 1).length;
+  d.dayPlayers = dayPlayers; d.dayBack = dayBack; d.dayShows = dayShows;
+
+  // modes
+  const starts = events.filter((e) => e.event === "show_start");
+  const modePlayers = new Map(), modeShows = new Map();
+  for (const e of events) {
+    // launch comes before a mode is picked, so it says nothing about the mode played.
+    if (e.mode && e.event !== "launch") {
+      if (!modePlayers.has(e.mode)) modePlayers.set(e.mode, new Set());
+      modePlayers.get(e.mode).add(e.player);
+    }
+  }
+  for (const e of starts) { const m = e.mode || "(none)"; modeShows.set(m, (modeShows.get(m) || 0) + 1); }
+  const modes = [...new Set([...modePlayers.keys(), ...modeShows.keys()])];
+  modes.sort((a, b) => (modeShows.get(b) || 0) - (modeShows.get(a) || 0) || (a < b ? -1 : a > b ? 1 : 0));
+  d.modes = modes.map((m) => [m, modePlayers.has(m) ? modePlayers.get(m).size : 0, modeShows.get(m) || 0]);
+
+  // drop-off: a show is a session with a show_start; its drop-off point is the last phase it sent.
+  const shows = new Set(starts.map((e) => e.session));
+  const byShow = new Map();
+  for (const e of events) {
+    if (!shows.has(e.session)) continue;
+    if (!byShow.has(e.session)) byShow.set(e.session, []);
+    byShow.get(e.session).push(e);
+  }
+  // A phase's place in the list is its mean place inside its scene, over every show that sent it.
+  const reached = new Map(), order = new Map(), lastPhase = [];
+  let ended = 0;
+  for (const [s, evs] of byShow) {
+    const phases = evs.filter((e) => e.event === "phase");
+    const inScene = new Map();
+    phases.forEach((e) => {
+      const name = String(field(e, "phase", "(none)")), scene = Number(field(e, "scene", 0)) || 0;
+      const k = scene + "\u0000" + name;
+      if (!reached.has(k)) reached.set(k, { scene, name, shows: new Set() });
+      reached.get(k).shows.add(s);
+      const i = inScene.get(scene) || 0;
+      inScene.set(scene, i + 1);
+      if (!order.has(name)) order.set(name, []);
+      order.get(name).push(i);
+    });
+    if (evs.some((e) => e.event === "show_end")) ended++;
+    else if (phases.length) {
+      const p = phases[phases.length - 1];
+      lastPhase.push(`scene ${field(p, "scene", 0)}, ${field(p, "phase", "(none)")}`);
+    } else lastPhase.push("(no phase)");
+  }
+  const mean = new Map([...order].map(([n, v]) => [n, v.reduce((a, b) => a + b, 0) / v.length]));
+  d.shows = shows.size; d.ended = ended;
+  d.dropoff = [...reached.values()]
+    .sort((a, b) => a.scene - b.scene || mean.get(a.name) - mean.get(b.name) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+    .map((r) => [`scene ${r.scene}, ${r.name}`, r.shows.size]);
+  d.results = countBy(events.filter((e) => e.event === "show_end")
+    .map((e) => String(field(e, "result", "(none)")) + "\u0000" + String(field(e, "reason", "(none)"))))
+    .map(([k, n]) => [...k.split("\u0000"), n]);
+  d.noEnd = countBy(lastPhase);
+
+  // calls
+  const calls = new Map();
+  for (const e of events) {
+    if (e.event !== "calls") continue;
+    const k = String(field(e, "provider", "(none)")) + "\u0000" + String(field(e, "model", "(none)"));
+    if (!calls.has(k)) calls.set(k, [0, 0, 0, 0]);
+    const c = calls.get(k);
+    ["calls", "failed", "tokens_in", "tokens_out"].forEach((name, i) => { c[i] += Number(field(e, name, 0)) || 0; });
+  }
+  d.calls = [...calls.entries()].sort((a, b) => b[1][0] - a[1][0]).map(([k, v]) => [...k.split("\u0000"), ...v]);
+
+  // errors
+  d.errors = countBy(events.filter((e) => e.event === "error").map((e) => String(field(e, "kind", "(none)"))));
+
+  // unsupported actions: the most common words, newest first among ties
+  const words = new Map();
+  for (const e of events) {
+    if (e.event !== "unsupported") continue;
+    const w = String(field(e, "words", "")).trim().toLowerCase(), src = String(field(e, "source", ""));
+    const k = w + "\u0000" + src;
+    if (!words.has(k)) words.set(k, { w, src, n: 0, latest: 0 });
+    const r = words.get(k);
+    r.n++; r.latest = e.id;
+  }
+  const rows = [...words.values()].sort((a, b) => b.n - a.n || b.latest - a.latest);
+  d.unsupported = rows.slice(0, TOP).map((r) => [r.w || "(empty)", r.src, r.n]);
+  d.unsupportedMore = Math.max(0, rows.length - TOP);
+
+  d.turnedOff = new Set(events.filter((e) => e.event === "analytics_off").map((e) => e.player)).size;
+  return d;
+}
+
+// ---------------------------------------------------------------- charts (inline SVG) and tables
+
+// A clean gridline step for counts: 1, 2 or 5 times a power of ten, never under 1.
+function niceStep(top) {
+  const raw = top / 3;
+  if (raw <= 1) return 1;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  return [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= raw * (1 - 1e-9));
+}
+
+// A bar that is square at its baseline and round at its data end.
+function roundTop(x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h));
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+function roundRight(w, h, r) {
+  r = Math.max(0, Math.min(r, h / 2, w));
+  return `M0,0H${w - r}Q${w},0 ${w},${r}V${h - r}Q${w},${h} ${w - r},${h}H0Z`;
+}
+
+const tip = $("tip");
+let unmark = null;   // clears the one marked column on the page
+function hideTip() {
+  tip.hidden = true;
+  if (unmark) { const f = unmark; unmark = null; f(); }
+}
+// lines: [[text, key class or ""]]; the value leads, the day follows.
+function showTip(lead, lines, x, y) {
+  tip.replaceChildren(el("strong", { text: lead }),
+    ...lines.map(([text, key]) => el("span", { class: "tline" }, key ? el("span", { class: "tkey " + key }) : null, text)));
+  tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(document.documentElement.clientWidth - w - 8, x - w / 2)) + "px";
+  tip.style.top = Math.max(8, y - h - 12) + "px";
+}
+
+function table(header, rows, o = {}) {
+  if (!rows.length) return el("p", { class: "empty", text: o.empty || "None." });
+  const num = o.numeric || header.map((_, i) => rows.every((r) => typeof r[i] === "number"));
+  const cls = (i) => [num[i] ? "num" : "", o.wrap === i ? "wrap" : ""].filter(Boolean).join(" ") || null;
+  const cell = (c) => (typeof c === "number" ? fmt(c) : String(c));
+  return el("div", { class: "scroll" }, el("table", { class: "data" + (o.stack ? " stack" : "") },
+    el("thead", null, el("tr", null, header.map((h, i) => el("th", { class: num[i] ? "num" : null, scope: "col", text: h })))),
+    el("tbody", null, rows.map((r, n) => el("tr", { class: o.picked === n ? "picked" : null },
+      r.map((c, i) => el("td", { class: cls(i), "data-label": o.stack ? header[i] : null, text: cell(c) })))))));
+}
+
+function asTable(header, rows, o) {
+  return el("details", null, el("summary", { text: "Show as a table" }), table(header, rows, o));
+}
+
+// A column per day on hairline gridlines. days: [{day, vals: [n, ...]}], oldest first; series: [{name, cls}], drawn
+// bottom to top. A phone shows the newest days that fit; the table under the chart has every day.
+function columnChart(o) {
+  const total = (d) => d.vals.reduce((a, b) => a + b, 0);
+  if (!o.days.some((d) => total(d) > 0)) return el("p", { class: "empty", text: o.empty });
+  const caption = el("figcaption");
+  const plot = el("div", { class: "plot" });
+  const legend = o.series.length > 1
+    ? el("ul", { class: "legend", "aria-label": "Legend" }, o.series.map((s) => el("li", null, el("span", { class: "key " + s.cls }), s.name)))
+    : null;
+  const rows = [...o.days].reverse().map((d) => [dayLong(d.day), ...o.tableRow(d)]);
+
+  const draw = () => {
+    const W = Math.floor(plot.getBoundingClientRect().width);
+    if (W < 40) return;
+    const PH = 120, MT = 8, MB = 20, MR = 2;
+    const ML = 10 + 7 * fmt(Math.max(...o.days.map(total))).length;
+    const PW = W - ML - MR;
+    // At least 5 px a day, so a narrow chart shows the newest days only.
+    const n = Math.min(o.days.length, Math.max(1, Math.floor(PW / 5)));
+    const days = o.days.slice(o.days.length - n);
+    const peak = Math.max(1, ...days.map(total));
+    const step = niceStep(peak);
+    const top = step * Math.ceil(peak / step - 1e-9);
+    const band = PW / n, bw = Math.max(1, Math.min(24, band - 2));
+    const y = (v) => MT + PH - (v / top) * PH;
+
+    const best = days.reduce((a, b) => (total(b) > total(a) ? b : a));
+    const range = `${dayShort(days[0].day)} to ${dayShort(days[n - 1].day)} (UTC)`;
+    caption.textContent = `Per day, ${range}` + (n < o.days.length ? `. The table has all ${fmt(o.days.length)} days.` : "");
+    const root = svg("svg", {
+      width: W, height: MT + PH + MB, viewBox: `0 0 ${W} ${MT + PH + MB}`, role: "group", tabindex: 0,
+      "aria-label": `${o.name}, ${range}: highest ${fmt(total(best))} on ${dayShort(best.day)}. Use the left and right arrow keys to read each day.`,
+    });
+    for (let v = 0; v <= top + 1e-9; v += step) {
+      root.append(svg("line", { class: v === 0 ? "baseline" : "gridline", x1: ML, x2: W - MR, y1: y(v), y2: y(v) }),
+        svg("text", { class: "ax", x: ML - 6, y: y(v), "text-anchor": "end", "dominant-baseline": "middle" }, fmt(v)));
+    }
+    const cols = days.map((d, i) => {
+      const x0 = ML + i * band, bx = x0 + (band - bw) / 2;
+      const g = svg("g", { class: "col" }, svg("rect", { class: "hit", x: x0, y: MT, width: band, height: PH }));
+      const last = d.vals.reduce((k, v, j) => (v > 0 ? j : k), -1);
+      let under = 0;
+      d.vals.forEach((v, j) => {
+        if (v <= 0) return;
+        let yb = y(under), yt = Math.min(y(under + v), yb - 1);
+        if (under > 0 && yb - yt > 3) yb -= 2;   // a 2 px gap in the surface colour parts the segments
+        g.append(svg("path", { class: "bar " + o.series[j].cls, d: roundTop(bx, yt, bw, yb - yt, j === last ? 4 : 0) }));
+        under += v;
+      });
+      root.append(g);
+      return g;
+    });
+    // Day labels under the axis: every k-th day that fits, counted back from the newest.
+    const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(PW / 64))));
+    for (let i = n - 1; i >= 0; i -= every) {
+      const x = Math.max(20, Math.min(W - 20, ML + (i + 0.5) * band));
+      root.append(svg("text", { class: "ax", x, y: MT + PH + 15, "text-anchor": "middle" }, dayShort(days[i].day)));
+    }
+
+    let active = -1;
+    const clear = () => {
+      if (active >= 0) cols[active].classList.remove("on");
+      active = -1;
+    };
+    const mark = (i, x, yy) => {
+      if (i < 0) return hideTip();
+      if (unmark !== clear) hideTip();
+      clear();
+      unmark = clear;
+      active = i;
+      cols[i].classList.add("on");
+      const [lead, ...lines] = o.tip(days[i]);
+      showTip(lead, [...lines, [dayLong(days[i].day), ""]], x, yy);
+    };
+    const atPointer = (e) => {
+      const box = root.getBoundingClientRect();
+      const i = Math.floor((e.clientX - box.left - ML) / band);
+      mark(i >= 0 && i < n && e.clientY >= box.top && e.clientY <= box.bottom ? i : -1, e.clientX, e.clientY);
+    };
+    const atKey = (i) => {
+      const box = root.getBoundingClientRect();
+      mark(i, box.left + ML + (i + 0.5) * band, box.top + y(total(days[i])));
+    };
+    root.addEventListener("pointermove", atPointer);
+    root.addEventListener("pointerdown", atPointer);
+    // A finger leaves as soon as it lifts, so a touch keeps its tooltip until the next tap or scroll.
+    root.addEventListener("pointerleave", (e) => { if (e.pointerType !== "touch") mark(-1); });
+    root.addEventListener("blur", () => mark(-1));
+    root.addEventListener("keydown", (e) => {
+      const to = { ArrowLeft: Math.max(0, (active < 0 ? n : active) - 1), ArrowRight: Math.min(n - 1, active + 1), Home: 0, End: n - 1 }[e.key];
+      if (to == null) return;
+      e.preventDefault();
+      atKey(to);
+    });
+    plot.replaceChildren(root);
+  };
+  redraws.push(draw);
+  return el("figure", { class: "chart" }, caption, legend, plot, asTable(o.head, rows));
+}
+
+// A thin horizontal bar per row. rows: [[label, value]]; peak is the value of a full bar.
+function hbars(rows, o) {
+  if (!rows.length) return el("p", { class: "empty", text: o.empty || "None." });
+  const peak = Math.max(1, o.peak || 0, ...rows.map((r) => r[1]));
+  const marks = [];
+  const box = el("div", { class: "hbars", role: "list", "aria-label": o.name }, rows.map(([label, v]) => {
+    const path = svg("path", { class: "bar s1" });
+    const track = svg("svg", { height: 12, "aria-hidden": "true" }, path);
+    const cell = el("span", { class: "hcell" }, track);
+    marks.push([cell, track, path, v / peak]);
+    const share = o.share ? el("small", { text: ` ${Math.round((v / o.share) * 100)}%` }) : null;
+    return el("div", { class: "hrow", role: "listitem" }, el("span", { class: "hlabel", text: label }), cell,
+      el("span", { class: "hval" }, fmt(v), share));
+  }));
+  redraws.push(() => {
+    // Measure every track before any is drawn, so one layout serves them all.
+    const widths = marks.map(([cell]) => Math.floor(cell.getBoundingClientRect().width));
+    marks.forEach(([, track, path, frac], i) => {
+      track.setAttribute("width", widths[i]);
+      path.setAttribute("d", frac > 0 ? roundRight(Math.max(2, widths[i] * frac), 12, 4) : "");
+    });
+  });
+  return box;
+}
+
+function card(title, sub, body, wide) {
+  return el("article", { class: "card" + (wide ? " wide" : "") },
+    el("header", null, el("h2", { text: title }), sub ? el("p", { class: "for", text: sub }) : null), body);
+}
+
+function tile(label, value, sub) {
+  return el("div", { class: "tile" }, el("div", { class: "tlabel", text: label }), el("div", { class: "tvalue", text: value }),
+    sub ? el("div", { class: "tsub", text: sub }) : null);
+}
+
+// ---------------------------------------------------------------- the page
+
+function fillBuilds(builds) {
+  const pick = $("build");
+  const names = builds.map((b) => b.build);
+  if (state.build !== EVERY && !names.includes(state.build)) state.build = EVERY;
+  pick.replaceChildren(el("option", { value: EVERY, text: state.all ? "Every build" : "Every prod build" }),
+    ...builds.map((b) => el("option", { value: b.build, text: `${buildName(b.build)} (${plural(b.events, "event", "events")})` })));
+  pick.value = state.build;
+}
+
+function render() {
+  hideTip();
+  setErr("loaderr", state.error);
+  $("view").hidden = !state.loaded;
+  if (!state.loaded) {
+    $("state").textContent = "";
+    return;
+  }
+  redraws = [];
+  const sc = scope();
+  const builds = buildsOf(sc.events);
+  fillBuilds(builds);
+  const one = state.build !== EVERY;
+  const events = one ? sc.events.filter((e) => buildOf(e) === state.build) : sc.events;
+  const d = analyze(events);
+
+  // what the numbers cover
+  const span = d.days.length ? `${d.days[0]} to ${d.days[d.days.length - 1]} (UTC)` : "none in this time";
+  const what = [];
+  if (state.all) what.push("everything the relay holds");
+  else what.push("the prod game only");
+  if (one) what.push(`build ${buildName(state.build)} alone`);
+  if (state.since) what.push(`from ${state.since} on`);
+  $("sub").textContent = `No Humans On Set. ${plural(d.events, "event", "events")}, ${span}: ${what.join(", ")}.`;
+  const left = [];
+  if (sc.ignored) left.push(`${plural(sc.ignored, "event", "events")} from ignored players`);
+  if (sc.local) left.push(`${plural(sc.local, "event", "events")} from local builds`);
+  $("state").textContent = state.all ? "" : left.length
+    ? `Left out: ${left.join(" and ")}. Test events are never read.`
+    : "Nothing was left out but the test events, which are never read.";
+  const notice = $("notice");
+  notice.hidden = !state.all;
+  notice.lastElementChild.textContent = state.all
+    ? "This is not the prod view. Test events, ignored players and local builds are all counted. Turn the switch off to see the prod game only." : "";
+
+  // tiles
+  const calls = d.calls.reduce((n, r) => n + r[2], 0), failed = d.calls.reduce((n, r) => n + r[3], 0);
+  const pct = (a, b) => (b ? ((a / b) * 100).toFixed(1) + "%" : "-");
+  const tiles = [
+    tile("Players", fmt(d.players), `${fmt(d.cameBack)} came back`),
+    tile("Shows", fmt(d.shows), `${fmt(d.ended)} reached the end`),
+    tile("AI calls", fmt(calls), `${fmt(failed)} failed` + (calls ? ` (${pct(failed, calls)})` : "")),
+    tile("Errors", fmt(d.errors.reduce((n, r) => n + r[1], 0)), "of every kind"),
+  ];
+  if (d.turnedOff) tiles.push(tile("Turned stats off", fmt(d.turnedOff), d.turnedOff === 1 ? "player" : "players"));
+  $("tiles").replaceChildren(...tiles);
+
+  // the days the two day charts cover: from the start date (or the first event), CHART_DAYS_MAX at most, to today
+  const end = today();
+  let start = state.since || d.days[0] || end;
+  if (start < dayAdd(end, -(CHART_DAYS_MAX - 1))) start = dayAdd(end, -(CHART_DAYS_MAX - 1));
+  if (start > end) start = end;
+  const span2 = [];
+  for (let day = start; day <= end; day = dayAdd(day, 1)) span2.push(day);
+  const size = (m, day) => (m.has(day) ? m.get(day).size : 0);
+
+  const playersChart = columnChart({
+    name: "Players per day", empty: "No players in this time.",
+    series: [{ name: "New", cls: "s1" }, { name: "Came back", cls: "s2" }],
+    days: span2.map((day) => ({ day, vals: [size(d.dayPlayers, day) - size(d.dayBack, day), size(d.dayBack, day)] })),
+    head: ["Day", "Players", "New", "Came back"],
+    tableRow: (x) => [x.vals[0] + x.vals[1], x.vals[0], x.vals[1]],
+    tip: (x) => [plural(x.vals[0] + x.vals[1], "player", "players"), [`${fmt(x.vals[0])} new`, "s1"], [`${fmt(x.vals[1])} came back`, "s2"]],
+  });
+  const showsChart = columnChart({
+    name: "Shows per day", empty: "No shows in this time.",
+    series: [{ name: "Shows", cls: "s1" }],
+    days: span2.map((day) => ({ day, vals: [d.dayShows.get(day) || 0] })),
+    head: ["Day", "Shows"],
+    tableRow: (x) => [x.vals[0]],
+    tip: (x) => [plural(x.vals[0], "show", "shows")],
+  });
+
+  const ended = [table(["Result", "Reason", "Shows"], d.results, { empty: "No show reached its end." })];
+  if (d.noEnd.length) {
+    ended.push(el("h3", { text: "Shows that never ended: the last phase they sent" }), table(["Last phase", "Shows"], d.noEnd));
+  }
+  const unsupported = [table(["Words", "Source", "Count"], d.unsupported, { wrap: 0, empty: "No unsupported action." })];
+  if (d.unsupportedMore) unsupported.push(el("p", { class: "note", text: `And ${fmt(d.unsupportedMore)} more, each less common.` }));
+  const callRows = d.calls.map(([p, m, c, f, ti, to]) => [p, m, c, f, pct(f, c), ti, to]);
+  const pickedRow = one ? builds.findIndex((b) => b.build === state.build) : -1;
+  const buildRows = builds.map((b) => [buildName(b.build), b.players.size, b.shows.size, b.events, b.first.ts.slice(0, 10), b.last.ts.slice(0, 10)]);
+
+  // Small cards fill the gaps beside the wide ones (grid-auto-flow: dense), so this order reads well
+  // at three columns, at two and at one.
+  $("cards").replaceChildren(
+    card("Players", "Different players who sent an event that day, and how many of them came back", playersChart),
+    card("Shows", "Shows started that day", showsChart),
+    card("Modes", "Shows started in each mode", [
+      hbars(d.modes.map((r) => [r[0], r[2]]), { name: "Shows per mode", empty: "No show in this time." }),
+      d.modes.length ? asTable(["Mode", "Players", "Shows"], d.modes) : null,
+    ]),
+    card("How far shows got", `Shows that reached each phase, of ${fmt(d.shows)} started; ${fmt(d.ended)} reached the end`,
+      hbars(d.dropoff, { name: "Shows that reached each phase", empty: "No show sent a phase.", peak: d.shows, share: d.shows }), true),
+    card("How shows ended", "The result and reason of each show that reached its end", ended),
+    card("Errors", "By kind", hbars(d.errors, { name: "Errors by kind", empty: "No errors." })),
+    card("Unsupported actions", "What players asked for that the stage can't do, most common first", unsupported),
+    card("AI calls", "Calls and failures per provider and model",
+      table(["Provider", "Model", "Calls", "Failed", "Failed %", "Tokens in", "Tokens out"], callRows,
+        { numeric: [false, false, true, true, true, true, true], stack: true, empty: "No calls in this time." }), true),
+    card("Builds", (state.all ? "Every build" : "Every prod build") + " in this time, newest first" + (one ? ". The numbers above are for the build in bold." : ""),
+      table(["Build", "Players", "Shows", "Events", "First seen", "Last seen"], buildRows, { picked: pickedRow, stack: true, empty: "No build in this time." }), true),
+  );
+  for (const draw of redraws) draw();
+
+  $("foot").hidden = false;
+  $("readline").textContent = state.readAt
+    ? `Read ${plural(state.events.length, "event", "events")} from the relay in ${(state.readMs / 1000).toFixed(state.readMs < 1000 ? 2 : 1)} s, at ${state.readAt.toISOString().slice(11, 16)} UTC.`
+    : "";
+}
+
+// ---------------------------------------------------------------- wiring
+
+$("keyform").addEventListener("submit", submitKey);
+$("refresh").addEventListener("click", refresh);
+$("forget").addEventListener("click", () => { dropKey(); showGate(""); });
+$("since").addEventListener("change", () => {
+  const v = $("since").value;
+  if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+  state.since = v;
+  refresh();
+});
+$("alltime").addEventListener("click", () => {
+  if (!state.since && !$("since").value) return;
+  $("since").value = "";
+  state.since = "";
+  refresh();
+});
+$("all").addEventListener("change", () => { state.all = $("all").checked; refresh(); });
+$("build").addEventListener("change", () => { state.build = $("build").value; render(); });
+
+// Charts are drawn to their box's width, so draw them again when the width changes.
+let lastWidth = 0, pending = 0;
+new ResizeObserver(() => {
+  const w = $("cards").clientWidth;
+  if (w === lastWidth) return;
+  lastWidth = w;
+  cancelAnimationFrame(pending);
+  pending = requestAnimationFrame(() => { hideTip(); for (const draw of redraws) draw(); });
+}).observe($("cards"));
+window.addEventListener("scroll", hideTip, { passive: true });
+document.addEventListener("pointerdown", (e) => { if (!(e.target.closest && e.target.closest(".plot"))) hideTip(); });
+
+state.build = EVERY;
+state.key = storedKey();
+if (state.key) {
+  showDash();
+  refresh();
+} else {
+  showGate("");
+}
+})();
+</script>
+</body>
+</html>

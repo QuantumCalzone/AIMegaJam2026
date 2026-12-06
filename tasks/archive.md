@@ -4,6 +4,7 @@ This is the list of every task that is done or cancelled, one line each, newest 
 
 | ID | Title | Result | Date |
 |---|---|---|---|
+| [T117](T117.md) | A live dashboard of the prod play stats, on the relay | done | 2026-12-06 |
 | [T118](T118.md) | Hide the title's Play stats button | done | 2026-12-06 |
 | [T136](T136.md) | The task pane reads the new task list | done | 2026-12-06 |
 | [T131](../Docs/tasks/T131.md) | Review the game's UI with each design feedback skill | done | 2026-11-26 |

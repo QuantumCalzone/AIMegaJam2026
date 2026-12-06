@@ -15,13 +15,19 @@
 //                    "down" is for logs only: the game never shows it.
 // POST /event:       an analytics event, checked against "events" in relay.config.json and stored in the
 //                    Stats Durable Object. Answers { "ok": true }. Never calls a provider or counts as a call.
-// GET /stats:        the stored events, for Tools/analytics_report.py. Needs "Authorization: Bearer <STATS_KEY>";
-//                    without it (or with no STATS_KEY set) it answers not_found, like any unknown path.
+// GET /stats:        the stored events, for Tools/analytics_report.py and the dashboard. Needs
+//                    "Authorization: Bearer <STATS_KEY>"; without it (or with no STATS_KEY set) it answers
+//                    not_found, like any unknown path. It also answers "ignore_players": the player ids in
+//                    the var IGNORE_PLAYERS (our own machines), which the readers leave out (T117).
+// GET /dashboard:    the play stats as a page (src/dashboard.html, T117). The page holds no data and needs no
+//                    key: it asks for the stats key in the browser and reads GET /stats with it.
 
 import { DurableObject } from "cloudflare:workers";
 import CONFIG from "../relay.config.json";
 // The game's pre-written free-mode replies (one source for the game and the relay).
 import FREE from "../../Content/NHOS/Data/free_mode.json";
+// The dashboard page (T117). Wrangler bundles a .html import as text.
+import DASHBOARD from "./dashboard.html";
 
 // Text the game may show. No provider or company names here.
 const MESSAGES = {
@@ -573,8 +579,20 @@ async function statsKeyMatches(request, env) {
 	return crypto.subtle.timingSafeEqual(a, b);
 }
 
+// T117: the player ids in the var IGNORE_PLAYERS (our own machines), separated by commas. The ids are
+// anonymous, so the var need not be a secret. Anything that is not 32 hex digits is dropped.
+function ignoredPlayers(env) {
+	const ids = String(env.IGNORE_PLAYERS ?? "")
+		.split(",")
+		.map((id) => id.trim().toLowerCase())
+		.filter((id) => /^[0-9a-f]{32}$/.test(id));
+	return [...new Set(ids)];
+}
+
 // GET /stats?since=YYYY-MM-DD&test=1&after=<id>&limit=<n>: one page of events, oldest first.
 // Leaves out "test" events unless test=1. "next" is the after= value for the next page, or null.
+// "ignore_players" is the list above. The relay still sends those players' events: the reader
+// (the dashboard, Tools/analytics_report.py) leaves them out, so a check can still see them.
 async function handleStats(request, env, url) {
 	if (!(await statsKeyMatches(request, env))) return fail("not_found");
 	const since = url.searchParams.get("since") ?? "";
@@ -585,7 +603,36 @@ async function handleStats(request, env, url) {
 		after: intVar(url.searchParams.get("after"), 0),
 		limit: Math.min(Math.max(intVar(url.searchParams.get("limit"), 2000), 1), 5000),
 	});
-	return json({ ok: true, ...page });
+	return json({ ok: true, ...page, ignore_players: ignoredPlayers(env) });
+}
+
+// T117: GET /dashboard, the play stats as a page. The page holds no data: it reads GET /stats with the
+// key that the person pastes, and keeps that key in the browser's localStorage. Because of that key,
+// the page loads nothing from outside, and the policy below lets it run only its own script and style
+// (by a nonce made for each answer) and call only this relay's /stats.
+function handleDashboard(url) {
+	const bytes = crypto.getRandomValues(new Uint8Array(16));
+	const nonce = btoa(String.fromCharCode(...bytes));
+	const csp = [
+		"default-src 'none'",
+		`script-src 'nonce-${nonce}'`,
+		`style-src 'nonce-${nonce}'`,
+		`connect-src ${url.origin}/stats`,
+		"img-src data:",
+		"base-uri 'none'",
+		"form-action 'none'",
+		"frame-ancestors 'none'",
+	].join("; ");
+	return new Response(DASHBOARD.replaceAll("__NONCE__", nonce), {
+		headers: {
+			"content-type": "text/html; charset=utf-8",
+			"content-security-policy": csp,
+			"x-content-type-options": "nosniff",
+			"x-frame-options": "DENY",
+			"referrer-policy": "no-referrer",
+			"cache-control": "no-store",
+		},
+	});
 }
 
 // T93: the smallest call a provider's API takes, to see whether it answers. Never counted as a call.
@@ -662,6 +709,7 @@ export default {
 			if (url.pathname === "/health" && request.method === "GET") return await handleHealth(env);
 			if (url.pathname === "/event" && request.method === "POST") return await handleEvent(request, env);
 			if (url.pathname === "/stats" && request.method === "GET") return await handleStats(request, env, url);
+			if (url.pathname === "/dashboard" && request.method === "GET") return handleDashboard(url);
 			return fail("not_found");
 		} catch (e) {
 			console.log(`relay: unexpected error: ${e && e.stack ? e.stack : e}`);

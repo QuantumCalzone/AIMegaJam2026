@@ -9,11 +9,14 @@ There are no keys in this folder, and none may ever go in git. Players who enter
 | File | What it is |
 |---|---|
 | `src/index.js` | The Worker: the checks, the forwarding, the `Limiter` Durable Object that counts calls, and the `Stats` Durable Object that stores analytics events. |
+| `src/dashboard.html` | The play stats page that the Worker serves at `/dashboard` (T117). One file with everything inline. See "Dashboard". |
 | `relay.config.json` | The allow-list: providers, endpoints, auth style, secret names, models, `max_tokens` caps, limits, and the analytics events and their fields. |
 | `wrangler.toml` | The Worker's name, entry point and Durable Object bindings. No keys. |
 | `.dev.vars.example` | The secret names, for running it locally. Copy it to `.dev.vars`. Git ignores `.dev.vars`. |
 | `package.json`, `.node-version` | Pin wrangler (4.162.0) and Node 22 for the Cloudflare build. |
 | `test/curl-tests.sh` | The curl tests. |
+| `test/seed_dashboard.py` | Sends made-up play stats to a local relay, to look at the dashboard. It refuses any address but `127.0.0.1` or `localhost`. |
+| `test/dashboard-shots.mjs` | Takes full-size screenshots of the dashboard on a local relay, at 1600 and 375 px wide in light and dark mode, with a headless Chrome or Edge. It says whether the page scrolls sideways. |
 
 ## How the game calls it
 
@@ -112,11 +115,11 @@ The answer is `{"ok": true}`. An event never calls a provider and never counts a
 
 **The limit:** `limits.ip_daily_events` (500 a day per address, about 20 shows), apart from the call counts. Events with `"test": true` are counted apart from real ones, so tests never use up a player's allowance. A refused event answers `player_limit`, like a call. Override the limit with the var `IP_DAILY_EVENTS`, the same way as the call limits.
 
-**`GET /stats`** answers the stored events, oldest first, a page at a time: `{"ok": true, "events": [{"id", "ts", "player", "session", "build", "mode", "event", "fields", "test"}], "next": <id or null>}`. Parameters: `since=YYYY-MM-DD`, `test=1` (include test events; they are left out without it), `after=<id>` (the `next` of the page before) and `limit` (1 to 5,000, 2,000 by default). It needs `Authorization: Bearer <STATS_KEY>`. Without the right key, or when the Worker has no `STATS_KEY` of 16 characters or more, it answers `not_found`, like any unknown path.
+**`GET /stats`** answers the stored events, oldest first, a page at a time: `{"ok": true, "events": [{"id", "ts", "player", "session", "build", "mode", "event", "fields", "test"}], "next": <id or null>, "ignore_players": [<player id>, ...]}`. `ignore_players` is the relay's list of our own machines' player ids (the var `IGNORE_PLAYERS`, T117; see "Leaving out our own machines"). The relay still sends those players' events: the report and the dashboard leave them out, so a check can still see them. Parameters: `since=YYYY-MM-DD`, `test=1` (include test events; they are left out without it), `after=<id>` (the `next` of the page before) and `limit` (1 to 5,000, 2,000 by default). It needs `Authorization: Bearer <STATS_KEY>`. Without the right key, or when the Worker has no `STATS_KEY` of 16 characters or more, it answers `not_found`, like any unknown path.
 
 ### The report
 
-`Tools/analytics_report.py` (Python 3.10+, no packages) reads `/stats` and prints the players (and how many came back: `launches` over 1, or seen on two or more days), players and shows per mode, the drop-off (shows that reached each phase, the `show_end` results, and the last phase of shows that never ended), calls per provider and model with failures and tokens, errors by kind, and the most common unsupported actions. Since T111 it also lists the builds (players, shows and events per build, newest first by the build's first event) and marks the releases: version labels whose commit is on `main` (`git merge-base --is-ancestor` against `origin/main` as last fetched, when the script runs in the repo; `?` when git can't tell). `local` and the old `2026-11-15` are not releases.
+`Tools/analytics_report.py` (Python 3.10+, no packages) reads `/stats` and prints text; the dashboard (see "Dashboard") shows the same numbers in a browser. The report prints the players (and how many came back: `launches` over 1, or seen on two or more days), players and shows per mode, the drop-off (shows that reached each phase, the `show_end` results, and the last phase of shows that never ended), calls per provider and model with failures and tokens, errors by kind, and the most common unsupported actions. Since T111 it also lists the builds (players, shows and events per build, newest first by the build's first event) and marks the releases: version labels whose commit is on `main` (`git merge-base --is-ancestor` against `origin/main` as last fetched, when the script runs in the repo; `?` when git can't tell). `local` and the old `2026-11-15` are not releases.
 
 ```bash
 python Tools/analytics_report.py
@@ -132,13 +135,65 @@ python Tools/analytics_report.py --build 2026-11-20-10f8540
 
 `--since` starts at that UTC day. `--test` adds the test events, which are left out otherwise. `--build <label>` reports one build's events alone (a version label as the builds table lists it, or `local`). It reads the key from `Local/stats.json` (an example is in `Docs/stats.example.json`), never from `Local/llm_key.json`, which ships next to the packaged game. The relay address comes from that file's `relay`, or else from `relay` in `Content/NHOS/Data/llm.json`.
 
-**Leaving out our own machines:** list their player ids in `Local/stats.json` under `ignore_players`. The report always leaves those players out and says how many events it left out; the events stay on the relay. The game prints its player id in the log (T68). The game sends events only from packaged builds, never from the Unreal Editor, except test-marked events for checks (T68).
+**Leaving out our own machines:** there are two lists of player ids, and the report leaves out the players on either one. It says how many events it left out; the events stay on the relay. The game prints its player id in the log (T68). The game sends events only from packaged builds, never from the Unreal Editor, except test-marked events for checks (T68).
+
+- **On the relay (T117):** the Worker variable `IGNORE_PLAYERS`, player ids separated by commas. `GET /stats` answers it as `ignore_players`, so the dashboard and every machine's report use the same list. The ids are anonymous, so it is a plain Text variable, not a secret. Set it in the Cloudflare dashboard: **Settings > Variables and secrets > Add variable**, name `IGNORE_PLAYERS`, type Text, then **Add variable and deploy**. `keep_vars` in `wrangler.toml` keeps it across deploys. An entry that is not 32 hex digits is dropped. The first ids to add are this PC's, from T68's findings: the editor's `04fdad454871396e06204ca99147e9f0` and the package's `57522c4c49c7c264112a798edc66b745`. They cover the events from before T116, which is to make every event from our machines a test event.
+- **On one machine:** `ignore_players` in `Local/stats.json`. Only that machine's report reads it; the dashboard does not.
 
 **Setting up the key (once):**
 
 1. `python Tools/analytics_report.py --new-key` writes `Local/stats.json` with a fresh 64-character key. It prints no key.
 2. Open `Local/stats.json`, copy `stats_key`, and in the Worker's **Settings > Variables and secrets > Add variable**, name it `STATS_KEY`, tick **Secret**, paste the key and click **Add variable and deploy**.
 3. Copy the same `Local/stats.json` to each machine that runs the report. Never commit it or paste the key in chat.
+
+## Dashboard (`GET /dashboard`)
+
+Since T117 the relay serves the play stats as a page, at `<the relay's address>/dashboard`. The page shows the same numbers as the report, on any device, with no machine left on. **It goes live with the next release**, because the relay deploys from `main` (see "Deploy"). Until then the deployed relay answers `not_found` there.
+
+**The key.** The page itself holds no data and needs no key, so anyone can load it. It asks for the stats key (`stats_key` in `Local/stats.json`, the Worker's `STATS_KEY`). Paste it once: the page keeps it in that browser's `localStorage` and reads `GET /stats` with it. "Forget key" removes it. A wrong key says "Wrong key", and the page asks again. Never paste the key on a device that isn't yours.
+
+**What it shows by default: the prod game only.** An event counts when all of these hold:
+
+- It is not a test event (`"test": true`; T67, T68). The page doesn't even read those.
+- Its player is not on the relay's ignore list (`IGNORE_PLAYERS`; see "Leaving out our own machines"). The page doesn't read `ignore_players` in anyone's `Local/stats.json`.
+- Its build is not `local` (the editor, or a build packaged by hand; T111).
+
+Release labels (`YYYY-MM-DD-<sha>`) count, and so does the old label `2026-11-15`, which the jam's file and the first release both send. The relay can't tell a release from a dry run by its label; only our own machines play dry runs. Under the controls, the page says how many events it left out.
+
+**What is on it:** four numbers (players and how many came back, shows and how many reached the end, AI calls and failures, errors), then players per day (new, and came back), shows per day, shows per mode, how far shows got (shows that reached each phase), how shows ended (`show_end` results, and the last phase of shows that never ended), errors by kind, the most common unsupported actions, calls and failures per provider and model, and the builds, newest first. Every chart has a table under "Show as a table". Days are UTC.
+
+**The controls:**
+
+- **Start date** sets `since`; "All time" clears it. The day charts go back 120 days at most.
+- **Build** shows every prod build together, or one build alone.
+- **Show test events and ignored players** is for checks. It counts everything the relay holds: test events, ignored players and `local` builds. A yellow line says that this is not the prod view.
+- **Refresh** reads the events again. The line at the bottom of the page says how many events it read and how long that took.
+
+**How it is kept safe.** The key lives in the page's storage, so the page loads nothing from outside: one file (`src/dashboard.html`) with its script and style inline, charts drawn as inline SVG. The Worker sends it with a `Content-Security-Policy` that allows only that script and style (by a nonce made new for each answer) and calls to this relay's `/stats`, and nothing else: no other address, no frame, no form target. Every piece of data goes into the page as text, never as HTML, because unsupported actions hold words that players typed.
+
+**Scale.** The page reads every event and works out the numbers in the browser, as the report does. On a local relay, 100,000 events took about 1 second to read and draw (T117's findings). If a read on the deployed relay ever takes more than a few seconds, the fix is a summary answer that the `Stats` store works out; the page doesn't need one yet.
+
+**See it locally** with made-up events:
+
+```bash
+cd Relay
+npm install
+printf 'STATS_KEY=%s\nIGNORE_PLAYERS=%s\n' "any-local-key-of-16-or-more" "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" > .dev.vars
+npx wrangler dev --var IP_DAILY_EVENTS:100000
+```
+
+```bash
+python Relay/test/seed_dashboard.py
+python Relay/test/seed_dashboard.py --backdate
+```
+
+Then open `http://127.0.0.1:8787/dashboard` and paste the local key. The first command sends about 1,300 made-up events (it needs the high event limit above). The second spreads them over 14 days in wrangler's local store; if it says it can't change the store, stop the relay, run it again and start the relay again. The script's docstring says which player is the ignored one, which is on a `local` build and which sends test events. `.dev.vars` is ignored by git; if you already have one with provider keys, add the two lines to it by hand.
+
+For screenshots at full size (1600 and 375 px wide, light and dark), put the local key in a stats.json (`{"relay": "http://127.0.0.1:8787", "stats_key": "<the local key>"}`, outside the repo or in `Local/`) and run the line below. It needs Chrome or Edge, and it says for each size whether the page scrolls sideways.
+
+```bash
+node Relay/test/dashboard-shots.mjs <path to that stats.json> <folder for the screenshots>
+```
 
 ## Limits
 
@@ -235,9 +290,9 @@ bash Relay/test/curl-tests.sh https://nhos-relay.<account subdomain>.workers.dev
 python Relay/test/game_shape.py https://nhos-relay.<account subdomain>.workers.dev
 ```
 
-The curl tests check `/health`, one free call per provider in the config, eleven bad request shapes, an unknown provider, that no error text names a provider, the free session limit (151 calls, a few seconds), that a free vote picks a name from `options`, that free replies carry an `emotion` from `emotes.json` (for the input step, the keyword table's pick: `neutral` for "hello there", T77), and that a free vote names a `tell` (T60). Since T67 they also check analytics events, every one with `"test": true`: three good events are taken, fourteen bad shapes are refused with the right reason, `GET /event` is not a route, and `/stats` answers `not_found` without the key or with a wrong one.
+The curl tests check `/health`, one free call per provider in the config, eleven bad request shapes, an unknown provider, that no error text names a provider, the free session limit (151 calls, a few seconds), that a free vote picks a name from `options`, that free replies carry an `emotion` from `emotes.json` (for the input step, the keyword table's pick: `neutral` for "hello there", T77), and that a free vote names a `tell` (T60). Since T67 they also check analytics events, every one with `"test": true`: three good events are taken, fourteen bad shapes are refused with the right reason, `GET /event` is not a route, and `/stats` answers `not_found` without the key or with a wrong one. Since T117 they check the dashboard page too: `/dashboard` answers HTML that holds no player id and loads nothing from outside, and its `Content-Security-Policy` header carries the script's nonce, has no `unsafe-inline` and lets the page call only `/stats`.
 
-- **Reading events back** needs the key: the script reads `Local/stats.json` from the repo, or the file you name with `--stats-config <path>`. It then checks that the good events are stored, that the address hash is never read back, that test events are left out without `test=1`, and that `Tools/analytics_report.py` shows the test event with `--test` and not without. With no key file, those checks are skipped (the summary line counts them).
+- **Reading events back** needs the key: the script reads `Local/stats.json` from the repo, or the file you name with `--stats-config <path>`. It then checks that the good events are stored, that the address hash is never read back, that test events are left out without `test=1`, that `/stats` answers `ignore_players`, and that `Tools/analytics_report.py` shows the test event with `--test` and not without. With no key file, those checks are skipped (the summary line counts them).
 - **The event limit** is per address per UTC day, so a test that trips it can run only once a day. It runs only with `--events-limit <n>`, where `n` is the relay's `IP_DAILY_EVENTS`. Against the deployed relay: add a Text var `IP_DAILY_EVENTS` = `3` with **Add variable and deploy**, run `bash Relay/test/curl-tests.sh <address> --events-limit 3`, then delete the var. That trips only this address's count of test events for the day. Locally: `npx wrangler dev --var IP_DAILY_EVENTS:5`, then `--events-limit 5`. `game_shape.py` sends a request shaped like the game's to every provider and checks that the reply parses with every schema field.
 
 **Real mode: spends tokens.** Add `--real` to either script. `game_shape.py --real` makes one call per provider that has a key. `curl-tests.sh --real` also trips the real limits, so first lower them:
@@ -256,7 +311,7 @@ npm install
 cp .dev.vars.example .dev.vars
 ```
 
-Paste the keys you have into `Relay/.dev.vars` (git ignores it). For the analytics tests, also add a line `STATS_KEY=` with any local key of 16 characters or more, and put the same key in a stats.json whose `relay` is `http://127.0.0.1:8787` (pass it with `--stats-config`). Then start it with low limits and run the tests in a second terminal:
+Paste the keys you have into `Relay/.dev.vars` (git ignores it). For the analytics tests, also add a line `STATS_KEY=` with any local key of 16 characters or more, and put the same key in a stats.json whose `relay` is `http://127.0.0.1:8787` (pass it with `--stats-config`). A line `IGNORE_PLAYERS=` with player ids, separated by commas, is the local ignore list. To look at the dashboard with made-up events, see "See it locally" under "Dashboard". Then start it with low limits and run the tests in a second terminal:
 
 ```bash
 npm run dev:limits

@@ -4,3 +4,8 @@ ANTHROPIC_API_KEY=
 OPENAI_API_KEY=
 XAI_API_KEY=
 META_API_KEY=
+# For GET /stats and the dashboard (GET /dashboard): any local key of 16 characters or more.
+# Never the deployed relay's key.
+STATS_KEY=
+# Player ids that the report and the dashboard leave out, separated by commas (see README, "Dashboard").
+IGNORE_PLAYERS=

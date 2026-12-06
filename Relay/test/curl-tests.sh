@@ -14,6 +14,9 @@
 #                          limit is per address per day and can't be tripped twice in a day.
 #   --stats-config <path>  a stats.json with the relay's STATS_KEY (default: Local/stats.json in
 #                          the repo). Without it, the tests that read events back are skipped.
+#
+# The dashboard page (GET /dashboard, T117) is tested in both modes too: it answers HTML that loads
+# nothing from outside, under a Content-Security-Policy that lets it call only /stats.
 
 URL="${1:-http://127.0.0.1:8787}"
 MODE="free"
@@ -148,6 +151,8 @@ event_tests() {
 		absent "stats: the address is never read back" "$r" '"ip"'
 		r=$(curl -s "$URL/stats?since=$(date -u +%Y-%m-%d)&limit=5000" -H @"$hdr")
 		absent "stats: test events are left out without test=1" "$r" "\"session\":\"$evs\""
+		# T117: the relay's own ignore list (the var IGNORE_PLAYERS) comes with every page, empty or not.
+		expect "stats: answers ignore_players" "$r" '"ignore_players":\['
 		rm -f "$hdr"
 		r=$("$PY" ../Tools/analytics_report.py --config "$STATS_CONFIG" --relay "$URL" --since "$(date -u +%Y-%m-%d)" --test --top 1000 2>&1)
 		expect "report --test shows the test event" "$r" "$marker"
@@ -169,6 +174,28 @@ event_tests() {
 	else
 		skip "event limit" "pass --events-limit <the relay's IP_DAILY_EVENTS>"
 	fi
+}
+
+dashboard_tests() {
+	local hdrs body csp nonce
+	echo "== the dashboard page (GET /dashboard, T117)"
+	hdrs=$(mktemp)
+	body=$(curl -s -D "$hdrs" "$URL/dashboard")
+	expect "dashboard: answers 200" "$(head -n 1 "$hdrs")" ' 200'
+	expect "dashboard: is HTML" "$(grep -i '^content-type:' "$hdrs")" 'text/html'
+	expect "dashboard: the page is there" "$body" '<title>Play stats'
+	csp=$(grep -i '^content-security-policy:' "$hdrs" | tr -d '\r')
+	rm -f "$hdrs"
+	expect "dashboard: sends a Content-Security-Policy" "$csp" "default-src 'none'"
+	expect "dashboard: may call only /stats" "$csp" "connect-src [^;]*/stats;"
+	absent "dashboard: no inline script or style without the nonce" "$csp" 'unsafe-inline'
+	nonce=$(printf '%s' "$csp" | sed -n "s/.*script-src 'nonce-\([^']*\)'.*/\1/p")
+	expect "dashboard: the script carries the header's nonce" "$body" "<script nonce=\"$nonce\">"
+	absent "dashboard: every nonce mark is filled in" "$body" '__NONCE__'
+	absent "dashboard: loads no script, frame or image from outside" "$body" 'src="[a-z]*:*//'
+	absent "dashboard: links to nothing outside" "$body" 'href="[a-z]*:*//'
+	absent "dashboard: holds no player id" "$body" '[0-9a-f]\{32\}'
+	expect "dashboard: POST is not a route" "$(curl -s -X POST "$URL/dashboard")" '"type":"not_found"'
 }
 
 echo "== health"
@@ -223,6 +250,7 @@ else
 fi
 
 event_tests
+dashboard_tests
 
 S="${RUN}-limit"
 if [ "$MODE" = "free" ]; then
