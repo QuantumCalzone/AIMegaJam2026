@@ -14,3 +14,4 @@ Layout of a line: `- [file-name](file-name.md): when to open it, in one line.`
 
 - [run-in-app-worktree](run-in-app-worktree.md): when a run starts in a desktop-app worktree, where git can't check out `dev`.
 - [key-screen-snapshot-shows-keys](key-screen-snapshot-shows-keys.md): before a check opens the game's key screen through Unreal MCP.
+- [recompile-leaves-material-unsaved](recompile-leaves-material-unsaved.md): before a build or a check recompiles a material, or saves all assets, through Unreal MCP.
