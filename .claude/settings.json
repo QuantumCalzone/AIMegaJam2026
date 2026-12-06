@@ -6,5 +6,16 @@
   },
   "worktree": {
     "baseRef": "head"
+  },
+  "extraKnownMarketplaces": {
+    "vibe-code-setup": {
+      "source": {
+        "source": "github",
+        "repo": "QuantumCalzone/vibe-code-setup"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "vibe-code-tasks@vibe-code-setup": true
   }
 }
