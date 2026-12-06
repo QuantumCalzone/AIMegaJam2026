@@ -13,7 +13,7 @@ Next free ID: T137
 
 | ID | Title | Status | Priority | Depends on | Areas | Claim |
 |---|---|---|---|---|---|---|
-| [T136](T136.md) | The task pane reads the new task list | todo | 5 | none | `Tools/ClaudeMods/`, `Docs/Working.md` | |
+| [T136](T136.md) | The task pane reads the new task list | in progress | 5 | none | `Tools/ClaudeMods/`, `Docs/Working.md` | CyberPower-GXi 2026-12-06 08:15 |
 | [T118](T118.md) | Hide the title's Play stats button | todo | 10 | none | `Content/NHOS/UI/WBP_Title.uasset`, `Content/NHOS/Core/BPC_Analytics.uasset`, `Graphs/WBP_Title/`, `Graphs/BPC_Analytics/`, `Content/NHOS/Data/llm.json`, `Relay/README.md`, `Docs/ItchPage.md`, `Docs/tasks/T118.md` | |
 | [T119](T119.md) | The three glow props glow in the packaged game | todo | 20 | none | `Content/NHOS/Stage/Props/`, `Docs/tasks/T119.md` | |
 | [T129](T129.md) | New costumes, part 1: concepts for the 8 picked costumes, fitted to every character | todo | 30 | none | `Docs/Art/Costumes/`, `Docs/Design/ArtInspiration.md`, `Docs/Design/Stories.md`, `Docs/tasks/T129.md` | |
