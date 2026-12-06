@@ -1,6 +1,0 @@
-{
-  "name": "task-list",
-  "version": "0.5.0",
-  "description": "A pane with the tasks of tasks/index.md in the order of their priority, each with its status, its claim and the tasks it waits for, and the finished tasks of tasks/archive.md collapsed.",
-  "types": "./types/index.d.ts"
-}
