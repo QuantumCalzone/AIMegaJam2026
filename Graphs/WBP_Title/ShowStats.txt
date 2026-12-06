@@ -1,17 +1,25 @@
-; WBP_Title.ShowStats (T68): the Play stats toggle's label says what the game does now (BPC_Analytics.IsOn,
-; the player's own setting, not the switch). BP_Show's analytics component is found by class: while BP_Show has
-; none (before the chain's part of T68 adds it), the whole row is collapsed.
+; WBP_Title.ShowStats (T68, T118). T118 hides the Play stats row: StatsRow is always Collapsed, so the button and
+; its caption take no room on the playbill and no focus (Tab skips a collapsed button). Nothing is deleted:
+; StatsButton, its OnClicked handler, the focus ring in the tick, BPC_Analytics.SetOn and the analytics_off
+; event all stay, so this graph alone brings the button back.
+;
+; To bring it back, write T68's graph again. It set StatsRow to Visible and the label to what the game does now
+; (BPC_Analytics.IsOn, the player's own setting, not the switch), with BP_Show's analytics component found by
+; class and the row collapsed while there is none:
+;
+;   (fn ShowStats ()
+;     (bind _show (Actor|GetActorOfClass "/Game/NHOS/Core/BP_Show.BP_Show_C"))
+;     (Utilities|IsValid _show
+;       (:"Is Valid"
+;         (bind _an (Actor|GetComponentbyClass :self _show :ComponentClass "/Game/NHOS/Core/BPC_Analytics.BPC_Analytics_C"))
+;         (Utilities|IsValid _an
+;           (:"Is Valid"
+;             (bind _on (Class|BPCAnalytics|IsOn :self _an))
+;             (Widget|SetVisibility :self (Variables|WBP_Title|GetStatsRow) :InVisibility "Visible")
+;             (Widget|SetText(Text) :self (Variables|WBP_Title|GetStatsLabel) :InText (Utilities|Text|ToText(String) (select _on "Play stats: on" "Play stats: off"))))
+;           (:"Is Not Valid"
+;             (Widget|SetVisibility :self (Variables|WBP_Title|GetStatsRow) :InVisibility "Collapsed"))))
+;       (:"Is Not Valid"
+;         (Widget|SetVisibility :self (Variables|WBP_Title|GetStatsRow) :InVisibility "Collapsed"))))
 (fn ShowStats ()
-  (bind _show (Actor|GetActorOfClass "/Game/NHOS/Core/BP_Show.BP_Show_C"))
-  (Utilities|IsValid _show
-    (:"Is Valid"
-      (bind _an (Actor|GetComponentbyClass :self _show :ComponentClass "/Game/NHOS/Core/BPC_Analytics.BPC_Analytics_C"))
-      (Utilities|IsValid _an
-        (:"Is Valid"
-          (bind _on (Class|BPCAnalytics|IsOn :self _an))
-          (Widget|SetVisibility :self (Variables|WBP_Title|GetStatsRow) :InVisibility "Visible")
-          (Widget|SetText(Text) :self (Variables|WBP_Title|GetStatsLabel) :InText (Utilities|Text|ToText(String) (select _on "Play stats: on" "Play stats: off"))))
-        (:"Is Not Valid"
-          (Widget|SetVisibility :self (Variables|WBP_Title|GetStatsRow) :InVisibility "Collapsed"))))
-    (:"Is Not Valid"
-      (Widget|SetVisibility :self (Variables|WBP_Title|GetStatsRow) :InVisibility "Collapsed"))))
+  (Widget|SetVisibility :self (Variables|WBP_Title|GetStatsRow) :InVisibility "Collapsed"))

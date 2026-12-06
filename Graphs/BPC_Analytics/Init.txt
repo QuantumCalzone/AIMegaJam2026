@@ -4,6 +4,11 @@
 ; A packaged build is one whose content folder has Paks/ (the editor's project folder never has one).
 ; The save is loaded by LoadSave and made by NewSave: a cast ends the flow in the DSL (T45), so each sits in its
 ; own function, and HaveSave says whether Save holds one.
+; T118: the title's Play stats button is hidden, so the player can no longer turn stats off. The save no longer
+; turns them off either: PlayerOn is always true here and Active is SwitchOk alone. A save that says off (from a
+; build that had the button) is set back to on and saved, so the save, IsOn and the events agree, and a returned
+; button reads "on". The switch in Local/switches.json still wins. The "player" text stays in the off line below
+; for a returned button; with Active = SwitchOk it can't print now.
 (fn Init ()
   (set Ready true)
   (bind _cl (Actor|GetComponentbyClass :self (Components|GetOwner) :ComponentClass "/Game/NHOS/Core/BPC_LLMClient.BPC_LLMClient_C"))
@@ -46,8 +51,11 @@
   (set PlayerOn true)
   (if (V HaveSave)
     (set PlayerId (Class|SGPlayer|GetPlayerId :self (V Save)))
-    (set PlayerOn (Class|SGPlayer|GetAnalyticsOn :self (V Save))))
-  (set Active (and (V SwitchOk) (V PlayerOn)))
+    (if (not (Class|SGPlayer|GetAnalyticsOn :self (V Save)))
+      (Class|SGPlayer|SetOn :self (V Save) :On true)
+      (SaveGame|SaveGametoSlot :SaveGameObject (V Save) :SlotName "player" :UserIndex 0)
+      (print "NHOS: ANALYTICS save said off, back on")))
+  (set Active (V SwitchOk))
   (set TmpStr (cat " packaged=" (Utilities|String|ToString(Boolean) (V Packaged))))
   (if (V Active)
     (print (cat "NHOS: ANALYTICS player " (V PlayerId) " test=" (Utilities|String|ToString(Boolean) (V Test)) " build=" (V Build) " relay=" (Utilities|String|ToString(Boolean) (not (Utilities|String|IsEmpty (V Url)))) (V TmpStr)))

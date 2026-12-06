@@ -13,7 +13,6 @@ Next free ID: T137
 
 | ID | Title | Status | Priority | Depends on | Areas | Claim |
 |---|---|---|---|---|---|---|
-| [T118](T118.md) | Hide the title's Play stats button | checking | 10 | none | `Content/NHOS/UI/WBP_Title.uasset`, `Content/NHOS/Core/BPC_Analytics.uasset`, `Graphs/WBP_Title/`, `Graphs/BPC_Analytics/`, `Content/NHOS/Data/llm.json`, `Relay/README.md`, `Docs/ItchPage.md`, `Docs/tasks/T118.md` | CyberPower-GXi 2026-12-06 08:45 |
 | [T119](T119.md) | The three glow props glow in the packaged game | todo | 20 | none | `Content/NHOS/Stage/Props/`, `Docs/tasks/T119.md` | |
 | [T129](T129.md) | New costumes, part 1: concepts for the 8 picked costumes, fitted to every character | todo | 30 | none | `Docs/Art/Costumes/`, `Docs/Design/ArtInspiration.md`, `Docs/Design/Stories.md`, `Docs/tasks/T129.md` | |
 | [T122](T122.md) | New costumes, part 2: the 8 new costumes' models, fitted to every character | todo | 40 | T129 | `Content/NHOS/Stage/Costumes/`, `Content/NHOS/Stage/BP_Robot.uasset`, `Graphs/BP_Robot/`, `Content/NHOS/Data/costumes.json`, `Content/NHOS/Data/scenes.json`, `Tools/check_prompts.py`, `Docs/Art/Costumes/`, `Docs/Assets.md`, `Docs/Design/ArtInspiration.md`, `Docs/tasks/T122.md` | |
