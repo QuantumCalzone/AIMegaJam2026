@@ -13,7 +13,6 @@ Next free ID: T137
 
 | ID | Title | Status | Priority | Depends on | Areas | Claim |
 |---|---|---|---|---|---|---|
-| [T119](T119.md) | The three glow props glow in the packaged game | checking | 20 | none | `Content/NHOS/Stage/Props/`, `Docs/tasks/T119.md` |CyberPower-GXi-1 2026-12-06 09:33 |
 | [T129](T129.md) | New costumes, part 1: concepts for the 8 picked costumes, fitted to every character | todo | 30 | none | `Docs/Art/Costumes/`, `Docs/Design/ArtInspiration.md`, `Docs/Design/Stories.md`, `Docs/tasks/T129.md` | |
 | [T122](T122.md) | New costumes, part 2: the 8 new costumes' models, fitted to every character | todo | 40 | T129 | `Content/NHOS/Stage/Costumes/`, `Content/NHOS/Stage/BP_Robot.uasset`, `Graphs/BP_Robot/`, `Content/NHOS/Data/costumes.json`, `Content/NHOS/Data/scenes.json`, `Tools/check_prompts.py`, `Docs/Art/Costumes/`, `Docs/Assets.md`, `Docs/Design/ArtInspiration.md`, `Docs/tasks/T122.md` | |
 | [T132](T132.md) | Speech bubbles never overlap | todo | 50 | none | `Content/NHOS/UI/WBP_SpeechBubble.uasset`, `Content/NHOS/Core/BPC_LinePlayer.uasset`, `Content/NHOS/UI/WBP_Stage.uasset`, `Graphs/WBP_SpeechBubble/`, `Graphs/BPC_LinePlayer/`, `Graphs/WBP_Stage/`, `Docs/tasks/T132.md` | |
