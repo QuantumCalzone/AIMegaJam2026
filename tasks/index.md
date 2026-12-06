@@ -13,7 +13,7 @@ Next free ID: T137
 
 | ID | Title | Status | Priority | Depends on | Areas | Claim |
 |---|---|---|---|---|---|---|
-| [T129](T129.md) | New costumes, part 1: concepts for the 8 picked costumes, fitted to every character | todo | 30 | none | `Docs/Art/Costumes/`, `Docs/Design/ArtInspiration.md`, `Docs/Design/Stories.md`, `Docs/tasks/T129.md` | |
+| [T129](T129.md) | New costumes, part 1: concepts for the 8 picked costumes, fitted to every character | in progress | 30 | none | `Docs/Art/Costumes/`, `Docs/Design/ArtInspiration.md`, `Docs/Design/Stories.md`, `Docs/tasks/T129.md` | CyberPower-GXi 2026-12-06 20:06 |
 | [T122](T122.md) | New costumes, part 2: the 8 new costumes' models, fitted to every character | todo | 40 | T129 | `Content/NHOS/Stage/Costumes/`, `Content/NHOS/Stage/BP_Robot.uasset`, `Graphs/BP_Robot/`, `Content/NHOS/Data/costumes.json`, `Content/NHOS/Data/scenes.json`, `Tools/check_prompts.py`, `Docs/Art/Costumes/`, `Docs/Assets.md`, `Docs/Design/ArtInspiration.md`, `Docs/tasks/T122.md` | |
 | [T132](T132.md) | Speech bubbles never overlap | todo | 50 | none | `Content/NHOS/UI/WBP_SpeechBubble.uasset`, `Content/NHOS/Core/BPC_LinePlayer.uasset`, `Content/NHOS/UI/WBP_Stage.uasset`, `Graphs/WBP_SpeechBubble/`, `Graphs/BPC_LinePlayer/`, `Graphs/WBP_Stage/`, `Docs/tasks/T132.md` | |
 | [T133](T133.md) | The vote result, a timeout and Scene Prep read clearly | todo | 60 | none | `Content/NHOS/Core/BP_Show.uasset`, `Content/NHOS/UI/WBP_Stage.uasset`, `Content/NHOS/UI/Style/UIStyle.uasset`, `Content/NHOS/Stage/BP_Robot.uasset`, `Content/NHOS/Data/pacing.json`, `Graphs/BP_Show/`, `Graphs/WBP_Stage/`, `Graphs/UIStyle/`, `Graphs/BP_Robot/`, `Docs/Design/ArtInspiration.md`, `Docs/tasks/T133.md` | |
