@@ -1,11 +1,3 @@
-export type TaskState = 'done' | 'progress' | 'todo'
-
-/** Why an in-progress task is in progress, the strongest reason first. */
-export type TaskFlag = 'blocked' | 'waiting' | 'running' | 'claimed' | 'idle'
-
-/** The system of the machine that has a task in progress: 🪟 or 🍎 in the pane. */
-export type Machine = 'windows' | 'mac'
-
 /** A Code session whose title or name names the task (`T18: ...`, `t18-...`). */
 export type SessionRef = {
   id: string
@@ -15,25 +7,47 @@ export type SessionRef = {
   lastActivityAt?: string
 }
 
-export type Task = {
+/** The Claim cell of a task: `studio 2026-11-17 14:05`, the computer and the UTC time. */
+export type Claim = {
+  computer: string
+  /** The claim's time in ms, when the cell has one. */
+  at?: number
+  /** Older than the claim timeout in CLAUDE.md: the task is free again. */
+  isTimedOut?: boolean
+}
+
+/** One line of tasks/index.md. */
+export type OpenTask = {
   id: string
   title: string
-  section: string
-  state: TaskState
-  flag?: TaskFlag
-  /** The machine that has the task, when the pane can tell. */
-  machine?: Machine
-  /** One line from the plan's Waiting/Blocked line or the task's status file. */
-  note?: string
-  /** Unfinished tasks this one depends on. */
-  waitsOn: string[]
-  claimedBy?: string
+  /** `todo`, `in progress`, `checking`, `blocked` or `needs rework`, as the index says. */
+  status: string
+  priority?: number
+  /** The tasks of its "Depends on" that are still open. */
+  waitsFor: string[]
+  claim?: Claim
+  /** A blocked task's question in waiting-on-you.md. */
+  question?: string
   sessions: SessionRef[]
 }
 
+/** One line of tasks/archive.md. */
+export type DoneTask = {
+  id: string
+  title: string
+  /** `done` or `cancelled`. */
+  result: string
+  date: string
+}
+
 export type Snapshot = {
-  tasks: Task[]
+  /** In the order of their priority. */
+  open: OpenTask[]
+  /** Newest first, as the archive lists them. */
+  done: DoneTask[]
   updatedAt: number
+  /** Where the index was read: `origin/dev`, or a folder when there is no dev. */
+  source?: string
   error?: string
   sessionsError?: string
 }

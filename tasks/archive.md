@@ -4,6 +4,7 @@ This is the list of every task that is done or cancelled, one line each, newest 
 
 | ID | Title | Result | Date |
 |---|---|---|---|
+| [T136](T136.md) | The task pane reads the new task list | done | 2026-12-06 |
 | [T131](../Docs/tasks/T131.md) | Review the game's UI with each design feedback skill | done | 2026-11-26 |
 | [T130](../Docs/tasks/T130.md) | A dashboard of our API balances | done | 2026-11-26 |
 | [T121](../Docs/tasks/T121.md) | New costumes: an idea for each of the 8 roles | done | 2026-11-19 |

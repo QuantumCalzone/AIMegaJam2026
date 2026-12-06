@@ -1,51 +1,41 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Machine, SessionRef, Snapshot, Task, TaskFlag } from '../types'
+import type { Claim, DoneTask, OpenTask, SessionRef, Snapshot } from '../types'
 
-// The task list of Docs/Plan.md in a pane beside the chat:
-// done tasks collapsed and crossed out, in-progress tasks with the machine
-// that has each (🪟 or 🍎) and the Code sessions that work on them (a click
-// opens one), and the tasks not started,
-// each nested under the task it waits on. Tasks keep the plan's order, which
-// is the priority order: a new task can sit anywhere in the plan, whatever
-// its number.
+// The tasks of tasks/index.md in a pane beside the chat: the open tasks in the
+// order of their priority, each with its status, the computer that claims it
+// and the open tasks it waits for, and the finished tasks of tasks/archive.md
+// as one collapsed line. A click on a task opens the Code session whose title
+// names it.
 
 type Engine = EngineInterface
 
 const PANE = 'task-list'
 const TITLE = 'Tasks'
-const PLAN = 'Docs/Plan.md'
-const STATUS_DIR = 'Agents/status'
+const INDEX = 'tasks/index.md'
+const ARCHIVE = 'tasks/archive.md'
+const QUESTIONS = 'waiting-on-you.md'
+const RULES = 'CLAUDE.md'
+// Tracker changes go straight to dev (CLAUDE.md, rule 4), and a folder on a
+// task branch holds an old copy of the list. So the pane reads dev as this
+// computer last fetched it, and a folder's copy only when there is no dev.
+const BRANCH = 'origin/dev'
 const TICK_MS = 20_000
-// `git lfs locks` asks GitHub, so claims refresh every 6 ticks (2 minutes).
-const CLAIM_EVERY = 6
+// "Claim timeout" in CLAUDE.md's Settings, when the pane can't read it.
+const DEFAULT_TIMEOUT_MS = 2 * 60 * 60 * 1000
+const GIT_ENV = { GIT_TERMINAL_PROMPT: '0' }
 
-const EMPTY: Snapshot = { tasks: [], updatedAt: 0 }
+const EMPTY: Snapshot = { open: [], done: [], updatedAt: 0 }
 const snapshot = atom({ plugin: 'task-list', key: 'snapshot' } as const, EMPTY, {
-  shape: 'snapshot-1',
+  shape: 'snapshot-2',
 })
 const isDoneOpen = atom({ plugin: 'task-list', key: 'isDoneOpen' } as const, false)
 
-type Claim = { owner: string; isOurs: boolean }
-type LfsLock = { path?: string; owner?: { name?: string } }
-
 // Module state: lost on a reload, and rebuilt by the refresh at session.start.
-let claims = new Map<string, Claim>()
-let tick = 0
 let isBusy = false
 // The repo folder of each session folder: found once, as it does not move.
 const repoRoots = new Map<string, string>()
-
-type PlanTask = {
-  id: string
-  title: string
-  section: string
-  isDone: boolean
-  deps: string[]
-  waiting?: string
-  blocked?: string
-}
 
 const clean = (text: string) =>
   text
@@ -54,76 +44,64 @@ const clean = (text: string) =>
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .trim()
 
-function parsePlan(text: string): PlanTask[] {
-  const tasks: PlanTask[] = []
-  let isInTasks = false
-  let section = ''
-  let current: PlanTask | undefined
-  for (const line of text.split(/\r?\n/)) {
-    if (/^## /.test(line)) {
-      isInTasks = /^## Tasks\b/.test(line)
-      current = undefined
+// The rows of the first Markdown table in a file, each keyed by its column's
+// name in the header row, in lowercase. Cells split on each | that no \ escapes.
+function parseTable(text: string) {
+  const rows: Record<string, string>[] = []
+  let header: string[] | undefined
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim()
+    if (!line.startsWith('|')) {
+      if (header) break
       continue
     }
-    if (!isInTasks) continue
-    const heading = /^### (.+)/.exec(line)
-    if (heading) {
-      section = (heading[1] ?? '').trim()
-      current = undefined
+    const cells = line
+      .replace(/^\|/, '')
+      .replace(/(?<!\\)\|$/, '')
+      .split(/(?<!\\)\|/)
+      .map(cell => cell.trim().replace(/\\\|/g, '|'))
+    if (!header) {
+      header = cells.map(cell => clean(cell).toLowerCase())
       continue
     }
-    const task = /^- \[([ xX])\] \*\*(T\d+)\s+(.+?)\*\*/.exec(line)
-    if (task) {
-      current = {
-        id: task[2] ?? '',
-        title: clean(task[3] ?? ''),
-        section,
-        isDone: task[1] !== ' ',
-        deps: [],
-      }
-      tasks.push(current)
-      continue
-    }
-    if (!current) continue
-    const deps = /^\s+- \*\*Depends on:\*\*(.*)/.exec(line)
-    if (deps) {
-      const required = (deps[1] ?? '').replace(/T\d+ if it is done/g, '')
-      // A line can name a task twice ("T38 (...). If T38 is cut, ...").
-      current.deps = [...new Set([...required.matchAll(/\bT\d+\b/g)].map(m => m[0]))]
-    }
-    const waiting = /^\s+- \*\*Waiting:\*\*\s*(.*)/.exec(line)
-    if (waiting) {
-      const left = /\bLeft:\s*(.*)/.exec(waiting[1] ?? '')
-      current.waiting = clean((left ? left[1] : waiting[1]) ?? '')
-    }
-    const blocked = /^\s+- (?:\*\*)?Blocked:(?:\*\*)?\s*(.*)/.exec(line)
-    if (blocked) current.blocked = clean(blocked[1] ?? '')
+    if (cells.every(cell => /^:?-+:?$/.test(cell))) continue
+    rows.push(Object.fromEntries(header.map((name, i) => [name, cells[i] ?? ''])))
   }
-  return tasks
+  return rows
 }
 
-// Agents/status/task-T18.md: a session works on T18. Its "Waiting on" or
-// "State" line is the note shown under the task. Status files from before
-// the plan was renamed are called mvp-T18.md, and count too.
-async function readStatus($: Engine, root: string) {
-  const notes = new Map<string, string>()
-  const entries = await $.fs.list(`${root}/${STATUS_DIR}`).catch(() => [])
-  for (const entry of entries) {
-    const match = /^(?:task|mvp)-(T\d+)\.md$/.exec(entry.name)
-    if (!match) continue
-    const text = await $.fs.read(`${root}/${STATUS_DIR}/${entry.name}`).catch(() => '')
-    const line =
-      /^- Waiting on:\s*(.*)$/m.exec(text)?.[1] ?? /^- State:\s*(.*)$/m.exec(text)?.[1] ?? ''
-    if (match[1]) notes.set(match[1], clean(line))
-  }
-  return notes
+const taskId = (cell: string | undefined) => /\bT\d+\b/.exec(cell ?? '')?.[0]
+
+// "studio 2026-11-17 14:05": the computer's name, then the time in UTC.
+function parseClaim(cell: string, now: number, timeoutMs: number): Claim | undefined {
+  const claim = clean(cell)
+  if (claim === '') return undefined
+  const m = /^(.*?)\s*(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?:\s*UTC)?$/i.exec(claim)
+  if (!m) return { computer: claim }
+  const at = Date.UTC(+m[2]!, +m[3]! - 1, +m[4]!, +m[5]!, +m[6]!)
+  return { computer: m[1] || '?', at, isTimedOut: now - at > timeoutMs }
 }
 
-// The repo folder: the first path `git worktree list` prints. A session in a
-// worktree runs in a copy that may have no Docs/Plan.md (a worktree cut from
-// main has none), and its own Agents/status, which nobody writes: status files
-// always go in the repo folder's (Agents/README.md). The session's folder
-// stands in when git can't say.
+const UNIT_MS: Record<string, number> = { minute: 60_000, hour: 3_600_000, day: 86_400_000 }
+
+// "- Claim timeout: 2 hours" in the Settings of CLAUDE.md.
+function parseTimeout(text: string | undefined) {
+  const m = /Claim timeout:\s*(\d+(?:\.\d+)?)\s*(minute|hour|day)/i.exec(text ?? '')
+  const unit = m ? UNIT_MS[(m[2] ?? '').toLowerCase()] : undefined
+  return m && unit ? Number(m[1]) * unit : DEFAULT_TIMEOUT_MS
+}
+
+// "### T123: the question" in waiting-on-you.md.
+function parseQuestions(text: string | undefined) {
+  const questions = new Map<string, string>()
+  for (const m of (text ?? '').matchAll(/^### (T\d+):\s*(.+)$/gm)) {
+    if (m[1] && m[2]) questions.set(m[1], clean(m[2]))
+  }
+  return questions
+}
+
+// The repo folder: the first path `git worktree list` prints. The session's
+// folder stands in when git can't say.
 async function repoRoot($: Engine, root: string) {
   const known = repoRoots.get(root)
   if (known !== undefined) return known
@@ -131,7 +109,7 @@ async function repoRoot($: Engine, root: string) {
     const ran = await $.process.run(['git', 'worktree', 'list', '--porcelain'], {
       cwd: root,
       timeoutMs: 15_000,
-      env: { GIT_TERMINAL_PROMPT: '0' },
+      env: GIT_ENV,
     })
     if (ran.exitCode !== 0) return root
     // A bare repository is listed first, with a `bare` line, and has no files.
@@ -145,48 +123,31 @@ async function repoRoot($: Engine, root: string) {
   }
 }
 
+// A tracker file as dev has it. With no dev (or no such file there), the
+// session folder's copy, then the repo folder's.
+async function readTracker($: Engine, root: string, places: string[], path: string) {
+  try {
+    const ran = await $.process.run(['git', 'show', `${BRANCH}:${path}`], {
+      cwd: root,
+      timeoutMs: 15_000,
+      env: GIT_ENV,
+    })
+    if (ran.exitCode === 0 && !ran.isStdoutTruncated) return { text: ran.stdout, source: BRANCH }
+  } catch {
+    // The folders below stand in.
+  }
+  for (const place of places) {
+    const text = await $.fs.read(`${place}/${path}`).catch(() => undefined)
+    if (text !== undefined) return { text, source: place }
+  }
+  return undefined
+}
+
 const isWindowsPath = (path: string) => /^[A-Za-z]:[\\/]/.test(path) || path.includes('\\')
 
 const samePath = (a: string, b: string) =>
   a.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase() ===
   b.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()
-
-// The claims. `git lfs locks --verify` splits your own locks from a
-// teammate's. Both of your machines lock as you, so a lock of yours says only
-// that one of them has the task. If --verify fails (it needs push access),
-// the plain list stands in and every claim counts as yours.
-async function readClaims($: Engine, root: string) {
-  const run = (argv: string[]) =>
-    $.process.run(argv, { cwd: root, timeoutMs: 45_000, env: { GIT_TERMINAL_PROMPT: '0' } })
-  const found = new Map<string, Claim>()
-  const add = (locks: LfsLock[] | undefined, isOurs: boolean) => {
-    for (const lock of locks ?? []) {
-      const id = /^Docs\/claims\/(T\d+)$/.exec(lock.path ?? '')?.[1]
-      if (id) found.set(id, { owner: lock.owner?.name ?? '', isOurs })
-    }
-  }
-  try {
-    const verified = await run(['git', 'lfs', 'locks', '--verify', '--json'])
-    if (verified.exitCode === 0) {
-      const split = JSON.parse(verified.stdout) as { ours?: LfsLock[]; theirs?: LfsLock[] }
-      add(split.ours, true)
-      add(split.theirs, false)
-      return found
-    }
-  } catch {
-    // The plain list below stands in.
-  }
-  try {
-    const ran = await run(['git', 'lfs', 'locks'])
-    if (ran.exitCode !== 0) return undefined
-    for (const m of ran.stdout.matchAll(/^Docs\/claims\/(T\d+)\s+(\S+)/gm)) {
-      if (m[1] && m[2]) found.set(m[1], { owner: m[2], isOurs: true })
-    }
-    return found
-  } catch {
-    return undefined
-  }
-}
 
 const textOf = (result: { content: { text?: string }[] }) =>
   result.content.map(block => block.text ?? '').join('\n')
@@ -201,7 +162,7 @@ type SessionRow = {
 }
 
 // The desktop app's other sessions, each filed under every task its title
-// (`T18: ...`) or its dispatcher name (`t18-...`) names.
+// (`T18: ...`) or its name (`t18-...`) names.
 async function readSessions($: Engine) {
   const byTask = new Map<string, SessionRef[]>()
   const result = await $.mcp.call('ccd_session_mgmt', 'list_sessions', { limit: 100 })
@@ -232,31 +193,29 @@ async function readSessions($: Engine) {
   return byTask
 }
 
-async function refresh($: Engine, options: { withClaims?: boolean } = {}) {
+async function refresh($: Engine, options: { fetch?: boolean } = {}) {
   if (isBusy) return
   isBusy = true
   try {
     const root = await $.session.root()
-    if (options.withClaims) {
-      const found = await readClaims($, root)
-      if (found) claims = found
+    // Only a press on Refresh fetches: an agent's own `git fetch` at the start
+    // of a run could clash with one on a timer.
+    if (options.fetch) {
+      await $.process
+        .run(['git', 'fetch', '--quiet', 'origin', 'dev'], { cwd: root, timeoutMs: 30_000, env: GIT_ENV })
+        .catch(() => undefined)
     }
-    // The session's own plan first, so a branch that changes the plan shows
-    // its change; else the repo folder's.
     const repo = await repoRoot($, root)
     const places = samePath(root, repo) ? [root] : [root, repo]
-    let planText: string | undefined
-    for (const place of places) {
-      planText = await $.fs.read(`${place}/${PLAN}`).catch(() => undefined)
-      if (planText !== undefined) break
-    }
-    if (planText === undefined) {
-      const error = `No ${PLAN} in ${places.join(' or in the repo folder ')}.`
+    const index = await readTracker($, root, places, INDEX)
+    if (index === undefined) {
+      const error = `No ${INDEX} on ${BRANCH} or in ${places.join(' or in the repo folder ')}.`
       await update($, snapshot, old => ({ ...old, error, updatedAt: Date.now() }))
       return
     }
-    const plan = parsePlan(planText)
-    const notes = await readStatus($, repo)
+    const [archive, questionsFile, rules] = await Promise.all(
+      [ARCHIVE, QUESTIONS, RULES].map(path => readTracker($, root, places, path)),
+    )
     let sessions = new Map<string, SessionRef[]>()
     let sessionsError: string | undefined
     try {
@@ -264,115 +223,53 @@ async function refresh($: Engine, options: { withClaims?: boolean } = {}) {
     } catch (err) {
       sessionsError = err instanceof Error ? err.message : String(err)
     }
-    const doneIds = new Set(plan.filter(t => t.isDone).map(t => t.id))
-    // With two machines, the other one is taken to run the other system.
-    const here: Machine = isWindowsPath(root) ? 'windows' : 'mac'
-    const there: Machine = here === 'windows' ? 'mac' : 'windows'
-    const tasks: Task[] = plan.map(t => {
-      const own = sessions.get(t.id) ?? []
-      const claim = claims.get(t.id)
-      const claimedBy = claim?.owner
-      const status = notes.get(t.id)
-      const isRunning = own.some(s => s.isRunning)
-      const isActive =
-        t.blocked !== undefined ||
-        t.waiting !== undefined ||
-        status !== undefined ||
-        claim !== undefined ||
-        isRunning
-      const flag: TaskFlag =
-        t.blocked !== undefined
-          ? 'blocked'
-          : t.waiting !== undefined
-            ? 'waiting'
-            : isRunning
-              ? 'running'
-              : claim !== undefined
-                ? 'claimed'
-                : 'idle'
-      // The machine that has the task: this one if its status file is here or
-      // a session here runs it. Else your other one if the claim is yours, as
-      // "Two machines at once" in CLAUDE.md says: a claim with no status file
-      // here is the other machine's. Else this one if only an idle session
-      // here names it. A teammate's claim names no machine.
-      const machine =
-        t.isDone || !isActive
-          ? undefined
-          : status !== undefined || isRunning
-            ? here
-            : claim?.isOurs
-              ? there
-              : claim === undefined && own.length > 0
-                ? here
-                : undefined
+
+    const now = Date.now()
+    const timeoutMs = parseTimeout(rules?.text)
+    const questions = parseQuestions(questionsFile?.text)
+    const rows = parseTable(index.text).filter(row => taskId(row.id) !== undefined)
+    const openIds = new Set(rows.map(row => taskId(row.id)!))
+    const open: OpenTask[] = rows.map(row => {
+      const id = taskId(row.id)!
+      const priority = Number.parseFloat(clean(row.priority ?? ''))
+      // A task that is no longer in the index is finished (CLAUDE.md).
+      const deps = [...new Set([...(row['depends on'] ?? '').matchAll(/\bT\d+\b/g)].map(m => m[0]))]
       return {
-        id: t.id,
-        title: t.title,
-        section: t.section,
-        state: t.isDone ? 'done' : isActive ? 'progress' : 'todo',
-        flag: t.isDone || !isActive ? undefined : flag,
-        machine,
-        note: t.blocked || t.waiting || status || undefined,
-        waitsOn: t.deps.filter(d => !doneIds.has(d)),
-        claimedBy,
-        sessions: own,
+        id,
+        title: clean(row.title ?? ''),
+        status: clean(row.status ?? '').toLowerCase(),
+        priority: Number.isFinite(priority) ? priority : undefined,
+        waitsFor: deps.filter(dep => dep !== id && openIds.has(dep)),
+        claim: parseClaim(row.claim ?? '', now, timeoutMs),
+        question: questions.get(id),
+        sessions: sessions.get(id) ?? [],
       }
     })
-    await update($, snapshot, () => ({ tasks, updatedAt: Date.now(), sessionsError }))
+    // The lowest number first; a task with no number last. Ties keep the
+    // index's order, as sort is stable.
+    open.sort((a, b) => (a.priority ?? Infinity) - (b.priority ?? Infinity))
+    const done: DoneTask[] = parseTable(archive?.text ?? '').flatMap(row => {
+      const id = taskId(row.id)
+      if (id === undefined) return []
+      return [
+        {
+          id,
+          title: clean(row.title ?? ''),
+          result: clean(row.result ?? '').toLowerCase(),
+          date: clean(row.date ?? ''),
+        },
+      ]
+    })
+    await update($, snapshot, () => ({
+      open,
+      done,
+      updatedAt: now,
+      source: index.source,
+      sessionsError,
+    }))
   } finally {
     isBusy = false
   }
-}
-
-type TreeRow = { task: Task; depth: number; parent?: string; others: string[] }
-
-// Not started as a tree. Each task sits under the not-started task it waits
-// on that comes last in the plan: run in the plan's order, that one finishes
-// last. So the top level holds the tasks that can start (and those that wait
-// only on tasks in progress), in the plan's order, and siblings keep the
-// plan's order too. A row names the unfinished tasks it waits on besides its
-// parent.
-function todoTree(todo: Task[]): TreeRow[] {
-  const rank = new Map(todo.map((t, i) => [t.id, i]))
-  const parentOf = new Map<string, string>()
-  for (const t of todo) {
-    let parent: string | undefined
-    for (const dep of t.waitsOn) {
-      const r = rank.get(dep)
-      if (r === undefined || dep === t.id) continue
-      if (parent === undefined || r > (rank.get(parent) ?? -1)) parent = dep
-    }
-    if (parent !== undefined) parentOf.set(t.id, parent)
-  }
-  const children = new Map<string, Task[]>()
-  for (const t of todo) {
-    const parent = parentOf.get(t.id)
-    if (parent !== undefined) children.set(parent, [...(children.get(parent) ?? []), t])
-  }
-  const rows: TreeRow[] = []
-  const seen = new Set<string>()
-  const visit = (t: Task, depth: number, parent?: string) => {
-    if (seen.has(t.id)) return
-    seen.add(t.id)
-    rows.push({ task: t, depth, parent, others: t.waitsOn.filter(d => d !== parent) })
-    for (const child of children.get(t.id) ?? []) visit(child, depth + 1, t.id)
-  }
-  for (const t of todo) if (!parentOf.has(t.id)) visit(t, 0)
-  // Only a loop in the plan's Depends on lines leaves a task unvisited: follow
-  // its parents until one repeats, and show that one at the top level.
-  for (const t of todo) {
-    if (seen.has(t.id)) continue
-    const chain = new Set<string>()
-    let id = t.id
-    while (!chain.has(id)) {
-      chain.add(id)
-      id = parentOf.get(id) ?? id
-    }
-    const top = todo.find(x => x.id === id)
-    if (top) visit(top, 0)
-    visit(t, 0)
-  }
-  return rows
 }
 
 const REFUSED = /refus|not started|ask the user|only (this|sessions)|cannot|can't|unknown|not found/i
@@ -411,22 +308,21 @@ async function openSession($: Engine, session: SessionRef) {
   $.ui.toast(`Couldn't open "${session.title}" (${why}). Open it from the sidebar.`)
 }
 
-const FLAG_LABEL: Record<TaskFlag, string> = {
-  blocked: 'blocked',
-  waiting: 'waits on you',
-  running: 'running',
-  claimed: 'claimed',
-  idle: 'no session running',
-}
-const FLAG_COLOR: Record<TaskFlag, string> = {
-  blocked: 'error',
-  waiting: 'warning',
-  running: 'success',
-  claimed: 'suggestion',
-  idle: 'inactive',
+// Each status as the pane says it, and its color. Any other status shows as
+// the index writes it.
+const STATUS: Record<string, { label: string; color: string }> = {
+  todo: { label: 'to do', color: 'inactive' },
+  'in progress': { label: 'in progress', color: 'success' },
+  checking: { label: 'checking', color: 'suggestion' },
+  blocked: { label: 'blocked, waits on you', color: 'warning' },
+  'needs rework': { label: 'needs rework', color: 'error' },
 }
 
-const MACHINE_MARK: Record<Machine, string> = { windows: '🪟', mac: '🍎' }
+// A claim counts until the claim timeout; then the task is free again.
+const isTaken = (t: OpenTask) => t.claim !== undefined && t.claim.isTimedOut !== true
+
+const claimText = (claim: Claim) =>
+  claim.isTimedOut ? `claim by ${claim.computer} timed out` : `claimed by ${claim.computer}`
 
 const clock = (ms: number) => {
   const d = new Date(ms)
@@ -438,21 +334,18 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'task-list',
-      description: "Show the plan's task list in a pane",
+      description: 'Show the tasks of tasks/index.md in a pane',
     })
     void $.ui.open({ id: PANE, title: TITLE })
-    void refresh($, { withClaims: true })
-    $.clock.every(TICK_MS, () => {
-      tick += 1
-      void refresh($, { withClaims: tick % CLAIM_EVERY === 0 })
-    })
+    void refresh($)
+    $.clock.every(TICK_MS, () => void refresh($))
 
     return next(e)
   })
 
   on('command.run', { command: 'task-list' }, async $ => {
     await $.ui.open({ id: PANE, title: TITLE })
-    await refresh($, { withClaims: true })
+    await refresh($)
 
     return { text: 'Task list pane opened.' }
   })
@@ -461,91 +354,51 @@ export const register: Register = on => {
     const { Box, Text, Button } = $.ui.resolve(e)
     const snap = await read($, snapshot)
     const isOpen = await read($, isDoneOpen)
-    const done = snap.tasks.filter(t => t.state === 'done')
-    const active = snap.tasks.filter(t => t.state === 'progress')
-    const todo = snap.tasks.filter(t => t.state === 'todo')
-
-    const heading = (text: string) => (
-      <Text size="caption" weight="semibold" dimColor>
-        {text}
-      </Text>
-    )
+    const taken = snap.open.filter(isTaken).length
+    const blocked = snap.open.filter(t => t.status === 'blocked').length
 
     return (
       <Box flexDirection="column" gap={1}>
         <Box flexDirection="row" justifyContent="space-between" alignItems="center">
           <Text dimColor>
             {snap.updatedAt === 0
-              ? 'Reading the plan...'
-              : `${done.length} done · ${active.length} in progress · ${todo.length} not started`}
+              ? 'Reading the task list...'
+              : `${snap.open.length} open · ${taken} taken · ${blocked} blocked · ${snap.done.length} done`}
           </Text>
           <Button
             key="refresh"
             plain
             dimColor
             label="Refresh"
-            onPress={() => void refresh($, { withClaims: true })}
+            onPress={() => void refresh($, { fetch: true })}
           />
         </Box>
         {snap.error !== undefined && <Text color="error">{snap.error}</Text>}
 
-        <Box flexDirection="column">
-          <Button
-            key="done-toggle"
-            plain
-            onPress={() => void update($, isDoneOpen, open => !open)}
-          >
-            <Text weight="semibold">
-              {isOpen ? '▾' : '▸'} Done ({done.length})
-            </Text>
-          </Button>
-          {isOpen &&
-            done.map(t => (
-              <Box key={`done:${t.id}`} paddingLeft={2}>
-                <Text dimColor strikethrough wrap="truncate-end">
-                  {t.id} {t.title}
-                </Text>
-              </Box>
-            ))}
-        </Box>
-
         <Box flexDirection="column" gap={1}>
-          {heading(`IN PROGRESS (${active.length})`)}
-          {active.length === 0 && <Text dimColor>Nothing in progress.</Text>}
-          {snap.sessionsError !== undefined && (
-            <Text color="warning" wrap="truncate-end">
-              Sessions unavailable: {snap.sessionsError}
-            </Text>
-          )}
-          {active.map(t => {
-            const flag = t.flag ?? 'idle'
+          {snap.updatedAt > 0 && snap.open.length === 0 && <Text dimColor>No open tasks.</Text>}
+          {snap.open.map(t => {
+            const status = STATUS[t.status] ?? { label: t.status || 'no status', color: 'inactive' }
             const first = t.sessions[0]
             return (
-              <Box key={`active:${t.id}`} flexDirection="column">
+              <Box key={`open:${t.id}`} flexDirection="column">
                 <Button
                   key={`task:${t.id}`}
                   plain
                   onPress={() => {
                     if (first) void openSession($, first)
-                    else $.ui.toast(`No session on this machine for ${t.id}.`)
+                    else $.ui.toast(`No session on this computer for ${t.id}.`)
                   }}
                 >
-                  <Text color={FLAG_COLOR[flag]}>●</Text>{' '}
-                  {t.machine ? `${MACHINE_MARK[t.machine]} ` : ''}
-                  <Text weight="semibold">{t.id}</Text>{' '}
-                  {t.title} <Text color={FLAG_COLOR[flag]}>· {FLAG_LABEL[flag]}</Text>
+                  <Text color={status.color}>●</Text> <Text weight="semibold">{t.id}</Text>{' '}
+                  {t.title} <Text color={status.color}>· {status.label}</Text>
+                  {t.claim !== undefined && <Text dimColor> · {claimText(t.claim)}</Text>}
+                  {t.waitsFor.length > 0 && <Text dimColor> · waits for {t.waitsFor.join(', ')}</Text>}
                 </Button>
-                {t.note !== undefined && (
+                {t.question !== undefined && (
                   <Box paddingLeft={2}>
                     <Text dimColor wrap="truncate-end">
-                      {t.note}
-                    </Text>
-                  </Box>
-                )}
-                {t.sessions.length === 0 && (
-                  <Box paddingLeft={2}>
-                    <Text dimColor italic>
-                      No session on this machine{t.claimedBy ? ` · claimed by ${t.claimedBy}` : ''}
+                      {t.question}
                     </Text>
                   </Box>
                 )}
@@ -566,38 +419,42 @@ export const register: Register = on => {
               </Box>
             )
           })}
+          {snap.sessionsError !== undefined && (
+            <Text color="warning" wrap="truncate-end">
+              Sessions unavailable: {snap.sessionsError}
+            </Text>
+          )}
         </Box>
 
         <Box flexDirection="column">
-          {heading(`NOT STARTED (${todo.length})`)}
-          {todo.length === 0 && <Text dimColor>Nothing left.</Text>}
-          {todoTree(todo).map(({ task: t, depth, others }) => {
-            // ○ can start, ◌ waits only on tasks in progress, └ waits on the
-            // row it sits under.
-            const mark = depth > 0 ? '└' : others.length > 0 ? '◌' : '○'
-            const label =
-              depth > 0
-                ? others.length > 0
-                  ? `also after ${others.join(', ')}`
-                  : ''
-                : others.length > 0
-                  ? `after ${others.join(', ')}`
-                  : 'ready'
-            return (
-              <Box key={`todo:${t.id}`} paddingLeft={2 * depth}>
-                <Text wrap="truncate-end">
-                  <Text dimColor={depth > 0}>{mark}</Text> <Text weight="semibold">{t.id}</Text>{' '}
-                  {t.title}
-                  {label !== '' && <Text dimColor> · {label}</Text>}
+          <Button
+            key="done-toggle"
+            plain
+            onPress={() => void update($, isDoneOpen, open => !open)}
+          >
+            <Text weight="semibold">
+              {isOpen ? '▾' : '▸'} Done ({snap.done.length})
+            </Text>
+          </Button>
+          {isOpen &&
+            snap.done.map(t => (
+              <Box key={`done:${t.id}`} paddingLeft={2}>
+                <Text dimColor wrap="truncate-end">
+                  <Text strikethrough>
+                    {t.id} {t.title}
+                  </Text>
+                  {t.result !== '' && t.result !== 'done' ? ` · ${t.result}` : ''}
+                  {t.date !== '' ? ` · ${t.date}` : ''}
                 </Text>
               </Box>
-            )
-          })}
+            ))}
         </Box>
 
         {snap.updatedAt > 0 && (
           <Text size="footnote" dimColor>
-            Updated {clock(snap.updatedAt)} from {PLAN}, Agents/status, claims and sessions.
+            Updated {clock(snap.updatedAt)} from {INDEX}{' '}
+            {snap.source === BRANCH ? `on ${BRANCH}` : `in ${snap.source}`}. Refresh fetches dev
+            first.
           </Text>
         )}
       </Box>

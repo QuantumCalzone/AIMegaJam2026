@@ -1,6 +1,6 @@
 {
   "name": "task-list",
-  "version": "0.4.0",
-  "description": "A pane with the tasks of Docs/Plan.md: done (collapsed, crossed out), in progress (on 🪟 or 🍎; click to open its session) and not started (each under the task it waits on), in the plan's order.",
+  "version": "0.5.0",
+  "description": "A pane with the tasks of tasks/index.md in the order of their priority, each with its status, its claim and the tasks it waits for, and the finished tasks of tasks/archive.md collapsed.",
   "types": "./types/index.d.ts"
 }

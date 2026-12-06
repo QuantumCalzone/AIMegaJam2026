@@ -6,21 +6,14 @@ Mods are an early-access feature of Claude Code. These were made with Claude Cod
 
 ## task-list
 
-A pane beside the chat that shows the tasks in [Docs/Plan.md](../../Docs/Plan.md):
+A pane beside the chat that shows the tasks in [tasks/index.md](../../tasks/index.md) and [tasks/archive.md](../../tasks/archive.md):
 
-- **Done:** one collapsed line. Click it to see the tasks, crossed out.
-- **In progress:** an unchecked task with a `Waiting:` or `Blocked:` line in the plan, a status file in `Agents/status/`, a claim lock on `Docs/claims/Txx`, or a session running in the desktop app. Each shows the machine that has it (🪟 or 🍎, see below), why (waits on you, blocked, running, claimed), the line it waits on, and the Code sessions whose title or name has its number (`T18: ...`, `t18-...`). Click a task or a session to open that session.
-- **Not started:** a tree. Each task sits under the not-started task it waits on that comes last in the plan, since that one finishes last when the tasks run in the plan's order. So the top level holds the tasks that can start now (`○ ... · ready`). A task that waits only on tasks in progress stays at the top level as `◌ ... · after T52`. A nested task (`└`) names any other unfinished tasks it waits on (`· also after T57`).
+- **Open tasks:** every task in the index, in the order of its priority number (the lowest first), each with its status: to do, in progress, checking, blocked or needs rework. A blocked task says that it waits on you, with its question from [waiting-on-you.md](../../waiting-on-you.md). A claimed task names the computer in its claim, or says that the claim timed out once it is older than the claim timeout in `CLAUDE.md`. A task whose "Depends on" names tasks that are still open says `waits for` and their IDs. The Code sessions whose title or name has the task's number (`T18: ...`, `t18-...`) sit under it; click the task or a session to open that session.
+- **Done:** one collapsed line under the open tasks. Click it to see the finished tasks of the archive, crossed out, with their dates.
 
-Tasks keep the plan's order, which is its priority order. A task added later shows where it sits in the plan, not where its number would put it. The one exception is a nested task under Not started: it shows right under the task it waits on, so it can sit above a task that comes before it in the plan. It can't start before its parent is done anyway.
+The header counts the open tasks, the taken ones (a claim that has not timed out), the blocked ones and the done ones.
 
-**Which machine.** A task in progress shows 🪟 for a Windows machine or 🍎 for a Mac. It is this machine when the task's status file is in this folder's `Agents/status/` or a Code session here runs it. It is your other machine when the claim is yours and nothing here works on it, as "Two machines at once" in `CLAUDE.md` says; that machine is taken to run the other system, as the Mac and the PC do. `git lfs locks --verify` says which claims are yours, since both machines lock as you. A teammate's claim shows their name and no machine.
-
-The pane finds a task only under `## Tasks` in the plan, as a line that starts `- [ ] **Txx Title**` or `- [x] **Txx Title**`. It reads what the task waits on from the task's `**Depends on:**` line: every `Txx` there, except one written as `Txx if it is done`. "Changing the plan" in the plan describes that form. A task's status file is `Agents/status/task-Txx.md`; the older name, `mvp-Txx.md`, still counts.
-
-It reads everything again every 20 seconds, and the claim locks every 2 minutes, because `git lfs locks` asks GitHub. `/task-list` opens the pane again after you close it.
-
-Start the session in the repo folder: the mod reads the plan from the session's project folder. Sessions and status files are this computer's own. The plan and the claims are the same on every computer.
+It reads the files as `origin/dev` has them, because tracker changes go straight to `dev` and a folder on a task branch holds an old copy. It reads them again every 20 seconds, from what this computer last fetched. **Refresh** fetches `dev` first; nothing else in the pane fetches, so it never clashes with an agent's own `git fetch`. With no `origin/dev`, it reads the session folder's copy, then the repo folder's. `/task-list` opens the pane again after you close it.
 
 ### Set it up
 
