@@ -1,6 +1,6 @@
 # itch.io page draft
 
-The text for the game's itch.io page: T21's step 3 in [Plan.md](Plan.md), used for the submission. It was drafted on 2026-11-14, before T19 to T22 were done. The jam's submission drafts were in `Docs/Submission.md` until 2026-11-17; git history has them (`git show 465cf9f:Docs/Submission.md`).
+The text for the game's itch.io page: step 3 of [T21](tasks/T21.md), used for the submission. It was drafted on 2026-11-14, before T19 to T22 were done. The jam's submission drafts were in `Docs/Submission.md` until 2026-11-17; git history has them (`git show 465cf9f:Docs/Submission.md`).
 
 - **Markers:** **[T19]** (robots act out their actions), **[T20]** (audio), **[T22]** (the packaged build) and **[T24]** (timers, if done) mark text those tasks may change. **[YOU]** marks a blank only you can fill in. Settle every marker, then delete the markers before you paste.
 - Each AI player goes by its provider here, as in the game: OpenAI, Anthropic, SpaceXAI and Meta. The jam page spelled that provider "SpaceXSI". If the game's name for it changes (`name` in `Content/NHOS/Data/personas.json`), change it here too.

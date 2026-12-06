@@ -10,6 +10,6 @@ The game design document lives in [Docs/Design/](Design/), one Markdown file per
 6. [Art Inspiration](Design/ArtInspiration.md): the art direction (style, the bots, costumes, the stage, the UI) and the mood images.
 7. [Stories](Design/Stories.md): the seven film parodies, each with its roles, wants, headpieces, props and backdrop.
 
-**To change the design,** edit its file in the commit of the task that changes it, after QuantumCalzone's OK. A prompt changes in `BotPrompts.md` first, then word for word in `prompts.json` or `personas.json`. What is built so far, and what is still to do, is in [Plan.md](Plan.md).
+**To change the design,** edit its file in the commit of the task that changes it, after QuantumCalzone's OK. A prompt changes in `BotPrompts.md` first, then word for word in `prompts.json` or `personas.json`. What is built so far is in [tasks/archive.md](../tasks/archive.md), and what is still to do is in [tasks/index.md](../tasks/index.md).
 
 These files were copied word for word from the old Claude Doc "No Humans On Set — concise draft (suggested edits)" on 2026-11-17 (task T90).

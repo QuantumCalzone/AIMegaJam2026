@@ -1,6 +1,6 @@
 # Background
 
-Back to [the plan](../Plan.md). Findings that belong to no one task: the research before T01 and the spike questions.
+Back to [the finished tasks](../../tasks/archive.md). Findings that belong to no one task: the research before T01 and the spike questions.
 
 ## Findings
 

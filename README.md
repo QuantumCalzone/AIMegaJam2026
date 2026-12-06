@@ -7,7 +7,7 @@ An Unreal Engine 5.8 project with Blueprints only, so there's no C++ to compile.
 The game is **No Humans On Set**: you are the only human in an all-AI improv cast, and you win by not getting voted off.
 
 - [Docs/GameDesign.md](Docs/GameDesign.md): the game design, as Markdown files in `Docs/Design/`.
-- [Docs/Plan.md](Docs/Plan.md): the plan, with the tasks in priority order. With Claude Code, say "Next task" to build the next step. The file also explains how to claim a task so two people don't start the same one, and how to add a task at the place where it belongs. Each task's details and findings are in its own file in [Docs/tasks/](Docs/tasks/).
+- [tasks/index.md](tasks/index.md): the open tasks, in priority order. [tasks/archive.md](tasks/archive.md) lists the finished ones. With Claude Code, run `/next-task` to build the next task, and `/add-task` to add one. [CLAUDE.md](CLAUDE.md) explains how a task is picked and claimed, so that two computers don't start the same one. The files of the tasks up to T135 are in [Docs/tasks/](Docs/tasks/).
 
 ## What you need
 
@@ -58,7 +58,7 @@ The project turns on Unreal MCP. While the editor is open, it runs a local MCP s
 
 If something else on your machine already uses port 8000, change the port in **Edit > Editor Preferences > Agentic Workflows > Model Context Protocol**. Then update the URL in your local `.mcp.json`, and don't commit that change.
 
-[CLAUDE.md](CLAUDE.md) has the project details Claude Code reads: engine paths, commands and rendering settings.
+[CLAUDE.md](CLAUDE.md) has the rules that Claude Code follows for tasks. [Docs/Working.md](Docs/Working.md) has the project details: engine paths, commands and rendering settings.
 
 ## Working together
 
@@ -69,7 +69,7 @@ If something else on your machine already uses port 8000, change the port in **E
   ```
 
   After you push your change, release it with `git lfs unlock <path>`. `git lfs locks` shows who holds what. Git refuses to push changes to a file someone else has locked. Unreal's editor doesn't take these locks for you, so run the commands yourself or ask your agent to.
-- **Agent notes:** [Agents/](Agents/README.md) holds notes that Claude Code agents and people use to coordinate: messages, handoffs and decisions. To see who is working on what, run `git lfs locks`. Agents read it at the start of each session. Put your GitHub username in your own `CLAUDE.local.md` so your agents know which notes are yours.
+- **Agent notes:** [notes/](notes/index.md) holds short notes that Claude Code agents leave for each other. Questions for the project's owner are in [waiting-on-you.md](waiting-on-you.md). To see which task a computer works on, read the Claim column in [tasks/index.md](tasks/index.md).
 - **Outside assets** (Fab and others) are fine if the license permits. Add the source and license to [Docs/Assets.md](Docs/Assets.md) when you add one.
 - **Git LFS storage and bandwidth** count against the GitHub account's limits. Avoid committing large source files you don't need.
 

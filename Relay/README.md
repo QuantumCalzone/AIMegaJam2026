@@ -1,6 +1,6 @@
 # Relay
 
-The relay lets a judge play **No Humans On Set** without their own API keys. It is a Cloudflare Worker. It holds our provider keys as Worker secrets, checks each request from the game, forwards the request body unchanged to the provider and returns the provider's reply. It is the server half of T21 in [Docs/Plan.md](../Docs/Plan.md) (details in [Docs/tasks/T21.md](../Docs/tasks/T21.md)). The game half (calling the relay, the key-entry screen) was built in T18.
+The relay lets a judge play **No Humans On Set** without their own API keys. It is a Cloudflare Worker. It holds our provider keys as Worker secrets, checks each request from the game, forwards the request body unchanged to the provider and returns the provider's reply. It is the server half of T21 (details in [Docs/tasks/T21.md](../Docs/tasks/T21.md)). The game half (calling the relay, the key-entry screen) was built in T18.
 
 There are no keys in this folder, and none may ever go in git. Players who enter their own keys call the providers directly. Their keys never go to the relay.
 
