@@ -14,7 +14,7 @@ One player at a desktop computer, who found the game on itch.io and is curious h
 
 ## Platforms
 
-Windows first, and macOS. A web build is planned, and waits for the full Unreal Engine 5.9 release.
+Windows first, and macOS. A web build is planned. It starts with a spike on the Unreal Engine 5.9 Preview.
 
 ## What it does
 

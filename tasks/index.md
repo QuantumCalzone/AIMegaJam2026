@@ -22,7 +22,7 @@ Next free ID: T137
 | [T113](T113.md) | A cover, screenshots and a trailer that make people want to play | todo | 90 | T119, T129, T122, T132, T133, T134, T135 | `Docs/ItchMedia/`, `Docs/ItchPage.md`, `.gitattributes`, `Content/NHOS/Media/`, `Docs/tasks/T113.md` | |
 | [T120](T120.md) | The Mac game remembers its keys and its first show | todo | 100 | none | `Content/NHOS/Core/BPC_LLMClient.uasset`, `Content/NHOS/Core/BPC_Stagehand.uasset`, `Graphs/BPC_LLMClient/`, `Graphs/BPC_Stagehand/`, `Docs/Builds.md`, `Docs/ItchPage.md`, `Docs/tasks/T120.md` | |
 | [T116](T116.md) | My own machines never count in the play stats | todo | 110 | none | `Content/NHOS/Core/BPC_Analytics.uasset`, `Graphs/BPC_Analytics/`, `Docs/machine.example.json`, `Relay/README.md`, `Docs/Working.md`, `README.md`, `Docs/tasks/T116.md` | |
-| [T123](T123.md) | The web, part 1: a spike on the full UE 5.9 release | blocked | 130 | none | `Docs/Web/`, `Docs/tasks/` | |
+| [T123](T123.md) | The web, part 1: a spike on the UE 5.9 Preview | todo | 130 | none | `Docs/Web/`, `Docs/tasks/` | |
 | [T124](T124.md) | The web, part 2: the relay answers the web build (CORS) | todo | 140 | T123 | `Relay/`, `Docs/tasks/T124.md` | |
 | [T125](T125.md) | The web, part 3: a mobile look for the stage | todo | 150 | T123 | `Content/NHOS/Maps/L_Stage.umap`, `Content/NHOS/Stage/BP_Robot.uasset`, `Graphs/BP_Robot/`, `Config/`, `Docs/Art/Direction/README.md`, `Docs/tasks/T125.md` | |
 | [T126](T126.md) | The web, part 4: fewer triangles on the stage | todo | 160 | T123 | `Content/NHOS/Stage/`, `Content/NHOS/Maps/L_Stage.umap`, `Docs/tasks/T126.md` | |
