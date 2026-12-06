@@ -12,4 +12,4 @@ Layout of a line: `- [file-name](file-name.md): when to open it, in one line.`
 
 ## Notes
 
-None yet.
+- [run-in-app-worktree](run-in-app-worktree.md): when a run starts in a desktop-app worktree, where git can't check out `dev`.
