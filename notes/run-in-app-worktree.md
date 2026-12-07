@@ -5,4 +5,4 @@ The Claude desktop app starts a session in its own worktree, cut from `main`, an
 An editor task (rule 13) is built in the main folder all the same: work there with `git -C <main folder>` and Bash, on `task/<ID>`, and leave the folder on that branch for the checker. Do the tracker steps and the squash in the worktree. After the push, in the main folder run `git fetch`, `git branch -f dev origin/dev` and `git switch dev`: then only tracker files change on disk, and no asset moves under the open editor (T118).
 
 - Delete if: `/next-task` gives its own steps for a worktree.
-- Last confirmed useful: 2026-12-06
+- Last confirmed useful: 2026-12-07

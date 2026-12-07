@@ -15,4 +15,5 @@ Layout of a line: `- [file-name](file-name.md): when to open it, in one line.`
 - [run-in-app-worktree](run-in-app-worktree.md): when a run starts in a desktop-app worktree, where git can't check out `dev`.
 - [key-screen-snapshot-shows-keys](key-screen-snapshot-shows-keys.md): before a check opens the game's key screen through Unreal MCP.
 - [recompile-leaves-material-unsaved](recompile-leaves-material-unsaved.md): before a build or a check recompiles a material, or saves all assets, through Unreal MCP.
-- [costume-views-leftovers](costume-views-leftovers.md): before T122 makes a model from T129's costume views, or before any Leonardo edit.
+- [hyper3d-on-the-pc](hyper3d-on-the-pc.md): before a task makes a 3D model with Hyper3D on the PC.
+- [pie-shots-from-python](pie-shots-from-python.md): before a build or a check takes screenshots of a PIE show through editor Python.
