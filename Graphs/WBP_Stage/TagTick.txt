@@ -1,7 +1,7 @@
 ; T34 (row 2): each frame from SetPrompt. Every robot on stage gets its name tag at its label (the Label component's place,
 ; so T47's hats still lift it), projected into the window, kept inside Edge, and pushed up over an earlier tag it would
-; overlap (TagStack). The speaker's tag grows 20% (the doc's Name tags), a tag under another robot's bubble dims, and the
-; tag of the robot under the mouse glows gold (TagDim). Nothing before the show is Ready. The roster on my card follows
+; overlap (TagStack). The speaker's tag grows 20% (the doc's Name tags), a tag under a bubble moves just under it
+; (T132: TagDim, TagDrop), and the tag of the robot under the mouse glows gold (TagDim). Nothing before the show is Ready. The roster on my card follows
 ; the cuts (DrawRoster, when SeatCut changes). TagOne does one slot (returns, no exec-branching node, T107's else trap).
 (fn TagTick ()
   (CallFunction|TagInit)
@@ -32,4 +32,6 @@
   (bind _spk (select (Class|BPCLinePlayer|GetBubbleUp :self _lp) (Class|BPCLinePlayer|GetBubbleSeat :self _lp) -1))
   (for _s (range 5)
     (CallFunction|TagDim :S _s)
-    (CallFunction|TagSpk :S _s :On (== _s _spk))))
+    (CallFunction|TagSpk :S _s :On (== _s _spk)))
+  ; T132: tags moved under the bubble that overlap go one under the other.
+  (CallFunction|TagDrop))

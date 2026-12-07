@@ -16,12 +16,12 @@
   (print (cat "NHOS: LINE " (V CurId) " hold=" (Utilities|String|ToString(Float) _hold) " syl=" (str (V TypeSylN)) " type=" (Utilities|String|ToString(Float) _ty)))
   (Class|WBPStage|AddChatLine :self (V Stage) :Name (V CurName) :Color (V CurColor) :Action (V CurAction) :Speech (V CurSpeech) :IsMe (V CurIsMe))
   ; T38: the line's bubble over its robot, with the speech as the chat line shows it, so StartType types the same letters
-  ; in both. The bubble on another robot fades. In the vote, "Votes for X." leads the reason (P2). In the reactions a cut
+  ; in both. The bubble on another robot goes at once (T132: HideOthers, so no two bubbles overlap). In the vote,
+  ; "Votes for X." leads the reason (P2). In the reactions a cut
   ; robot gets a bubble for its last words (P1). A robot that shows no bubble prints no BUBBLE.
   ; The reactions test reads QPhase, the phase the queue is playing, not BP_Show.Phase: BP_Show logs REACTIONS DONE and
   ; moves on before the queue plays those lines, so at normal pace the cut robot's last words showed no bubble.
-  (if (and (V BubbleUp) (!= (V BubbleSeat) (V CurSeat)))
-    (CallFunction|HushBubble))
+  (CallFunction|HideOthers :Seat (V CurSeat))
   (bind _bot (CallFunction|BubbleBot :Seat (V CurSeat)))
   (bind _vote (Utilities|String|StartsWith :SourceString (V CurAction) :InPrefix "votes for"))
   (bind _lead (select _vote (cat "V" (Utilities|String|RightChop :SourceString (V CurAction) :Count 1) ".") ""))

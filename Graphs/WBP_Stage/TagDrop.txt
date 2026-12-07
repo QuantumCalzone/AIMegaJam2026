@@ -1,0 +1,10 @@
+; T132: the tags TagDim moved under a bubble sit in one row there. Where two overlap, one goes under the other
+; (TagPushDown), then every tag takes its place, as at the end of TagStack.
+(fn TagDrop ()
+  (bind _g (Class|UIStyle|UISize :Role "S1"))
+  (for _pass (range 2)
+    (for _i (range 5)
+      (for _j (range 5)
+        (CallFunction|TagPushDown :I _i :J _j :Gap _g))))
+  (for _k (range 5)
+    (Widget|Transform|SetRenderTranslation :self (get (V TagFrames) _k) :Translation (Math|Vector2D|MakeVector2D :X (- (get (V TagX) _k) (.x (V TagVTL))) :Y (- (get (V TagY) _k) (.y (V TagVTL)))))))

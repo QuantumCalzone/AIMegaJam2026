@@ -49,8 +49,8 @@
   (if (V CurTyping)
     (Class|WBPStage|SetTyping :self (V Stage) :Line (cat (V CurName) " is typing..."))
     ; T38 step 4: the same as a small bubble with three dots over that robot; the line's bubble replaces it.
-    (if (and (V BubbleUp) (!= (V BubbleSeat) (V CurSeat)))
-      (CallFunction|HushBubble))
+    ; T132: every other robot's bubble goes at once, so the dots never cover a line (HideOthers).
+    (CallFunction|HideOthers :Seat (V CurSeat))
     (bind _tb (CallFunction|BubbleBot :Seat (V CurSeat)))
     (Class|BPRobot|Typing :self _tb :Name (V CurName) :Color (V CurColor) :EvenCut (Utilities|String|StartsWith :SourceString (V QPhase) :InPrefix "REACTIONS"))
     (set BubbleSeat (V CurSeat))

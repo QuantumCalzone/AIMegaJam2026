@@ -1,9 +1,14 @@
 ; T38, on T73's typing, as WBP_ChatLine.TypeBegin does it: SpeechText holds the whole speech, invisible, so the bubble has its
 ; final size from the first letter (it doesn't grow or jump); SpeechShown shows the typed part on top in the same font.
 ; Pass the same Speech BPC_LinePlayer gives the chat line (after WBP_Stage.CleanText), so TypeTo's N counts the same letters.
+; T132: SpeechShown wraps at the whole speech's own width (ForceLayoutPrepass measures SpeechText with its new text). At
+; WrapAt, a half-typed word that wraps later stayed on the line and stretched the bubble by up to 45 units, then jumped.
 (fn TypeBegin (Speech)
   (set FullSpeech Speech)
   (Class|Text|SetText :self (Variables|WBP_SpeechBubble|GetSpeechText) :Text (Utilities|Text|ToText(String) Speech))
+  (Widget|ForceLayoutPrepass :self (Variables|WBP_SpeechBubble|GetSpeechText))
+  (bind _w (.x (Widget|GetDesiredSize :self (Variables|WBP_SpeechBubble|GetSpeechText))))
+  (Class|TextLayoutWidget|SetWrapTextAt :self (Variables|WBP_SpeechBubble|GetSpeechShown) :WrapTextAt (select (> _w 1.0) (+ _w 1.0) (V WrapAt)))
   (Class|Text|SetText :self (Variables|WBP_SpeechBubble|GetSpeechShown) :Text (Utilities|Text|ToText(String) ""))
   (Widget|SetVisibility :self (Variables|WBP_SpeechBubble|GetSpeechShown) :InVisibility "HitTestInvisible")
   (Widget|SetRenderOpacity :self (Variables|WBP_SpeechBubble|GetSpeechText) :InOpacity 0.0))

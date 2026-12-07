@@ -1,0 +1,15 @@
+; T132: if tag I moved under a bubble (TagDropA, from TagDim) and overlaps shown tag J, I moves down under J (TagDrop).
+; Of two moved tags, the speaker's stays (TagSpkA), else the lower seat's does.
+(fn TagPushDown (I J Gap)
+  (if (== I J)
+    (return))
+  (if (not (and (get (V TagDropA) I) (and (get (V TagOnA) I) (get (V TagOnA) J))))
+    (return))
+  (if (and (get (V TagDropA) J) (or (get (V TagSpkA) I) (and (not (get (V TagSpkA) J)) (< I J))))
+    (return))
+  (bind _ax (get (V TagX) I))
+  (bind _ay (get (V TagY) I))
+  (bind _bx (get (V TagX) J))
+  (bind _by (get (V TagY) J))
+  (if (and (and (< _ax (+ _bx (get (V TagW) J))) (> (+ _ax (get (V TagW) I)) _bx)) (and (< _ay (+ _by (get (V TagH) J))) (> (+ _ay (get (V TagH) I)) _by)))
+    (Utilities|Array|SetArrayElem (V TagY) I (+ (+ _by (get (V TagH) J)) Gap))))

@@ -3,17 +3,23 @@
 ; still showed through the bubble's words; Hidden, not opacity 0, since its outline ignores opacity), and the
 ; line stays readable. Its own robot's bubble moves it just under the bubble instead (TagOwnHit), so the speaker keeps
 ; its name. The tag of the robot under the mouse (TipSeat) glows gold.
+; T132: no tag hides under a bubble any more: a tag that any bubble covers moves just under it, as the speaker's did
+; (TagBubbleHit sets TagOwnHit for every bubble), and TagDropA marks it for TagDrop, which sorts out two that then
+; overlap. TagHit stays false, so the TagDimA branch only shows again a tag that an older build hid.
 (fn TagDim (S)
+  (Utilities|Array|SetArrayElem (V TagDropA) S false :bSizeToFit true)
   (if (not (get (V TagOnA) S))
     (return))
   (set TagHit false)
   (set TagOwnHit false)
+  (set TagOwnBot 0.0)
   (for _j (range (len (Class|BPShow|GetRobots :self (V Show))))
     (CallFunction|TagBubbleHit :S S :J _j))
   (if (xor (V TagHit) (get (V TagDimA) S))
     (Utilities|Array|SetArrayElem (V TagDimA) S (V TagHit))
     (CallFunction|TagHide :S S :Hid (V TagHit)))
   (if (and (V TagOwnHit) (not (V TagHit)))
+    (Utilities|Array|SetArrayElem (V TagDropA) S true)
     (bind _g (Class|UIStyle|UISize :Role "S1"))
     (Utilities|Array|SetArrayElem (V TagY) S (+ (V TagOwnBot) _g))
     (Widget|Transform|SetRenderTranslation :self (get (V TagFrames) S) :Translation (Math|Vector2D|MakeVector2D :X (- (get (V TagX) S) (.x (V TagVTL))) :Y (- (get (V TagY) S) (.y (V TagVTL))))))

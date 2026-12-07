@@ -1,7 +1,10 @@
-; T34 (row 2): sets TagHit when another robot J shows a bubble that overlaps S's tag. When S's own bubble overlaps it (a
-; bubble pushed down by the header or the banner), it sets TagOwnHit and the bubble's bottom (TagOwnBot) instead, and
-; TagDim moves the tag just under the bubble, so the speaker keeps its name (the cold review: a bubble with no tag). The bubble is BP_Robot's BubbleW (T38),
-; made on first use (HasBubble); HideNow collapses its BubbleBox, and a bubble faded to nothing (FadeStep) doesn't count. Viewport units, as TipKeepRects measures.
+; T34 (row 2): checks whether robot J's showing bubble overlaps S's tag. The bubble is BP_Robot's BubbleW (T38), made on
+; first use (HasBubble); HideNow collapses its BubbleBox, and a bubble faded to nothing (FadeStep) doesn't count. Viewport
+; units, as TipKeepRects measures.
+; T132: a tag under any bubble moves just under it (TagDim), so no tag hides: it sets TagOwnHit, and in TagOwnBot the
+; bubble's bottom with its tail (BubbleBox), the same row the speaker's own tag moves to (T34). Another robot's bubble
+; covers a tag only where its box is (Edge): BubbleBox is 13 units taller above and below for the tails. S's own bubble
+; counts its tail too, so its tag moves under the tail's tip. TagHit is no longer set.
 (fn TagBubbleHit (S J)
   (if (V TagHit)
     (return))
@@ -10,7 +13,8 @@
     (return))
   (if (not (Class|BPRobot|GetHasBubble :self (V TagRobot)))
     (return))
-  (bind _box (Class|WBPSpeechBubble|GetBubbleBox :self (Class|BPRobot|GetBubbleW :self (V TagRobot))))
+  (bind _bw (Class|BPRobot|GetBubbleW :self (V TagRobot)))
+  (bind _box (Class|WBPSpeechBubble|GetBubbleBox :self _bw))
   (if (not (Widget|IsVisible :self _box))
     (return))
   (if (< (Widget|GetRenderOpacity :self _box) 0.05)
@@ -18,15 +22,19 @@
   (bind z (Math|Vector2D|MakeVector2D :X 0.0 :Y 0.0))
   (bind g (Widget|GetCachedGeometry :self _box))
   (bind sz (UserInterface|Geometry|GetLocalSize :Geometry g))
-  (bind (p0 tl) (UserInterface|Geometry|LocaltoViewport :Geometry g :LocalCoordinate z))
-  (bind (p1 br) (UserInterface|Geometry|LocaltoViewport :Geometry g :LocalCoordinate sz))
+  (bind (p0 btl) (UserInterface|Geometry|LocaltoViewport :Geometry g :LocalCoordinate z))
+  (bind (p1 bbr) (UserInterface|Geometry|LocaltoViewport :Geometry g :LocalCoordinate sz))
+  (bind ge (Widget|GetCachedGeometry :self (Class|WBPSpeechBubble|GetEdge :self _bw)))
+  (bind sze (UserInterface|Geometry|GetLocalSize :Geometry ge))
+  (bind (e0 etl) (UserInterface|Geometry|LocaltoViewport :Geometry ge :LocalCoordinate z))
+  (bind (e1 ebr) (UserInterface|Geometry|LocaltoViewport :Geometry ge :LocalCoordinate sze))
+  (bind _own (== S J))
+  (bind tl (select _own btl etl))
+  (bind br (select _own bbr ebr))
   (bind _x (get (V TagX) S))
   (bind _y (get (V TagY) S))
   (bind _over (and (and (< _x (.x br)) (> (+ _x (get (V TagW) S)) (.x tl))) (and (< _y (.y br)) (> (+ _y (get (V TagH) S)) (.y tl)))))
   (if (not _over)
     (return))
-  (if (== S J)
-    (set TagOwnHit true)
-    (set TagOwnBot (.y br))
-    (return))
-  (set TagHit true))
+  (set TagOwnHit true)
+  (set TagOwnBot (Math|Float|Max(Float) (V TagOwnBot) (.y bbr))))

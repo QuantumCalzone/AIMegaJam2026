@@ -1,0 +1,10 @@
+; T132: a new bubble (a line or the typing dots) opens on Seat, so every other robot's bubble goes at once (HideBubble,
+; no fade): one bubble is on screen at a time, and no bubble or typing box covers another. T38's fade counts frames
+; (FadeStep), and at a low frame rate it ran for a second or more under the new bubble (T131). A phase change, Scene Prep,
+; the end screen and Clear still fade the last bubble out (HushBubble), since no new bubble opens then.
+(fn HideOthers (Seat)
+  (bind _robots (Class|BPShow|GetRobots :self (V Show)))
+  (for _i (range (len _robots))
+    (bind _r (get _robots _i))
+    (if (and (!= _i Seat) (!= _r (V NullRobot)))
+      (Class|BPRobot|HideBubble :self _r))))
