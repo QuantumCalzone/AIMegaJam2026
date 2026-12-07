@@ -17,3 +17,4 @@ Layout of a line: `- [file-name](file-name.md): when to open it, in one line.`
 - [recompile-leaves-material-unsaved](recompile-leaves-material-unsaved.md): before a build or a check recompiles a material, or saves all assets, through Unreal MCP.
 - [hyper3d-on-the-pc](hyper3d-on-the-pc.md): before a task makes a 3D model with Hyper3D on the PC.
 - [pie-shots-from-python](pie-shots-from-python.md): before a build or a check takes screenshots of a PIE show through editor Python.
+- [editor-start-on-the-pc](editor-start-on-the-pc.md): before a run opens the Unreal editor itself, or when MCP doesn't connect after a start.
