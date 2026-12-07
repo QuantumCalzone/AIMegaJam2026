@@ -1,0 +1,31 @@
+{
+ "costume": "boxing_headgear",
+ "version": "round",
+ "tool": "Hyper3D Rodin (Hyper3D MCP connector, rodin_generate)",
+ "tier": "Gen-2.5-Medium",
+ "mesh_mode": "Raw",
+ "quality_override": 15000,
+ "texture_delight": false,
+ "file": "base_basic_pbr.glb",
+ "generation": "c0d21244-ae9c-42ec-9730-2959a69a5faa",
+ "display_url": "https://hyper3d.ai/workspace/rodin/c0d21244-ae9c-42ec-9730-2959a69a5faa",
+ "input": "text only",
+ "prompt": "An empty boxing headgear of matte red modeling clay, worn by no one and shown on its own: a round padded helmet over the top, the sides and the back of a round head, with a thick padded brow band, thick cheek pads at the sides and a big open face. Nothing crosses the face opening: no bar, no chin strap, no straps. Hollow inside and open at the bottom. Stop-motion clay style.",
+ "from_view": "text only: from pick.png the straps and the bar across the opening came through",
+ "triangles": 15000,
+ "size_gltf_m": [
+  1.6897,
+  1.9021,
+  1.7916
+ ],
+ "date": "2026-12-07 (UTC)",
+ "session": "T122 (Claude Opus 5.5) on the PC",
+ "tries": [
+  {
+   "generation": "f42267bb-a9d6-4aa8-a193-8ebb6c4ce573",
+   "input": "pick.png",
+   "prompt": "An empty boxing headgear of matte red modeling clay, worn by no one and shown on its own: a padded helmet over the top, the sides and the back of the head, with thick cheek pads at the sides and a big open face. Nothing crosses the face opening: no bar, no chin strap, no inner straps. Hollow inside. Stop-motion clay style.",
+   "why": "true to pick.png, with its chin strap and inner straps across the face, which the design leaves out (model_r1.glb)"
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "costume": "aviator_cap",
+ "version": "cube",
+ "tool": "Hyper3D Rodin (Hyper3D MCP connector, rodin_generate)",
+ "tier": "Gen-2.5-Medium",
+ "mesh_mode": "Raw",
+ "quality_override": 15000,
+ "texture_delight": false,
+ "file": "base_basic_pbr.glb",
+ "generation": "d9b5107d-0e38-43b7-82de-a191f9455527",
+ "display_url": "https://hyper3d.ai/workspace/rodin/d9b5107d-0e38-43b7-82de-a191f9455527",
+ "input": "text only",
+ "prompt": "An empty boxy aviator cap of matte red-brown modeling clay, worn by no one and shown on its own: a square leather flying helmet made to fit over a cube, with a closed flat top like a box lid, straight square sides and a flat back, open only at the bottom and at the face. Two long ear flaps hang straight down at the sides, and round goggles rest on the front above the face. Stop-motion clay style.",
+ "from_view": "text only: both takes from view_cube.png came out open at the top",
+ "triangles": 15000,
+ "size_gltf_m": [
+  1.9014,
+  1.71,
+  1.6959
+ ],
+ "date": "2026-12-07 (UTC)",
+ "session": "T122 (Claude Opus 5.5) on the PC",
+ "tries": [
+  {
+   "generation": "ede5990c-6438-4914-867b-aa56d28232ab",
+   "input": "view_cube.png",
+   "prompt": "An empty boxy aviator cap of matte red-brown modeling clay, worn by no one and shown on its own: a square flying helmet with a flat top and straight sides, made to fit over a cube, hollow inside, with two ear flaps hanging down at the sides and round goggles resting on the front. No knobs on the sides. Stop-motion clay style.",
+   "why": "open at the top like a band, and kept the box's own ear knobs as two big balls (model_r1.glb)"
+  },
+  {
+   "generation": "fd25dc2f-0b1e-4893-94ce-8e8f2a5122de",
+   "input": "cube/input.png",
+   "prompt": "An empty boxy aviator cap of matte red-brown modeling clay, worn by no one and shown on its own: a square flying helmet made to fit over a cube, with a closed flat top like a lid, straight square sides and an opening only at the bottom, hollow inside. Two ear flaps hang straight down at the sides, and round goggles rest on the front. The sides are smooth, with no knobs or ears. Stop-motion clay style.",
+   "why": "view_cube.png with the knobs painted out: no knobs, but still open at the top (model_r2.glb)"
+  }
+ ]
+}

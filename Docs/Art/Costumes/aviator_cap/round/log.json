@@ -1,0 +1,31 @@
+{
+ "costume": "aviator_cap",
+ "version": "round",
+ "tool": "Hyper3D Rodin (Hyper3D MCP connector, rodin_generate)",
+ "tier": "Gen-2.5-Medium",
+ "mesh_mode": "Raw",
+ "quality_override": 15000,
+ "texture_delight": false,
+ "file": "base_basic_pbr.glb",
+ "generation": "55f4de6f-2fff-4266-88fc-4e8879176751",
+ "display_url": "https://hyper3d.ai/workspace/rodin/55f4de6f-2fff-4266-88fc-4e8879176751",
+ "input": "round/input.png",
+ "prompt": "An empty aviator cap of matte red-brown modeling clay, worn by no one and shown on its own: a snug leather flying helmet, a hollow shell open at the face and at the bottom, with two long ear flaps hanging straight down at the sides and round goggles resting on the forehead. It has no ears: the sides of the cap are smooth under the flaps. No head inside. Stop-motion clay style.",
+ "from_view": "pick.png with the two ear shapes beside the flaps painted out (round/input.png)",
+ "triangles": 15000,
+ "size_gltf_m": [
+  1.693,
+  1.9032,
+  1.6923
+ ],
+ "date": "2026-12-07 (UTC)",
+ "session": "T122 (Claude Opus 5.5) on the PC",
+ "tries": [
+  {
+   "generation": "9a864d6c-d4b3-4104-ae92-e1b0873f5c3b",
+   "input": "pick.png",
+   "prompt": "An empty aviator cap of matte red-brown modeling clay, worn by no one and shown on its own: a snug leather flying helmet, hollow inside, with two long ear flaps hanging down at the sides and round goggles resting on the forehead. No ear knobs or bumps on the sides, no head inside. Stop-motion clay style.",
+   "why": "true to pick.png, but it grew a pair of ears under the flaps: the prompt alone didn't leave them off (model_r1.glb)"
+  }
+ ]
+}

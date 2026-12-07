@@ -4,13 +4,14 @@
 ; costume and color when the scene starts. A cut robot keeps its costume as it slumps.
 ; T104: each costume has a mesh per version and a fit per persona (fit.<persona id>): the version
 ; (mesh), scale or scale3, x, y, z, yaw, roll and top, all in this robot's HeadSocket space.
+; T122: the leader's round glasses hide the robot's own glasses too, as the dark shades do.
 (fn SetHeadpiece (Id Color)
   (CallFunction|InitLift)
   (CallFunction|LoadCostumes)
   (CallFunction|MakeHat)
   (CallFunction|MakeExtra)
   (bind _has (and (not (Utilities|String|IsEmpty Id)) (Json|HasField (V CostObj) Id)))
-  (CallFunction|ShowGlasses :On (not (and _has (streq Id "dark_shades"))))
+  (CallFunction|ShowGlasses :On (not (and _has (or (streq Id "dark_shades") (streq Id "round_glasses_tie")))))
   (if (not _has)
     (Rendering|SetVisibility :self (V Hat) :bNewVisibility false :bPropagateToChildren false)
     (CallFunction|SetExtra :On false)

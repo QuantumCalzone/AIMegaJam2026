@@ -1,0 +1,24 @@
+{
+ "costume": "bowler_hat",
+ "version": "round",
+ "tool": "Hyper3D Rodin (Hyper3D MCP connector, rodin_generate)",
+ "tier": "Gen-2.5-Medium",
+ "mesh_mode": "Raw",
+ "quality_override": 15000,
+ "texture_delight": false,
+ "file": "base_basic_pbr.glb",
+ "generation": "d3212d8c-2822-4966-950a-6e7124d1a819",
+ "display_url": "https://hyper3d.ai/workspace/rodin/d3212d8c-2822-4966-950a-6e7124d1a819",
+ "input": "pick.png",
+ "prompt": "An empty bowler hat of matte charcoal modeling clay, worn by no one and shown on its own: a hard round dome crown with a band and a narrow curled brim all round, hollow inside. One color. Stop-motion clay style.",
+ "from_view": "pick.png",
+ "triangles": 15000,
+ "size_gltf_m": [
+  1.8929,
+  1.0162,
+  1.9014
+ ],
+ "date": "2026-12-07 (UTC)",
+ "session": "T122 (Claude Opus 5.5) on the PC",
+ "tries": []
+}

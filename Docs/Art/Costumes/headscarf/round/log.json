@@ -1,0 +1,31 @@
+{
+ "costume": "headscarf",
+ "version": "round",
+ "tool": "Hyper3D Rodin (Hyper3D MCP connector, rodin_generate)",
+ "tier": "Gen-2.5-Medium",
+ "mesh_mode": "Raw",
+ "quality_override": 15000,
+ "texture_delight": false,
+ "file": "base_basic_pbr.glb",
+ "generation": "88f57b0d-dd81-42ab-9b9a-5d8e1c12d973",
+ "display_url": "https://hyper3d.ai/workspace/rodin/88f57b0d-dd81-42ab-9b9a-5d8e1c12d973",
+ "input": "round/input.png",
+ "prompt": "An empty headscarf of matte lilac modeling clay, worn by no one and shown on its own: a soft cloth scarf that wraps over the top and the sides of a round head and under the chin, tied in a knot at the side of the neck, with a big round opening for the face, ending at the neck. The cloth is solid all round, with no holes in the sides. Hollow inside, nothing in it. Stop-motion clay style.",
+ "from_view": "pick.png with its two cream ear pods painted in the scarf's lilac (round/input.png), so they read as bumps under the cloth",
+ "triangles": 15000,
+ "size_gltf_m": [
+  1.809,
+  1.9047,
+  1.4046
+ ],
+ "date": "2026-12-07 (UTC)",
+ "session": "T122 (Claude Opus 5.5) on the PC",
+ "tries": [
+  {
+   "generation": "7e34b0e1-2cb1-4ae8-bbe5-baba8c7372fc",
+   "input": "round/input_r1.png",
+   "prompt": "An empty headscarf of matte lilac modeling clay, worn by no one and shown on its own: a soft cloth scarf that wraps over the top and the sides of a round head and under the chin, tied in a knot at the side of the neck, with a big round opening for the face, ending at the neck. Hollow inside, nothing in it. No ear pods. Stop-motion clay style.",
+   "why": "the pods painted out in gray became two holes in the sides (model_r1.glb)"
+  }
+ ]
+}

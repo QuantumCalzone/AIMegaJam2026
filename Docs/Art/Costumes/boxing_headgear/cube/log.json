@@ -1,0 +1,24 @@
+{
+ "costume": "boxing_headgear",
+ "version": "cube",
+ "tool": "Hyper3D Rodin (Hyper3D MCP connector, rodin_generate)",
+ "tier": "Gen-2.5-Medium",
+ "mesh_mode": "Raw",
+ "quality_override": 15000,
+ "texture_delight": false,
+ "file": "base_basic_pbr.glb",
+ "generation": "99ce1816-aa2c-4f1d-a113-1a4f08168e7f",
+ "display_url": "https://hyper3d.ai/workspace/rodin/99ce1816-aa2c-4f1d-a113-1a4f08168e7f",
+ "input": "text only",
+ "prompt": "An empty boxy boxing headgear of matte red modeling clay, worn by no one and shown on its own: a square padded helmet made to fit over a cube, covering its flat top, its four sides and its back, with thick pads at the sides and a big square open face at the front. Nothing crosses the face opening. Hollow inside. Stop-motion clay style.",
+ "from_view": "text only: view_cube.png shows the front frame only, and the helmet covers the box's top and sides",
+ "triangles": 15000,
+ "size_gltf_m": [
+  1.8956,
+  1.5828,
+  1.3581
+ ],
+ "date": "2026-12-07 (UTC)",
+ "session": "T122 (Claude Opus 5.5) on the PC",
+ "tries": []
+}

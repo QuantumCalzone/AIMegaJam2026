@@ -1,0 +1,24 @@
+{
+ "costume": "headscarf",
+ "version": "cube",
+ "tool": "Hyper3D Rodin (Hyper3D MCP connector, rodin_generate)",
+ "tier": "Gen-2.5-Medium",
+ "mesh_mode": "Raw",
+ "quality_override": 15000,
+ "texture_delight": false,
+ "file": "base_basic_pbr.glb",
+ "generation": "8049e423-2d87-432b-8011-a4e35bef904c",
+ "display_url": "https://hyper3d.ai/workspace/rodin/8049e423-2d87-432b-8011-a4e35bef904c",
+ "input": "view_cube.png",
+ "prompt": "An empty boxy headscarf of matte lilac modeling clay, worn by no one and shown on its own: a soft cloth scarf wrapped over a cube, with a flat top, straight square sides and a big square opening for the face, tied in a knot at the side below, ending at the neck. Hollow inside. Stop-motion clay style.",
+ "from_view": "view_cube.png",
+ "triangles": 15000,
+ "size_gltf_m": [
+  1.8486,
+  1.7898,
+  1.8957
+ ],
+ "date": "2026-12-07 (UTC)",
+ "session": "T122 (Claude Opus 5.5) on the PC",
+ "tries": []
+}

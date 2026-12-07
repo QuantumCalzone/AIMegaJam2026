@@ -1,0 +1,24 @@
+{
+ "costume": "round_glasses_tie",
+ "version": "tie",
+ "tool": "Hyper3D Rodin (Hyper3D MCP connector, rodin_generate)",
+ "tier": "Gen-2.5-Medium",
+ "mesh_mode": "Raw",
+ "quality_override": 15000,
+ "texture_delight": false,
+ "file": "base_basic_pbr.glb",
+ "generation": "12a986bf-d1a9-43d1-8a32-0ab1ed610fc8",
+ "display_url": "https://hyper3d.ai/workspace/rodin/12a986bf-d1a9-43d1-8a32-0ab1ed610fc8",
+ "input": "view_tie.png",
+ "prompt": "A short wide necktie of matte burgundy modeling clay, shown on its own: a chunky knot at the top and a wide flat blade that ends in a point, slightly thick, one solid piece. Stop-motion clay style.",
+ "from_view": "view_tie.png; it came out round in depth, so its fit flattens it (scale3)",
+ "triangles": 15000,
+ "size_gltf_m": [
+  0.8105,
+  1.8973,
+  0.8123
+ ],
+ "date": "2026-12-07 (UTC)",
+ "session": "T122 (Claude Opus 5.5) on the PC",
+ "tries": []
+}

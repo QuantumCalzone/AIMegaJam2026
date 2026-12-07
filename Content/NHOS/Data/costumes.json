@@ -1,10 +1,11 @@
 {
   "_readme": [
-      "The costumes the robots wear (T47, remade by T104 from T96's concepts). Each seat in scenes.json names one by its id ('headpiece') and gives its color ('color', sRGB hex).",
+      "The costumes the robots wear (T47, remade by T104 from T96's concepts; T122 added the 8 of T129). Each seat in scenes.json names one by its id ('headpiece') and gives its color ('color', sRGB hex).",
       "meshes: the static mesh object path of each version, 'round' (OpenAI, Anthropic, SpaceXAI and Meta) and 'cube' (my box head), loaded by BP_Robot.SetHeadpiece as a soft reference. Every mesh has MI_Clay_Neutral, and SetHeadpiece sets its Color.",
       "fit: one entry per persona id (visionary, worrier, overclocker, copycat, human). mesh names the version; scale (or scale3 [x, y, z], which wins), x, y, z, yaw and roll (degrees, optional) are the Hat component's relative transform under that robot's HeadSocket, in the socket's own space (cm). Meta's socket has scale 0.9 and mine 1.1, so their numbers are already divided by it. Every mesh faces its own +Y as imported, so yaw 270 turns it to the robot's front (+X); a fit's yaw is 270 plus its own turn. scale3 is in the mesh's own axes: [across, front to back, up].",
       "top: the costume's top above HeadSocket, in socket space (cm). The antenna stalk, the toppers and the name label rise so they poke out of it. 0 leaves them where they are (the tiara and the shades).",
-      "extra: optional, a second mesh on HeadSocket with its own fixed color and its own fit per persona, without mesh and top (the dwarf's beard).",
+      "extra: optional, a second mesh on HeadSocket with its own fixed color and its own fit per persona, without mesh and top (the dwarf's beard, the leader's glasses).",
+      "round_glasses_tie: its main part is the tie, which hangs from HeadSocket at the neck and takes the seat's color; its extra is the round glasses, in a fixed dark brown. Like the dark shades, it hides Anthropic's and Meta's own glasses (BP_Robot.SetHeadpiece).",
       "test_color: the color costume_test (Local/switches.json) shows it in.",
       "ball_cap_back is ball_cap worn backwards (the same meshes, yaw 180). The models and their logs are in Docs/Art/Costumes/<costume>/<version>/.",
       "The game never sends this file or a seat's headpiece and color to the AIs."
@@ -173,6 +174,105 @@
         "overclocker": {"mesh": "round", "scale": 0.4702, "x": -8.1, "y": 0.0, "z": 6.3, "yaw": 90, "top": 29.5},
         "copycat": {"mesh": "round", "scale": 0.5233, "x": -9.0, "y": 0.0, "z": 7.1, "yaw": 90, "top": 32.8},
         "human": {"mesh": "cube", "scale": 0.3477, "x": -2.7, "y": 0.0, "z": 10.0, "yaw": 90, "top": 29.2}
+      }
+    },
+    "aviator_cap": {
+      "meshes": {"cube": "/Game/NHOS/Stage/Costumes/aviator_cap/SM_AviatorCap_Cube.SM_AviatorCap_Cube", "round": "/Game/NHOS/Stage/Costumes/aviator_cap/SM_AviatorCap_Round.SM_AviatorCap_Round"},
+      "test_color": "#8E4A2C",
+      "fit": {
+        "visionary": {"mesh": "round", "scale": 0.66, "x": -5.0, "y": 0.0, "z": -44.8, "yaw": 270, "top": 18.0},
+        "worrier": {"mesh": "round", "scale": 0.6073, "x": -8.0, "y": 0.0, "z": -19.8, "yaw": 270, "top": 38.0},
+        "overclocker": {"mesh": "round", "scale": 0.5343, "x": -5.0, "y": 0.0, "z": -14.3, "yaw": 270, "top": 36.6},
+        "copycat": {"mesh": "round", "scale": 0.5629, "x": -10.0, "y": 0.0, "z": -30.3, "yaw": 270, "top": 23.3},
+        "human": {"mesh": "cube", "scale": 0.3467, "x": -1.9, "y": 0.0, "z": -14.2, "yaw": 270, "top": 15.4}
+      }
+    },
+    "hard_hat": {
+      "meshes": {"round": "/Game/NHOS/Stage/Costumes/hard_hat/SM_HardHat_Round.SM_HardHat_Round"},
+      "test_color": "#DDE3E6",
+      "fit": {
+        "visionary": {"mesh": "round", "scale": 0.5022, "x": -0.1, "y": 0.0, "z": 19.6, "yaw": 270, "top": 48.2},
+        "worrier": {"mesh": "round", "scale": 0.4941, "x": -0.1, "y": 0.0, "z": 19.1, "yaw": 270, "top": 47.2},
+        "overclocker": {"mesh": "round", "scale": 0.4115, "x": -0.1, "y": 0.0, "z": 14.4, "yaw": 270, "top": 37.8},
+        "copycat": {"mesh": "round", "scale": 0.458, "x": -0.1, "y": 0.0, "z": 16.0, "yaw": 270, "top": 42.1},
+        "human": {"mesh": "round", "scale": 0.3214, "x": 1.7, "y": 0.0, "z": 13.8, "yaw": 270, "top": 32.1}
+      }
+    },
+    "newsboy_cap": {
+      "meshes": {"round": "/Game/NHOS/Stage/Costumes/newsboy_cap/SM_NewsboyCap_Round.SM_NewsboyCap_Round"},
+      "test_color": "#6B6B30",
+      "fit": {
+        "visionary": {"mesh": "round", "scale": 0.4441, "x": 8.1, "y": 0.0, "z": 3.2, "yaw": 270, "top": 23.3},
+        "worrier": {"mesh": "round", "scale": 0.4369, "x": 8.1, "y": 0.0, "z": 2.9, "yaw": 270, "top": 22.6},
+        "overclocker": {"mesh": "round", "scale": 0.3638, "x": 8.1, "y": 0.0, "z": -0.5, "yaw": 270, "top": 16.0},
+        "copycat": {"mesh": "round", "scale": 0.4049, "x": 9.0, "y": 0.0, "z": -0.4, "yaw": 270, "top": 17.9},
+        "human": {"mesh": "round", "scale": 0.314, "x": 6.4, "y": 0.0, "z": 5.1, "yaw": 270, "top": 19.3}
+      }
+    },
+    "bowler_hat": {
+      "meshes": {"round": "/Game/NHOS/Stage/Costumes/bowler_hat/SM_BowlerHat_Round.SM_BowlerHat_Round"},
+      "test_color": "#55565C",
+      "fit": {
+        "visionary": {"mesh": "round", "scale": 0.4996, "x": -0.1, "y": 0.0, "z": 16.4, "yaw": 270, "top": 41.8},
+        "worrier": {"mesh": "round", "scale": 0.4914, "x": -0.1, "y": 0.0, "z": 15.9, "yaw": 270, "top": 40.9},
+        "overclocker": {"mesh": "round", "scale": 0.4093, "x": -0.1, "y": 0.0, "z": 11.8, "yaw": 270, "top": 32.6},
+        "copycat": {"mesh": "round", "scale": 0.4555, "x": -0.1, "y": 0.0, "z": 13.1, "yaw": 270, "top": 36.2},
+        "human": {"mesh": "round", "scale": 0.3197, "x": 1.7, "y": 0.0, "z": 11.7, "yaw": 270, "top": 28.0}
+      }
+    },
+    "pompadour_wig": {
+      "meshes": {"cube": "/Game/NHOS/Stage/Costumes/pompadour_wig/SM_PompadourWig_Cube.SM_PompadourWig_Cube", "round": "/Game/NHOS/Stage/Costumes/pompadour_wig/SM_PompadourWig_Round.SM_PompadourWig_Round"},
+      "test_color": "#121216",
+      "fit": {
+        "visionary": {"mesh": "round", "scale": 0.5418, "x": -5.0, "y": 0.0, "z": -33.3, "yaw": 270, "top": 18.0},
+        "worrier": {"mesh": "round", "scale": 0.5606, "x": -8.0, "y": 0.0, "z": -20.0, "yaw": 270, "top": 33.0},
+        "overclocker": {"mesh": "round", "scale": 0.4932, "x": -5.0, "y": 0.0, "z": -10.1, "yaw": 270, "top": 36.6},
+        "copycat": {"mesh": "round", "scale": 0.5196, "x": -10.0, "y": 0.0, "z": -25.9, "yaw": 270, "top": 23.3},
+        "human": {"mesh": "cube", "scale": 0.4087, "x": -1.9, "y": 0.0, "z": -21.2, "yaw": 270, "top": 15.4}
+      }
+    },
+    "boxing_headgear": {
+      "meshes": {"cube": "/Game/NHOS/Stage/Costumes/boxing_headgear/SM_BoxingHeadgear_Cube.SM_BoxingHeadgear_Cube", "round": "/Game/NHOS/Stage/Costumes/boxing_headgear/SM_BoxingHeadgear_Round.SM_BoxingHeadgear_Round"},
+      "test_color": "#B8262A",
+      "fit": {
+        "visionary": {"mesh": "round", "scale": 0.5575, "x": -4.0, "y": 0.0, "z": -45.2, "yaw": 270, "top": 7.8},
+        "worrier": {"mesh": "round", "scale": 0.5827, "x": -9.0, "y": 0.0, "z": -33.6, "yaw": 270, "top": 21.8},
+        "overclocker": {"mesh": "round", "scale": 0.5532, "x": -4.0, "y": 0.0, "z": -23.8, "yaw": 270, "top": 28.8},
+        "copycat": {"mesh": "round", "scale": 0.5958, "x": -10.0, "y": 0.0, "z": -41.2, "yaw": 270, "top": 15.5},
+        "human": {"mesh": "cube", "scale": 0.39, "scale3": [0.39, 0.41, 0.38], "x": -2.2, "y": 0.0, "z": -28.0, "yaw": 270, "top": 2.1}
+      }
+    },
+    "round_glasses_tie": {
+      "meshes": {"round": "/Game/NHOS/Stage/Costumes/round_glasses_tie/SM_Tie.SM_Tie"},
+      "test_color": "#6E1E2A",
+      "fit": {
+        "visionary": {"mesh": "round", "scale": 0.2277, "scale3": [0.2277, 0.0506, 0.1687], "x": 24.0, "y": 0.0, "z": -96.0, "yaw": 270, "top": 0},
+        "worrier": {"mesh": "round", "scale": 0.2561, "scale3": [0.2561, 0.0569, 0.1897], "x": 36.0, "y": 0.0, "z": -87.0, "yaw": 270, "top": 0},
+        "overclocker": {"mesh": "round", "scale": 0.2704, "scale3": [0.2704, 0.0601, 0.2003], "x": 30.0, "y": 0.0, "z": -82.0, "yaw": 270, "top": 0},
+        "copycat": {"mesh": "round", "scale": 0.2372, "scale3": [0.2372, 0.0527, 0.1757], "x": 20.0, "y": 0.0, "z": -98.9, "yaw": 270, "top": 0},
+        "human": {"mesh": "round", "scale": 0.2588, "scale3": [0.2588, 0.0575, 0.1917], "x": 29.1, "y": 0.0, "z": -70.9, "yaw": 270, "top": 0}
+      },
+      "extra": {
+        "mesh": "/Game/NHOS/Stage/Costumes/round_glasses_tie/SM_RoundGlasses.SM_RoundGlasses",
+        "color": "#3B302A",
+        "fit": {
+          "visionary": {"scale": 0.3567, "x": 11.4, "y": 0.0, "z": -38.0, "yaw": 270},
+          "worrier": {"scale": 0.3738, "x": 10.9, "y": 0.0, "z": -34.0, "yaw": 270},
+          "overclocker": {"scale": 0.2923, "x": 9.2, "y": 0.0, "z": -32.0, "yaw": 270},
+          "copycat": {"scale": 0.3253, "x": 8.0, "y": 0.0, "z": -52.2, "yaw": 270},
+          "human": {"scale": 0.3225, "x": -1.5, "y": 0.0, "z": -20.9, "yaw": 270}
+        }
+      }
+    },
+    "headscarf": {
+      "meshes": {"cube": "/Game/NHOS/Stage/Costumes/headscarf/SM_Headscarf_Cube.SM_Headscarf_Cube", "round": "/Game/NHOS/Stage/Costumes/headscarf/SM_Headscarf_Round.SM_Headscarf_Round"},
+      "test_color": "#B9A3DE",
+      "fit": {
+        "visionary": {"mesh": "round", "scale": 0.5207, "x": -4.0, "y": 0.0, "z": -41.8, "yaw": 270, "top": 7.8},
+        "worrier": {"mesh": "round", "scale": 0.5443, "x": -9.0, "y": 0.0, "z": -44.0, "yaw": 270, "top": 7.8},
+        "overclocker": {"mesh": "round", "scale": 0.5167, "x": -4.0, "y": 0.0, "z": -42.4, "yaw": 270, "top": 6.8},
+        "copycat": {"mesh": "round", "scale": 0.66, "x": -10.0, "y": 0.0, "z": -51.4, "yaw": 270, "top": 11.5},
+        "human": {"mesh": "cube", "scale": 0.36, "x": -7.3, "y": 0.0, "z": -28.8, "yaw": 270, "top": 3.4}
       }
     }
   }

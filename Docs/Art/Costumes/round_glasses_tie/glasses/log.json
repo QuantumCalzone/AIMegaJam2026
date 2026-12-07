@@ -1,0 +1,25 @@
+{
+ "costume": "round_glasses_tie",
+ "version": "glasses",
+ "tool": "Hyper3D Rodin (Hyper3D MCP connector, rodin_generate)",
+ "tier": "Gen-2.5-Medium",
+ "mesh_mode": "Raw",
+ "quality_override": 15000,
+ "texture_delight": false,
+ "file": "base_basic_pbr.glb",
+ "generation": "a98c0804-f475-4f7e-8c75-4b89afe9073d",
+ "display_url": "https://hyper3d.ai/workspace/rodin/a98c0804-f475-4f7e-8c75-4b89afe9073d",
+ "input": "glasses/input.png",
+ "prompt": "Round glasses of matte dark brown modeling clay, shown on their own: two round rims joined by a bridge, with short arms at the sides. Rims only: the rings are open and empty, with no lenses and no glass. Stop-motion clay style.",
+ "from_view": "view_glasses.png with its dark lenses painted out and padded square (glasses/input.png)",
+ "triangles": 13365,
+ "size_gltf_m": [
+  1.8982,
+  0.7398,
+  1.8419
+ ],
+ "date": "2026-12-07 (UTC)",
+ "session": "T122 (Claude Opus 5.5) on the PC",
+ "tries": [],
+ "edit": "Rodin modeled a thin lens disc in each rim. The lens triangles (flat ones within 0.272 m of each rim's centre, and any wholly within 0.279 m) were made degenerate, so the rims are open: 1635 of 15,000. Rodin's own file is model_with_lenses.glb."
+}

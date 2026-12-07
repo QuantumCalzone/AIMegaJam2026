@@ -1,0 +1,24 @@
+{
+ "costume": "pompadour_wig",
+ "version": "round",
+ "tool": "Hyper3D Rodin (Hyper3D MCP connector, rodin_generate)",
+ "tier": "Gen-2.5-Medium",
+ "mesh_mode": "Raw",
+ "quality_override": 15000,
+ "texture_delight": false,
+ "file": "base_basic_pbr.glb",
+ "generation": "f4afde92-81fb-4d5a-bff9-a1b2188d7f52",
+ "display_url": "https://hyper3d.ai/workspace/rodin/f4afde92-81fb-4d5a-bff9-a1b2188d7f52",
+ "input": "pick.png",
+ "prompt": "An empty pompadour wig of matte black modeling clay, worn by no one and shown on its own: a hollow shell of slicked-back hair with a tall rolled quiff at the front and short sides that come down over the ears, open at the face and at the bottom, nothing inside. Stop-motion clay style.",
+ "from_view": "pick.png",
+ "triangles": 14998,
+ "size_gltf_m": [
+  1.834,
+  1.8931,
+  1.4716
+ ],
+ "date": "2026-12-07 (UTC)",
+ "session": "T122 (Claude Opus 5.5) on the PC",
+ "tries": []
+}

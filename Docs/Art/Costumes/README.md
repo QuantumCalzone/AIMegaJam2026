@@ -34,7 +34,7 @@ Every view is one object on plain light gray, from a Leonardo generation or edit
 
 ## The 8 costumes of T129
 
-T129 drew the costume my person picked in T121 for each of the 8 roles that played bare-headed, and fitted each one to all five characters. My person approved all 8 fit sheets on 2026-12-06. T122 makes the models from the views here.
+T129 drew the costume my person picked in T121 for each of the 8 roles that played bare-headed, and fitted each one to all five characters. My person approved all 8 fit sheets on 2026-12-06. T122 made the models from the views here: see "In the game (T122)".
 
 ![T129's 8 costumes, one row of five each, in seat order: OpenAI, Anthropic, SpaceXAI, Meta and You](approved_new.png)
 
@@ -86,14 +86,14 @@ One row per role, in each card's seat order in `Content/NHOS/Data/scenes.json`. 
 
 **Changed on 2026-11-19, after T104:** a costume goes only on roles where it fits the story (my person's call). The hood stays on the ring quest and the space saga, and the shades on the bowling night and the simulation; the slacker trades the hood for the shades, in their near-black. The 8 roles marked "none yet" had nothing that fits: their seats' `headpiece` is empty, so they play bare-headed until T129 draws the costume my person picked for each in T121 (2026-11-20) and T122 makes it. Their colors are kept for those costumes and may change with them.
 
-**Changed on 2026-12-06 (T129):** the 8 roles have their costumes, and three have a new color that my person picked: the pilot #8E4A2C, the lawyer #DDE3E6 and the adviser #55565C. Their seats' `headpiece` stays empty until T122 makes the models; T122 writes `costumes.json` and the seats' `headpiece` and `color` from these rows. No role on another card wears one of the 8.
+**Changed on 2026-12-06 (T129):** the 8 roles have their costumes, and three have a new color that my person picked: the pilot #8E4A2C, the lawyer #DDE3E6 and the adviser #55565C. T122 made the models and wrote `costumes.json` and the seats' `headpiece` and `color` from these rows, so every seat wears a costume. No role on another card wears one of the 8.
 
 | Card | Seat | Role | Costume (folder) | Color |
 |---|---|---|---|---|
 | `space_plans` | 1 | A farm kid | wide-brim hat (`wide_brim_hat`) | #E3C770 |
 | `space_plans` | 2 | A masked villain | saucepan helmet (`saucepan_helmet`) | #222226 |
 | `space_plans` | 3 | An old desert hermit | hood (`hood`) | #7A5232 |
-| `space_plans` | 4 | A smuggler pilot | aviator cap (`aviator_cap`), model in T122 | #8E4A2C |
+| `space_plans` | 4 | A smuggler pilot | aviator cap (`aviator_cap`) | #8E4A2C |
 | `space_plans` | 5 | A rebel princess | tiara (`tiara`) | #D9DEE6 |
 | `mine_bridge` | 1 | A barefoot homebody | bob wig (`bob_wig`) | #8B4A26 |
 | `mine_bridge` | 2 | A bossy old wizard | wizard hat (`wizard_hat`) | #8C8A86 |
@@ -104,16 +104,16 @@ One row per role, in each card's seat order in `Content/NHOS/Data/scenes.json`. 
 | `dino_island` | 2 | A dinosaur expert | wide-brim hat (`wide_brim_hat`) | #7A7A3A |
 | `dino_island` | 3 | A runaway dinosaur with tiny arms | dino hood (`dino_hood`) | #5DA642 |
 | `dino_island` | 4 | A kid on the tour | ball cap (`ball_cap`) | #C8202E |
-| `dino_island` | 5 | The park's nervous lawyer | hard hat (`hard_hat`), model in T122 | #DDE3E6 |
+| `dino_island` | 5 | The park's nervous lawyer | hard hat (`hard_hat`) | #DDE3E6 |
 | `favor_father` | 1 | The family boss, father of the bride | fedora (`fedora`) | #2A2A2E |
 | `favor_father` | 2 | The hot-headed eldest son | ball cap, worn backwards (`ball_cap`) | #E0482E |
-| `favor_father` | 3 | The reluctant youngest son | newsboy cap (`newsboy_cap`), model in T122 | #6B6B30 |
-| `favor_father` | 4 | The family adviser | bowler hat (`bowler_hat`), model in T122 | #55565C |
+| `favor_father` | 3 | The reluctant youngest son | newsboy cap (`newsboy_cap`) | #6B6B30 |
+| `favor_father` | 4 | The family adviser | bowler hat (`bowler_hat`) | #55565C |
 | `favor_father` | 5 | A washed-up crooner | top hat (`top_hat`) | #8A3FB8 |
-| `glowing_briefcase` | 1 | A chatty errand man in a black suit | pompadour wig (`pompadour_wig`), model in T122 | #121216 |
+| `glowing_briefcase` | 1 | A chatty errand man in a black suit | pompadour wig (`pompadour_wig`) | #121216 |
 | `glowing_briefcase` | 2 | A nosy errand man in a black suit | fedora (`fedora`) | #4A4A4E |
 | `glowing_briefcase` | 3 | The boss's bored wife | bob wig (`bob_wig`) | #141416 |
-| `glowing_briefcase` | 4 | A runaway boxer who refused to lose | boxing headgear (`boxing_headgear`), model in T122 | #B8262A |
+| `glowing_briefcase` | 4 | A runaway boxer who refused to lose | boxing headgear (`boxing_headgear`) | #B8262A |
 | `glowing_briefcase` | 5 | A smooth fixer in a tuxedo | top hat (`top_hat`) | #1C1C20 |
 | `league_night` | 1 | A laid-back slacker in a bathrobe | dark shades (`dark_shades`) | #1A1A1E |
 | `league_night` | 2 | A hot-headed teammate who knows every rule | saucepan helmet (`saucepan_helmet`) | #6E7438 |
@@ -121,10 +121,10 @@ One row per role, in each card's seat order in `Content/NHOS/Data/scenes.json`. 
 | `league_night` | 4 | A flashy rival bowler | top hat (`top_hat`) | #F0459A |
 | `league_night` | 5 | An avant-garde artist | bob wig (`bob_wig`) | #1F4FC8 |
 | `pick_a_pill` | 1 | A sleepy office worker | beanie (`beanie`) | #6E7F92 |
-| `pick_a_pill` | 2 | A grand leader in a long coat | round glasses and tie (`round_glasses_tie`), models in T122 | #6E1E2A |
+| `pick_a_pill` | 2 | A grand leader in a long coat | round glasses and tie (`round_glasses_tie`) | #6E1E2A |
 | `pick_a_pill` | 3 | A rebel in black leather | bob wig (`bob_wig`) | #18181C |
 | `pick_a_pill` | 4 | A stern agent in a dark suit | dark shades (`dark_shades`) | #1A1A1E |
-| `pick_a_pill` | 5 | A fortune-teller baking cookies | headscarf (`headscarf`), model in T122 | #B9A3DE |
+| `pick_a_pill` | 5 | A fortune-teller baking cookies | headscarf (`headscarf`) | #B9A3DE |
 
 ## How it was made
 
@@ -183,3 +183,13 @@ T104 made the models from these views and fitted each one to each character. Eac
 - [game_fit_grid.png](game_fit_grid.png): every costume on every character, close up, in the game (`costume_test`).
 - [game_house_sheet.png](game_house_sheet.png): each costume on all five at the house camera.
 - What changed from the fit sheets, and why, is under "Findings" in [Docs/tasks/T104.md](../../tasks/T104.md).
+
+## In the game (T122)
+
+T122 made the 13 models of T129's 8 costumes on the PC, with Hyper3D Rodin through the Hyper3D connector (Gen-2.5-Medium, Raw, 15,000 triangles, as T104), and fitted each one to each character. My person approved the models (`models_sheet_new_round.png`, `models_sheet_new_cube.png`) and the grid on 2026-12-07. Each version's folder (`<costume>/round/`, `<costume>/cube/`, `round_glasses_tie/glasses/` and `round_glasses_tie/tie/`) holds its `model.glb`, `thumbnail.png`, `turntable.png` and `log.json` (the generation id, the input, the prompt and the dropped tries); `input.png` there is a view with a leftover painted out. They were imported into `Content/NHOS/Stage/Costumes/<costume>/`.
+
+- [game_fit_grid_new.png](game_fit_grid_new.png): the 8 costumes on every character, close up, in the game (`costume_test`).
+- [game_house_sheet_new.png](game_house_sheet_new.png): each of the 8 on all five at the house camera.
+- [render.py](render.py) draws a GLB's thumbnail and turntable with Pillow only, and [fits_t122.py](fits_t122.py) worked out the starting fits from T104's; the fits by eye after that are in `costumes.json`.
+- **Cost: 19 generations of 0.5 credits, about 9.5 Hyper3D credits,** under the cap of 10. The connector reports no cost per call; the wallet on hyper3d.ai has the exact figure. 6 were redos: the round aviator cap (it grew ears), the cube aviator cap twice (open at the top), the round headgear (its straps), the round headscarf (holes where the pods were painted out) and a text try at a square cube pompadour (worse; the first take stays).
+- What changed from the fit sheets, and why, is under "Findings" in [Docs/tasks/T122.md](../../tasks/T122.md).

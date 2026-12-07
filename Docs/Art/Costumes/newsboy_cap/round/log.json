@@ -1,0 +1,24 @@
+{
+ "costume": "newsboy_cap",
+ "version": "round",
+ "tool": "Hyper3D Rodin (Hyper3D MCP connector, rodin_generate)",
+ "tier": "Gen-2.5-Medium",
+ "mesh_mode": "Raw",
+ "quality_override": 15000,
+ "texture_delight": false,
+ "file": "base_basic_pbr.glb",
+ "generation": "5b1a2e33-6d87-4bcf-a13a-e5f1b5e73b3f",
+ "display_url": "https://hyper3d.ai/workspace/rodin/5b1a2e33-6d87-4bcf-a13a-e5f1b5e73b3f",
+ "input": "pick.png",
+ "prompt": "An empty newsboy cap of matte olive modeling clay, worn by no one and shown on its own: a soft round cap of puffy panels with a button on top and a short peak at the front, hollow inside. Stop-motion clay style.",
+ "from_view": "pick.png",
+ "triangles": 15000,
+ "size_gltf_m": [
+  1.5744,
+  0.904,
+  1.8992
+ ],
+ "date": "2026-12-07 (UTC)",
+ "session": "T122 (Claude Opus 5.5) on the PC",
+ "tries": []
+}

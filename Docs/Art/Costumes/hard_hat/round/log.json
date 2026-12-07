@@ -1,0 +1,24 @@
+{
+ "costume": "hard_hat",
+ "version": "round",
+ "tool": "Hyper3D Rodin (Hyper3D MCP connector, rodin_generate)",
+ "tier": "Gen-2.5-Medium",
+ "mesh_mode": "Raw",
+ "quality_override": 15000,
+ "texture_delight": false,
+ "file": "base_basic_pbr.glb",
+ "generation": "007c80d0-3fcd-4aa2-96a5-f9b732daf449",
+ "display_url": "https://hyper3d.ai/workspace/rodin/007c80d0-3fcd-4aa2-96a5-f9b732daf449",
+ "input": "pick.png",
+ "prompt": "An empty hard hat of matte modeling clay, worn by no one and shown on its own: a rounded safety helmet with raised ridges on top and a narrow brim all round, hollow inside. Stop-motion clay style.",
+ "from_view": "pick.png (drawn in orange; the game tints it white)",
+ "triangles": 15000,
+ "size_gltf_m": [
+  1.8683,
+  1.1382,
+  1.9058
+ ],
+ "date": "2026-12-07 (UTC)",
+ "session": "T122 (Claude Opus 5.5) on the PC",
+ "tries": []
+}

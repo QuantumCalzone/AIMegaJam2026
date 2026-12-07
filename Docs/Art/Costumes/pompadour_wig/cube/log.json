@@ -1,0 +1,31 @@
+{
+ "costume": "pompadour_wig",
+ "version": "cube",
+ "tool": "Hyper3D Rodin (Hyper3D MCP connector, rodin_generate)",
+ "tier": "Gen-2.5-Medium",
+ "mesh_mode": "Raw",
+ "quality_override": 15000,
+ "texture_delight": false,
+ "file": "base_basic_pbr.glb",
+ "generation": "588d4476-d210-4fc8-af96-b939035990dc",
+ "display_url": "https://hyper3d.ai/workspace/rodin/588d4476-d210-4fc8-af96-b939035990dc",
+ "input": "view_cube.png",
+ "prompt": "An empty boxy pompadour wig of matte black modeling clay, worn by no one and shown on its own: a hollow square shell of slicked-back hair made to fit over a cube, with a flat top, a tall rolled quiff along the front edge and straight square sides, open at the face and at the bottom, nothing inside. Stop-motion clay style.",
+ "from_view": "view_cube.png; its back is rounded, not square (my person approved it so)",
+ "triangles": 15000,
+ "size_gltf_m": [
+  1.6131,
+  1.7951,
+  1.9004
+ ],
+ "date": "2026-12-07 (UTC)",
+ "session": "T122 (Claude Opus 5.5) on the PC",
+ "tries": [
+  {
+   "generation": "e92837dd-be71-49a8-8fc2-c3c450613223",
+   "input": "text only",
+   "prompt": "An empty boxy pompadour wig of matte black modeling clay, worn by no one and shown on its own: a hollow square shell of slicked-back hair made to fit over a cube, with a flat top, a flat back and straight square sides, and a tall rolled quiff along the top front edge. Open at the face and at the bottom, nothing inside. Stop-motion clay style.",
+   "why": "text only, for a square back: a closed box with a tuft on top, worse, so the first take stays (model_r2.glb)"
+  }
+ ]
+}
