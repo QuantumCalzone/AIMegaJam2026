@@ -6,6 +6,7 @@
 ; T132: no tag hides under a bubble any more: a tag that any bubble covers moves just under it, as the speaker's did
 ; (TagBubbleHit sets TagOwnHit for every bubble), and TagDropA marks it for TagDrop, which sorts out two that then
 ; overlap. TagHit stays false, so the TagDimA branch only shows again a tag that an older build hid.
+; T134: the header and a banner that is up count like a bubble (TagPanelHit), so no tag covers my prompt or Time's up.
 (fn TagDim (S)
   (Utilities|Array|SetArrayElem (V TagDropA) S false :bSizeToFit true)
   (if (not (get (V TagOnA) S))
@@ -13,6 +14,8 @@
   (set TagHit false)
   (set TagOwnHit false)
   (set TagOwnBot 0.0)
+  (CallFunction|TagPanelHit :S S :Box (Variables|WBP_Stage|GetHeaderBar))
+  (CallFunction|TagPanelHit :S S :Box (Variables|WBP_Stage|GetEventBanner))
   (for _j (range (len (Class|BPShow|GetRobots :self (V Show))))
     (CallFunction|TagBubbleHit :S S :J _j))
   (if (xor (V TagHit) (get (V TagDimA) S))

@@ -7,7 +7,16 @@
 ; T34 (C2): the note box is UIStyle's gold Note panel now, so the clue's ink is PaperText (9.7:1 on gold), not cream.
 ; T133: every value is a UIStyle role: the ink is PaperText for every clue (a clue with blocks had its own near-black),
 ; the emoji clue is the Emoji role (F_Emoji at 26), the counted clue the Mono role, and the rest Caption (F_UI Regular 18).
+; T134: the category clue is one sentence in NoteText, "Clue: the note is about Props" ("Clue: Category" over "Props"
+; read like a form), and ClueText hides. The space after "about" is a no-break space (U+00A0), so a long category
+; ("about Movement") wraps as two words, never alone on its line. SetInfoTop wrote "Clue: <label>" there just before (ShowPrep calls it first).
 (fn SetClue (Clue UseMono UseEmoji)
+  (bind _kind (Class|BPCNoteClue|GetKind :self (Class|BPShow|GetNoteClue :self (CallFunction|ShowRef))))
+  (if (streq _kind "category")
+    (Class|Text|SetText :self (Variables|WBP_Stage|GetNoteText) :Text (Utilities|Text|ToText(String) (cat "Clue: the note is about " Clue)))
+    (Widget|SetVisibility :self (Variables|WBP_Stage|GetClueText) :InVisibility "Collapsed")
+    (return))
+  (Widget|SetVisibility :self (Variables|WBP_Stage|GetClueText) :InVisibility "Visible")
   (Class|Text|SetText :self (Variables|WBP_Stage|GetClueText) :Text (Utilities|Text|ToText(String) Clue))
   (bind cInk (Class|UIStyle|UIColor :Role "PaperText"))
   (Class|Text|SetColorandOpacity :self (Variables|WBP_Stage|GetClueText) :ColorAndOpacity (Utilities|Struct|MakeSlateColor :SpecifiedColor cInk))

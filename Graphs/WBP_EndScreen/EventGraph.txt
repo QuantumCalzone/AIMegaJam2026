@@ -13,8 +13,8 @@
   (Class|Text|SetColorandOpacity :self (Variables|WBP_EndScreen|GetReasonText) :ColorAndOpacity (Utilities|Struct|MakeSlateColor :SpecifiedColor (Class|UIStyle|UIColor :Role "Gold")))
   (Class|UIStyle|StyleButton :Button (Variables|WBP_EndScreen|GetRestartButton) :Label (Variables|WBP_EndScreen|GetRestartLabel) :Kind "Primary")
   (Class|UIStyle|StyleButton :Button (Variables|WBP_EndScreen|GetQuitButton) :Label (Variables|WBP_EndScreen|GetQuitLabel) :Kind "Secondary")
-  (CallFunction|ShowRing :Ring (Variables|WBP_EndScreen|GetRestartRing) :On false)
-  (CallFunction|ShowRing :Ring (Variables|WBP_EndScreen|GetQuitRing) :On false)
+  (Class|UIStyle|ShowRing :Ring (Variables|WBP_EndScreen|GetRestartRing) :On false)
+  (Class|UIStyle|ShowRing :Ring (Variables|WBP_EndScreen|GetQuitRing) :On false)
   (if IsDesignTime
     (CallFunction|Setup :Title "YOU WIN" :Sub "Result line" :Body "" :Win true)))
 
@@ -28,8 +28,8 @@
   (Widget|SetRenderOpacity :self (Class|BPShow|GetStage :self _show) :InOpacity 1.0))
 
 (event UserInterface|EventTick (MyGeometry InDeltaTime)
-  (CallFunction|ShowRing :Ring (Variables|WBP_EndScreen|GetRestartRing) :On (Widget|HasKeyboardFocus :self (Variables|WBP_EndScreen|GetRestartButton)))
-  (CallFunction|ShowRing :Ring (Variables|WBP_EndScreen|GetQuitRing) :On (Widget|HasKeyboardFocus :self (Variables|WBP_EndScreen|GetQuitButton))))
+  (Class|UIStyle|ShowRing :Ring (Variables|WBP_EndScreen|GetRestartRing) :On (Widget|HasKeyboardFocus :self (Variables|WBP_EndScreen|GetRestartButton)))
+  (Class|UIStyle|ShowRing :Ring (Variables|WBP_EndScreen|GetQuitRing) :On (Widget|HasKeyboardFocus :self (Variables|WBP_EndScreen|GetQuitButton))))
 
 (event OnClicked(RestartButton)
   (bind _returnvalue (Actor|GetActorOfClass "/Game/NHOS/Core/BP_Show.BP_Show_C"))

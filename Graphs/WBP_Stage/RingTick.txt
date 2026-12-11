@@ -6,4 +6,4 @@
     (bind _on (Widget|HasKeyboardFocus :self (get (V RingBtns) _i)))
     (if (xor _on (get (V RingOn) _i))
       (Utilities|Array|SetArrayElem (V RingOn) _i _on)
-      (CallFunction|ShowRing :Ring (get (V RingFrames) _i) :On _on))))
+      (Class|UIStyle|ShowRing :Ring (get (V RingFrames) _i) :On _on))))

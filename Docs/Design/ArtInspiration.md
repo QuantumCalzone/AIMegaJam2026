@@ -225,7 +225,7 @@ Size, weight, color and position follow this ranking: the first column is the bi
 | Free Talk | The newest chat line | Type a line, or Pass |
 | The vote | The ballot | Pick a ticket, then type a reason |
 | The reveal | The stamp | Nothing: watch for 3.5 s |
-| Reactions | The cut robot and its last words | One line about the cut, or Pass |
+| Reactions | The cut robot and its last words | One line, or Pass |
 | Show over | The last reactions | See the results |
 | End screen | YOU WIN or YOU'RE CUT, then one review card per AI | Play Again |
 

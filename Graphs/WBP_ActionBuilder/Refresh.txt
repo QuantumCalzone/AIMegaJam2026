@@ -2,12 +2,15 @@
 ; their tips (step 4); the chips of the step I'm on; the preview line. Everything is off until my turn is live
 ; (SetLive) and after I send.
 ; T65: the preview line is drawn word by word (DrawPreview), so a mention is a chip.
+; T134: after a turn that timed out unfinished (Sent and Fallback, T133), Look around is the marked action, as the
+; preview says "> look around"; Grab stayed marked before.
 (fn Refresh ()
   (bind _on (and (V Armed) (and (not (V Sent)) (V Live))))
+  (bind _mark (select (and (V Sent) (V Fallback)) "around" (V Verb)))
   (for _k (range (len (V ActBtns)))
     (bind _b (get (V ActBtns) _k))
     (bind _l (get (V ActLbls) _k))
-    (Class|UIStyle|StyleButton :Button _b :Label _l :Kind (select (streq (get (V ActVerbs) _k) (V Verb)) "Paper" "Secondary"))
+    (Class|UIStyle|StyleButton :Button _b :Label _l :Kind (select (streq (get (V ActVerbs) _k) _mark) "Paper" "Secondary"))
     (Widget|SetIsEnabled :self _b :bInIsEnabled (and _on (get (V ActOk) _k)))
     (Widget|SetToolTipText :self _b :InToolTipText (Utilities|Text|ToText(String) (get (V ActTip) _k))))
   (CallFunction|BuildChips)

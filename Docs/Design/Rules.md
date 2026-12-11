@@ -29,7 +29,7 @@ Everything that happens in one show, from casting to the last cut.
 - Every actor submits a turn, then all turns play out at once. The log records them in random order, so you’re never always last.
 - Each turn you click to build one action and type one optional line, then press Action! to send both (see [Turn Input](TurnInput.md)). Your action reaches the log in the same form the AI actors send.
   - Example: Click Move, then Riser, and type “Hello down there!”
-- Actions: Move, Look, Grab, Throw, Give, Look around and No action. The AIs and you choose from the same set, by the same rules: one action a turn; Grab takes a prop nobody holds; Throw and Give need a prop you hold; Look can take an actor, a prop or a place; Move goes only to a place, and a throw at a place puts the prop down there. Nobody holds more than two props. The AIs see who holds what.
+- Actions: Move, Look at, Grab, Throw, Give, Look around and No action. The AIs and you choose from the same set, by the same rules: one action a turn; Grab takes a prop nobody holds; Throw and Give need a prop you hold; Look at can take an actor, a prop or a place; Move goes only to a place, and a throw at a place puts the prop down there. Nobody holds more than two props. The AIs see who holds what.
 - Places: Center, Left, Right, Front, Back, Riser and Prop Table, on one clay opera-house stage. The Riser plays whatever the story needs (a balcony, a throne, a cockpit), and each story card brings its own props. At each Scene Prep, the last card's props go out into the wing beside the Prop Table, and the new card's props come in from it one after another and land on the table. Before scene 1 the table is empty.
 - Speech: whatever you type in the speech field is spoken as is, with spelling fixed. Caps, emojis and tags stay.
 - Mentions: type @ in the speech field and pick a name you see, like @Meta, to speak to one actor. The AIs read it as that actor’s Player name (@Player 2), and they use the same form to speak to someone. Your screen shows every Player name as the name you know.
@@ -80,10 +80,10 @@ The first show is the tutorial. Each rule appears once, at the moment it first m
 | Moment | On screen | Earpiece line (first show only) |
 | --- | --- | --- |
 | Before the show | Three lines: you’re the only human; each scene the cast cuts whoever seems human; survive to the final two or the last scene | “Don’t act like a robot. Act bored of being one.” |
-| Scene Prep | Scene card: story, your role, your want, **Clue: Category**, **Props**, **Note: ██████ (bots only)**. From scene 2, a new kind of clue, such as **Clue: Vowels only**, **\_e\_e\_ \_o\_e \_o \_\_e \_a\_\_.** | “I could only get you the category this time. They have the full note, and they know you don’t. Watch turn 1.” |
+| Scene Prep | Scene card: story, your role, your want, **Clue: the note is about Props**, **Note: ██████ (bots only)**. From scene 2, a new kind of clue, such as **Clue: Vowels only**, **\_e\_e\_ \_o\_e \_o \_\_e \_a\_\_.** | “I could only get you the category this time. They have the full note, and they know you don’t. Watch turn 1.” |
 | Scene, turn 1 | Action builder, speech field and timer | “Act now and risk guessing wrong, or wait and risk copying late. They notice both.” |
-| Free Talk | “Passed” next to anyone who passes | “One line a round. You can pass, but they notice silence. Get @’d in the last round and you get a reply.” |
-| The Cut | Vote, reveal, reactions | “Most votes is cut. A tie cuts nobody but burns a scene.” |
+| Free Talk | “Passed” next to anyone who passes | “One line a round. You can pass, but they notice silence. If someone @-mentions you in the last round, you get one reply.” |
+| The Cut | Vote, reveal, reactions | “Whoever gets the most votes is cut. A tie cuts nobody but burns a scene.” |
 | Always | Clapperboard in the corner: **SCENE 2 / 4** | None |
 | Lose screen | “YOU: HUMAN”, then each AI’s reason | Names the reason with the most votes: “They caught you copying late.” |
 | Win screen | Each AI’s reasoning, then their rivals revealed | “You fooled them. Every one of them.” |

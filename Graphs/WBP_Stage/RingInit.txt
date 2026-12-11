@@ -20,4 +20,4 @@
   (add (V RingFrames) (Variables|WBP_Stage|GetContinueRing))
   (for _i (range 6)
     (add (V RingOn) false)
-    (CallFunction|ShowRing :Ring (get (V RingFrames) _i) :On false)))
+    (Class|UIStyle|ShowRing :Ring (get (V RingFrames) _i) :On false)))

@@ -1,0 +1,16 @@
+; BP_Show.DisplayLine(Text) (T134): DisplayText for a line that an actor says or does (ShowLine). DisplayText swaps each
+; Player name for its screen name, and mine is "You", so a line read "least of all You." Here my name keeps its capital
+; only at the start of the text, after ". ", "! " or "? ", and in "@You"; after any other space it is "you". The banners
+; and the end screen still call DisplayText: there "You" is a name in a list ("Meta 2 · You 1").
+(fn DisplayLine (Text)
+  (set DispStr Text)
+  (for _i (range (V SeatCount))
+    (bind _n (get (V SeatName) _i))
+    (bind _l (get (V SeatLabel) _i))
+    (if (streq _l "You")
+      (set DispStr (Utilities|String|Replace :SourceString (V DispStr) :From (cat ". " _n) :To ". You"))
+      (set DispStr (Utilities|String|Replace :SourceString (V DispStr) :From (cat "! " _n) :To "! You"))
+      (set DispStr (Utilities|String|Replace :SourceString (V DispStr) :From (cat "? " _n) :To "? You"))
+      (set DispStr (Utilities|String|Replace :SourceString (V DispStr) :From (cat " " _n) :To " you")))
+    (set DispStr (Utilities|String|Replace :SourceString (V DispStr) :From _n :To _l)))
+  (return (V DispStr)))

@@ -7,7 +7,7 @@
   (Widget|SetIsEnabled :self (Variables|WBP_Title|GetPlayButton) :bInIsEnabled On)
   (if On
     (Class|Text|SetColorandOpacity :self (Variables|WBP_Title|GetPlayCap) :ColorAndOpacity (Utilities|Struct|MakeSlateColor :SpecifiedColor (Class|UIStyle|UIColor :Role "PaperQuiet")))
-    (Widget|SetText(Text) :self (Variables|WBP_Title|GetPlayCap) :InText (Utilities|Text|ToText(String) "The real AI cast, on our keys. Free for you."))
+    (Widget|SetText(Text) :self (Variables|WBP_Title|GetPlayCap) :InText (Utilities|Text|ToText(String) "The real AI cast, on our keys. It costs you nothing."))
     (if (and (not (V PlayWasOn)) (Widget|HasKeyboardFocus :self (Variables|WBP_Title|GetFreeButton)))
       (Widget|SetKeyboardFocus :self (Variables|WBP_Title|GetPlayButton)))
     (set PlayWasOn true)

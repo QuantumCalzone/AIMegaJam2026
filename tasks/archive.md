@@ -4,6 +4,7 @@ This is the list of every task that is done or cancelled, one line each, newest 
 
 | ID | Title | Result | Date |
 |---|---|---|---|
+| [T134](T134.md) | A copy pass on the game's strings, and one focus ring in `UIStyle` | done | 2026-12-11 |
 | [T133](T133.md) | The vote result, a timeout and Scene Prep read clearly | done | 2026-12-10 |
 | [T132](T132.md) | Speech bubbles never overlap | done | 2026-12-07 |
 | [T122](T122.md) | New costumes, part 2: the 8 new costumes' models, fitted to every character | done | 2026-12-07 |

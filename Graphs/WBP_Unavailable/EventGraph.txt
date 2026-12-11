@@ -12,9 +12,9 @@
   (Class|UIStyle|StyleButton :Button (Variables|WBP_Unavailable|GetKeysButton) :Label (Variables|WBP_Unavailable|GetSaveLabel) :Kind "Primary")
   (Class|UIStyle|StyleButton :Button (Variables|WBP_Unavailable|GetFreeButton) :Label (Variables|WBP_Unavailable|GetFreeLabel) :Kind "Secondary")
   (Class|UIStyle|StyleButton :Button (Variables|WBP_Unavailable|GetTitleButton) :Label (Variables|WBP_Unavailable|GetBackLabel) :Kind "Secondary")
-  (CallFunction|ShowRing :Ring (Variables|WBP_Unavailable|GetKeysRing) :On false)
-  (CallFunction|ShowRing :Ring (Variables|WBP_Unavailable|GetFreeRing) :On false)
-  (CallFunction|ShowRing :Ring (Variables|WBP_Unavailable|GetTitleRing) :On false))
+  (Class|UIStyle|ShowRing :Ring (Variables|WBP_Unavailable|GetKeysRing) :On false)
+  (Class|UIStyle|ShowRing :Ring (Variables|WBP_Unavailable|GetFreeRing) :On false)
+  (Class|UIStyle|ShowRing :Ring (Variables|WBP_Unavailable|GetTitleRing) :On false))
 
 (event UserInterface|EventConstruct
   (bind _show (Actor|GetActorOfClass "/Game/NHOS/Core/BP_Show.BP_Show_C"))
@@ -25,9 +25,9 @@
   (print "NHOS: UNAVAILABLE construct"))
 
 (event UserInterface|EventTick (MyGeometry InDeltaTime)
-  (CallFunction|ShowRing :Ring (Variables|WBP_Unavailable|GetKeysRing) :On (Widget|HasKeyboardFocus :self (Variables|WBP_Unavailable|GetKeysButton)))
-  (CallFunction|ShowRing :Ring (Variables|WBP_Unavailable|GetFreeRing) :On (Widget|HasKeyboardFocus :self (Variables|WBP_Unavailable|GetFreeButton)))
-  (CallFunction|ShowRing :Ring (Variables|WBP_Unavailable|GetTitleRing) :On (Widget|HasKeyboardFocus :self (Variables|WBP_Unavailable|GetTitleButton))))
+  (Class|UIStyle|ShowRing :Ring (Variables|WBP_Unavailable|GetKeysRing) :On (Widget|HasKeyboardFocus :self (Variables|WBP_Unavailable|GetKeysButton)))
+  (Class|UIStyle|ShowRing :Ring (Variables|WBP_Unavailable|GetFreeRing) :On (Widget|HasKeyboardFocus :self (Variables|WBP_Unavailable|GetFreeButton)))
+  (Class|UIStyle|ShowRing :Ring (Variables|WBP_Unavailable|GetTitleRing) :On (Widget|HasKeyboardFocus :self (Variables|WBP_Unavailable|GetTitleButton))))
 
 (event OnClicked(KeysButton)
   (print "NHOS: UNAVAILABLE click keys")

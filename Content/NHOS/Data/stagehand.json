@@ -4,7 +4,7 @@
 		"before_show": {
 			"when": "The first Scene Prep opens, before the Scene Prep line (OpenPrep)",
 			"spot": "stage",
-			"line": "Don't act like a robot. Act bored of being one."
+			"line": "Don't act like a robot. Act bored of being\u00a0one."
 		},
 		"scene_prep": {
 			"when": "Scene Prep opens (OpenPrep)",
@@ -19,12 +19,12 @@
 		"free_talk_1": {
 			"when": "Round 1 of Free Talk starts, when the line queue reaches it (through the tip cue)",
 			"spot": "stage",
-			"line": "One line a round. You can pass, but they notice silence. Get @'d in the last round and you get a reply."
+			"line": "One line a round. You can pass, but they notice silence. If someone @\u2011mentions you in the last round, you get one reply."
 		},
 		"the_cut": {
 			"when": "The ballot shows (RunCue, the votes cue)",
 			"spot": "stage",
-			"line": "Most votes is cut. A tie cuts nobody but burns a scene."
+			"line": "Whoever gets the most votes is cut. A tie cuts nobody but burns a scene."
 		},
 		"lose": {
 			"when": "The lose screen shows (RunCue, the end cue)",

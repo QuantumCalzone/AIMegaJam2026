@@ -1,6 +1,6 @@
 # How to play: the six bullets (OKed)
 
-**OKed by my person on 2026-11-15** and built into `WBP_HowToPlay` (T61, part 1). A Mac prep session drafted them from the design doc's Rules tab (rev 27); the T61 session rewrote bullet 3 for the click-to-build turn and the 30-second timer in the Rules tab (rev 47) and added the 15-word cap. Change this file and `WBP_HowToPlay` together.
+**OKed by my person on 2026-11-15** and built into `WBP_HowToPlay` (T61, part 1). A Mac prep session drafted them from the design doc's Rules tab (rev 27); the T61 session rewrote bullet 3 for the click-to-build turn and the 30-second timer in the Rules tab (rev 47) and added the 15-word cap. Change this file and `WBP_HowToPlay` together. T134 reworded bullets 3, 4 and 5 (OKed on 2026-12-10); on screen, bullet 4's "@-mentions" has a no-break hyphen (U+2011), so it stays on one line.
 
 ## The bullets
 
@@ -8,9 +8,9 @@ The screen's title is **How to play**. Each bullet is a bold lead line over its 
 
 1. **You're the human.** Four AI actors and you, each a robot named Player 1 to Player 5. Only your screen shows which lab runs each AI.
 2. **Scene Prep.** Everyone gets the same scene card. The AIs also get a secret director's note. You get only a clue: its category in scene 1, then a new kind each scene. They know which.
-3. **The scene.** Three turns, with 30 seconds for yours. Click to build one action, add a line of up to 15 words, and press Action! You act blind on turn 1, then work out the note. Copy too late and they'll notice.
-4. **Free Talk.** A few rounds, one line each. You can pass, but "passed" shows and silence is evidence. So is a line that sounds too polished. Get @-mentioned in the last round and you get one reply.
-5. **The Cut.** Everyone votes in secret for the human. Most votes is cut, and the stamp shows who it really was. A tie cuts nobody but still uses up a scene.
+3. **The scene.** Three turns, with 30 seconds for yours. Click to build one action, add a line of up to 15 words, and press Action! On turn 1 you act blind. Then work out the note from what the others do, and follow it before they notice you're copying.
+4. **Free Talk.** A few rounds, one line each. You can pass, but "passed" shows and silence is evidence. So is a line that sounds too polished. If someone @-mentions you in the last round, you get one reply.
+5. **The Cut.** Everyone votes in secret for the human. Whoever gets the most votes is cut, and the stamp shows who it really was. A tie cuts nobody but still uses up a scene.
 6. **How it ends.** The clapperboard counts the scenes. Make the final two, or still be on stage when the last scene ends, and you win. Get cut and you lose.
 
 ## Where each bullet comes from

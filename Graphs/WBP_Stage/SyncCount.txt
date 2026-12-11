@@ -1,4 +1,6 @@
-; T65: the counter right of the speech field: "12/15" in the mono font, quiet. At the cap, a red pill with white text:
+; T65: the counter right of the speech field: "12/15 words" in the mono font, quiet (T134 added the word: a number
+; alone didn't say what it counts). WordCount wraps at 76 (the designer), so it reads "12/15" over "words" and the speech
+; field keeps its width. At the cap, a red pill with white text:
 ; UIStyle's Red is a fill ("fill, white text"), and red text on the ink panel would be only about 3:1.
 (fn SyncCount (N Max)
   (bind _full (>= N Max))
@@ -14,4 +16,4 @@
   (Appearance|SetBrush :self (Variables|WBP_Stage|GetCountPill) :InBrush bPill)
   (Class|Text|SetFont :self (Variables|WBP_Stage|GetWordCount) :Font fMono)
   (Class|Text|SetColorandOpacity :self (Variables|WBP_Stage|GetWordCount) :ColorAndOpacity (Utilities|Struct|MakeSlateColor :SpecifiedColor (select _full cText cQuiet)))
-  (Class|Text|SetText :self (Variables|WBP_Stage|GetWordCount) :Text (Utilities|Text|ToText(String) (cat (str N) "/" (str Max)))))
+  (Class|Text|SetText :self (Variables|WBP_Stage|GetWordCount) :Text (Utilities|Text|ToText(String) (cat (str N) "/" (str Max) " words"))))

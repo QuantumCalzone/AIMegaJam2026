@@ -9,10 +9,10 @@ The turn panel sits at the bottom of the screen. From top to bottom: a preview l
 ```text
 > throw rose at @Meta: "Oops, my servo slipped."
 
-[Move] [Look] [Grab] [Throw] [Give] [Look around] [No action]
+[Move] [Look at] [Grab] [Throw] [Give] [Look around] [No action]
    rose · teacup · umbrella       (targets for the picked action)
 
-[Face: Auto]  Say something (optional)...   12/15   [Action!]   0:21
+[Face: Auto]  Say something (optional)...   12/15 words   [Action!]   0:21
 ```
 
 ## Building an action
@@ -55,9 +55,10 @@ The turn panel sits at the bottom of the screen. From top to bottom: a preview l
 
 ## Other phases
 
-- Free Talk: no builder and no timer. The speech field, Action! and a Pass button.
-- Last word and reactions after the Cut: no builder. The speech field, Action! and Pass, with 15 seconds each. When time runs out, what you typed is sent; an empty field is a pass.
+- Free Talk: no builder and no timer. The speech field, a Say it button and a Pass button.
+- Last word and reactions after the Cut: no builder. The speech field, Say it and Pass, with 15 seconds each. When time runs out, what you typed is sent; an empty field is a pass.
 - The Face chip shows in Free Talk, the last word and the reactions too, and hides in the vote.
+- The send button names what it does: Action! in a scene turn, Say it where you send one line, and Vote at the vote.
 
 ## Scope
 

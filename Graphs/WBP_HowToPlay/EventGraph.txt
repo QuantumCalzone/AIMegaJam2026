@@ -33,14 +33,14 @@
   (Class|Text|SetFont :self (Variables|WBP_HowToPlay|GetBody5) :Font fBody)
   (Class|Text|SetColorandOpacity :self (Variables|WBP_HowToPlay|GetBody5) :ColorAndOpacity cText)
   (Class|UIStyle|StyleButton :Button (Variables|WBP_HowToPlay|GetCloseButton) :Label (Variables|WBP_HowToPlay|GetCloseLabel) :Kind "Primary")
-  (CallFunction|ShowRing :Ring (Variables|WBP_HowToPlay|GetCloseRing) :On false))
+  (Class|UIStyle|ShowRing :Ring (Variables|WBP_HowToPlay|GetCloseRing) :On false))
 
 (event UserInterface|EventConstruct
   (print "NHOS: HOWTOPLAY open")
   (Widget|SetKeyboardFocus :self (Variables|WBP_HowToPlay|GetCloseButton)))
 
 (event UserInterface|EventTick (MyGeometry InDeltaTime)
-  (CallFunction|ShowRing :Ring (Variables|WBP_HowToPlay|GetCloseRing) :On (Widget|HasKeyboardFocus :self (Variables|WBP_HowToPlay|GetCloseButton))))
+  (Class|UIStyle|ShowRing :Ring (Variables|WBP_HowToPlay|GetCloseRing) :On (Widget|HasKeyboardFocus :self (Variables|WBP_HowToPlay|GetCloseButton))))
 
 (event OnClicked(CloseButton)
   (CallFunction|CloseHelp))

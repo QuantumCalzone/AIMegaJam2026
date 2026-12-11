@@ -1,0 +1,7 @@
+; WBP_Stage.SendWord(Head) (T134): the send button's word for the phase in the header (SetPhase passes the part before
+; the ":"). It is "Vote" at the vote, "Say it" where I send one line (Free Talk, a last word, a reaction), and "Action!"
+; in a scene turn and everywhere else, where the button is greyed out.
+(fn SendWord (Head)
+  (bind _line (or (streq Head "FREE TALK") (or (streq Head "LAST WORD") (streq Head "REACTIONS"))))
+  (bind _w (select (streq Head "THE CUT") "Vote" (select _line "Say it" "Action!")))
+  (Class|Text|SetText :self (Variables|WBP_Stage|GetSendLabel) :Text (Utilities|Text|ToText(String) _w)))

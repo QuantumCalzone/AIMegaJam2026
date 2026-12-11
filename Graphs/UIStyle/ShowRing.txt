@@ -1,0 +1,13 @@
+; UIStyle.ShowRing(Ring, On) (T134): the gold focus ring (the FocusRing role) on the Border that wraps a button. A widget's
+; tick calls it for each button with On = the button has keyboard focus. A ButtonStyle has no focused brush (T32, C7).
+; One function for every screen: until T134, WBP_Title, WBP_Unavailable, WBP_Keys, WBP_HowToPlay, WBP_EndScreen and
+; WBP_Stage each had their own copy.
+(fn ShowRing (Ring On)
+  (bind w (CallFunction|UISize :Role "FocusRing"))
+  (bind r (CallFunction|UISize :Role "ButtonRadius"))
+  (bind gap (CallFunction|UISize :Role "S1"))
+  (bind gold (CallFunction|UIColor :Role "Gold"))
+  (bind clear (Utilities|Struct|MakeLinearColor 0.0 0.0 0.0 0.0))
+  (Class|Border|SetBrushColor :self Ring :BrushColor (Utilities|Struct|MakeLinearColor 1.0 1.0 1.0 1.0))
+  (bind b (CallFunction|Brush :Fill clear :Outline (select On gold clear) :Width w :Radius (+ r gap)))
+  (Appearance|SetBrush :self Ring :InBrush b))

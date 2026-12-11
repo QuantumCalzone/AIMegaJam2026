@@ -1,0 +1,23 @@
+; WBP_Stage.TagPanelHit(S, Box) (T134): keeps S's name tag clear of a panel that is up, the way TagBubbleHit keeps it
+; clear of a bubble. TagDim calls it for the header (a tag pushed up by TagStack covered the end of my prompt) and for
+; the banner (Time's up covered the tags behind it). A panel that is hidden, or faded to nothing, doesn't count. A hit
+; moves the tag just under the panel at once, so the next check (the banner, then the bubbles) sees it there, and sets
+; TagOwnHit and TagOwnBot, so TagDim marks it for TagDrop like a tag under a bubble.
+(fn TagPanelHit (S Box)
+  (if (not (Widget|IsVisible :self Box))
+    (return))
+  (if (< (Widget|GetRenderOpacity :self Box) 0.05)
+    (return))
+  (bind z (Math|Vector2D|MakeVector2D :X 0.0 :Y 0.0))
+  (bind g (Widget|GetCachedGeometry :self Box))
+  (bind sz (UserInterface|Geometry|GetLocalSize :Geometry g))
+  (bind (p0 tl) (UserInterface|Geometry|LocaltoViewport :Geometry g :LocalCoordinate z))
+  (bind (p1 br) (UserInterface|Geometry|LocaltoViewport :Geometry g :LocalCoordinate sz))
+  (bind _x (get (V TagX) S))
+  (bind _y (get (V TagY) S))
+  (bind _over (and (and (< _x (.x br)) (> (+ _x (get (V TagW) S)) (.x tl))) (and (< _y (.y br)) (> (+ _y (get (V TagH) S)) (.y tl)))))
+  (if (not _over)
+    (return))
+  (set TagOwnHit true)
+  (set TagOwnBot (Math|Float|Max(Float) (V TagOwnBot) (.y br)))
+  (Utilities|Array|SetArrayElem (V TagY) S (+ (.y br) (Class|UIStyle|UISize :Role "S1"))))

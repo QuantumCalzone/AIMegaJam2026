@@ -1,0 +1,9 @@
+; WBP_Keys.OnPreviewKeyDown (T134, an override made with add_function_graph): Escape leaves the key screen, as Back does.
+; A preview event, so it gets the key before the focused key field does. Every other key goes on as before.
+(fn OnPreviewKeyDown (MyGeometry InKeyEvent)
+  (bind _n (Utilities|String|ToString(Text) (Input|Key|GetKeyDisplayName (Input|KeyEvent|GetKey InKeyEvent))))
+  (if (or (streq _n "Escape") (streq _n "Esc"))
+    (print "NHOS: KEYS escape")
+    (Widget|RemovefromParent :self self)
+    (return (Widget|EventReply|Handled)))
+  (return (Widget|EventReply|Unhandled)))
