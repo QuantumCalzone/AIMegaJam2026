@@ -18,3 +18,4 @@ Layout of a line: `- [file-name](file-name.md): when to open it, in one line.`
 - [hyper3d-on-the-pc](hyper3d-on-the-pc.md): before a task makes a 3D model with Hyper3D on the PC.
 - [pie-shots-from-python](pie-shots-from-python.md): before a build or a check takes screenshots of a PIE show through editor Python.
 - [editor-start-on-the-pc](editor-start-on-the-pc.md): before a run opens the Unreal editor itself, or when MCP doesn't connect after a start.
+- [mcp-graph-and-widget-edits](mcp-graph-and-widget-edits.md): before a build writes Blueprint graphs or changes a widget's tree through Unreal MCP.
