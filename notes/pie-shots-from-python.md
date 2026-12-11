@@ -12,6 +12,7 @@ Before a build or a check takes screenshots in Play-In-Editor through Unreal MCP
 - Wait on what the screen shows (`WBP_Stage.LastCanType`, `LastTurn`, `BannerNow`, a widget's visibility), not on `BP_Show.HumanSent`: in Test for Free the logic runs on within the same frame (T133).
 - `Widget.get_cached_geometry()` reads empty in Python (sizes 0); `get_desired_size()` works.
 - The robots read `costumes.json` once: restart PIE after you change it. Close-ups: move the view target camera in the PIE world (no change on disk), then set its transform back.
+- The title's screens from Python: `unreal.WidgetLibrary.get_all_widgets_of_class(world, unreal.UserWidget, False)`, filtered by class name and `is_in_viewport()` (a closed widget stays in memory). `button.get_editor_property("on_clicked").broadcast()` clicks, and `set_keyboard_focus()` draws the focus ring though the PIE window is not in front; the Slate inspector's `PressKey` then goes to that widget (T134).
 
 - Delete if: Unreal MCP gets its own PIE screenshot and camera tools.
 - Last confirmed useful: 2026-12-10

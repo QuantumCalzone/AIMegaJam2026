@@ -9,6 +9,9 @@ Before a build writes Blueprint graphs or changes a widget's tree through Unreal
 - A new widget: `UMGToolSet.AddWidget`, then `ToggleWidgetAsVariable`, then compile, and only then write a graph that names it (`Variables|WBP_Stage|Get<Name>`).
 - Compiling a Blueprint that the level uses (`BP_Robot`) marks `L_Stage` unsaved, with no change in it. Save your own assets by path, never all.
 - A value set on a Blueprint's component (`<BP>_C:<Name>_GEN_VARIABLE`) did not reach the robots placed in the level. Set it in BeginPlay.
+- Give a new function its output (`add_function_param`, `input_param` false) before `write_graph_dsl`: with no output yet, `(return x)` is dropped without a word (T134).
+- `retarget_node_class` refuses a call to the Blueprint's own function. To move such calls to a function library: `create_node` the new call, connect its pins like the old node's, delete the old node. `find_nodes` wants the title without spaces ("ShowRing") (T134).
+- Long code needn't go through the chat: expand it to a `.txt` under `Saved/`, and let an `execute_tool_script` read it with `AssetTools.read_file` and pass it to `write_graph_dsl` (T134).
 
 - Delete if: Unreal MCP's graph and widget tools change, or `Graphs/README.md` says all of this.
 - Last confirmed useful: 2026-12-10
