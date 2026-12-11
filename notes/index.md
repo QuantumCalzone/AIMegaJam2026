@@ -19,3 +19,4 @@ Layout of a line: `- [file-name](file-name.md): when to open it, in one line.`
 - [pie-shots-from-python](pie-shots-from-python.md): before a build or a check takes screenshots of a PIE show through editor Python.
 - [editor-start-on-the-pc](editor-start-on-the-pc.md): before a run opens the Unreal editor itself, or when MCP doesn't connect after a start.
 - [mcp-graph-and-widget-edits](mcp-graph-and-widget-edits.md): before a build writes Blueprint graphs or changes a widget's tree through Unreal MCP.
+- [graph-read-marks-blueprint-unsaved](graph-read-marks-blueprint-unsaved.md): before a check reads a Blueprint graph through Unreal MCP, or when an asset is unsaved though you changed nothing.
