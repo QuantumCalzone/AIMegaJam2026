@@ -4,6 +4,8 @@
 ; builder is up. A last word, a reaction or a timed Free Talk line (step 5) sends what's typed, or "pass" through OnSend
 ; when the field is empty, exactly as the Pass button does (decision 3). GetAction reads the builder without sealing it,
 ; only for the TIMEOUT line.
+; T133: a timed-out scene turn says what my robot did, in a banner: a look around for an unfinished action, the action as
+; built, my line alone, or standing still. TimeMsg is set before SubmitInput, which seals the builder.
 (fn TimeUp ()
   (set TimerOn false)
   (CallFunction|AtDraw :Open false)
@@ -11,9 +13,11 @@
   (if (streq (V TimerKind) "scene")
     (bind (_v _i _t _r) (Class|WBPActionBuilder|GetAction :self (Variables|WBP_Stage|GetActionBuilder)))
     (print (cat "NHOS: TIMEOUT scene " (select (not _r) "unfinished" (select (streq _v "none") "none" "finished"))))
+    (set TimeMsg (select (not _r) "Time's up. You look around." (select (streq _v "none") (select (Utilities|String|IsEmpty _typed) "Time's up. You stand still." "Time's up. Your line was sent.") "Time's up. Your move was sent.")))
     (set ForceSend true)
     (CallFunction|SubmitInput)
     (set ForceSend false)
+    (CallFunction|ShowBanner :Line (V TimeMsg))
     (return))
   (print (cat "NHOS: TIMEOUT " (V TimerKind)))
   (if (Utilities|String|IsEmpty _typed)

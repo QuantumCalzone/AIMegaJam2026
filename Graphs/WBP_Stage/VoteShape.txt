@@ -1,0 +1,28 @@
+; T133: the input row during the vote (SetVotePick calls it; SetVoteOptions ends in SetVotePick). While the ballot is up and
+; no name is picked, the field, the counter and Action! hide: they can't be used, and the ballot sat on top of dead
+; controls. A pick brings them back for the reason. Pass stays hidden as long as the ballot is up (a vote can't pass), and
+; the face chip already hides in the vote (SyncFace). When the ballot goes, the row is back as ShapeRow left it (VoteHid
+; remembers that this function hid it).
+(fn VoteShape (Index)
+  (bind _up (Widget|IsVisible :self (Variables|WBP_Stage|GetVoteRow)))
+  (if (not _up)
+    (if (V VoteHid)
+      (set VoteHid false)
+      (Widget|SetVisibility :self (Variables|WBP_Stage|GetInputBox) :InVisibility "Visible")
+      (Widget|SetVisibility :self (Variables|WBP_Stage|GetHintLabel) :InVisibility "HitTestInvisible")
+      (Widget|SetVisibility :self (Variables|WBP_Stage|GetCountSize) :InVisibility "HitTestInvisible")
+      (Widget|SetVisibility :self (Variables|WBP_Stage|GetSendButton) :InVisibility "Visible")
+      (Widget|SetVisibility :self (Variables|WBP_Stage|GetPassButton) :InVisibility "Visible"))
+    (return))
+  (set VoteHid true)
+  (Widget|SetVisibility :self (Variables|WBP_Stage|GetPassButton) :InVisibility "Collapsed")
+  (if (< Index 0)
+    (Widget|SetVisibility :self (Variables|WBP_Stage|GetInputBox) :InVisibility "Collapsed")
+    (Widget|SetVisibility :self (Variables|WBP_Stage|GetHintLabel) :InVisibility "Collapsed")
+    (Widget|SetVisibility :self (Variables|WBP_Stage|GetCountSize) :InVisibility "Collapsed")
+    (Widget|SetVisibility :self (Variables|WBP_Stage|GetSendButton) :InVisibility "Collapsed")
+    (else
+      (Widget|SetVisibility :self (Variables|WBP_Stage|GetInputBox) :InVisibility "Visible")
+      (Widget|SetVisibility :self (Variables|WBP_Stage|GetHintLabel) :InVisibility "HitTestInvisible")
+      (Widget|SetVisibility :self (Variables|WBP_Stage|GetCountSize) :InVisibility "HitTestInvisible")
+      (Widget|SetVisibility :self (Variables|WBP_Stage|GetSendButton) :InVisibility "Visible"))))

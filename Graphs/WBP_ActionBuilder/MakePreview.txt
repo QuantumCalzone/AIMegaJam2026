@@ -21,6 +21,9 @@
     (set TmpStr (select _noi "throw ..." (cat "throw " _it " at " _tg))))
   (if (streq (V Verb) "give")
     (set TmpStr (select _noi "give ..." (cat "give " _it " to " _tg))))
+  ; T133: a turn the timer sent unfinished went as a look around (GetAction), and the sealed preview says so.
+  (if (and (V Sent) (V Fallback))
+    (set TmpStr "look around"))
   ; T78: a picked face comes first, in words: "> looks worried · throw rose at @Meta: \"Oops.\"". Auto adds nothing.
   (bind _fp (CallFunction|FacePhrase))
   (if (not (Utilities|String|IsEmpty _fp))

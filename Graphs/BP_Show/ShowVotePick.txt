@@ -1,0 +1,18 @@
+; T09, T26: the ballot (the "votes" cue and PickVote call it): one ticket per name in PickSeats order, with my pick stamped.
+; Written from the editor's read-back in T133.
+; T133: the ballot is in the roster's order: seat order, as the chips on my card and the robots' home row read left to
+; right. StartCut fills PickSeats in the scene's shuffled order (OnStage), so this sorts it first (PickSorted). The sort
+; changes nothing else: HumanPick and the votes hold seats, and a ticket's index is read from PickSeats after the sort.
+(fn ShowVotePick ()
+  (clear (V PickSorted))
+  (for _s (range (V SeatCount))
+    (if (>= (Utilities|Array|FindItem (V PickSeats) _s) 0)
+      (add (V PickSorted) _s)))
+  (clear (V PickSeats))
+  (for _p (V PickSorted)
+    (add (V PickSeats) _p))
+  (clear (V PickNames))
+  (for _e (V PickSeats)
+    (add (V PickNames) (get (V SeatLabel) _e)))
+  (Class|WBPStage|SetVoteOptions :self (Variables|Default|GetStage) :Names (V PickNames))
+  (Class|WBPStage|SetVotePick :self (Variables|Default|GetStage) :Index (Utilities|Array|FindItem (V PickSeats) (V HumanPick))))

@@ -1,6 +1,7 @@
 ; UIStyle.UIFont(Role) -> Font. Display roles: F_UI Bold with a dark outline (the doc's fallback until a display face is imported);
 ; ButtonInk is the same face without the outline, for dark labels on gold and paper.
 ; Body roles: F_UI (Roboto): names and card titles bold, actions italic, speech and the rest regular. Sizes come from UISize.
+; T133: Mono and Emoji are the two other faces (the doc's Mono face; T88's emoji clue).
 (fn UIFont (Role)
   (bind size (CallFunction|UISize :Role Role))
   (bind ow (CallFunction|UISize :Role "TextOutline"))
@@ -23,6 +24,11 @@
     (return (SlateFont|MakeSlateFontInfo :FontObject "/Game/NHOS/UI/Fonts/F_UI.F_UI" :TypefaceFontName "Bold" :Size size :OutlineSettings none)))
   (if (Utilities|String|EqualExactly(String) Role "CardTitle")
     (return (SlateFont|MakeSlateFontInfo :FontObject "/Game/NHOS/UI/Fonts/F_UI.F_UI" :TypefaceFontName "Bold" :Size size :OutlineSettings none)))
+  ; T133: the mono face (Droid Sans Mono, the engine's) and the emoji face (F_Emoji), so no widget names a font file.
+  (if (Utilities|String|EqualExactly(String) Role "Mono")
+    (return (SlateFont|MakeSlateFontInfo :FontObject "/Engine/EngineFonts/DroidSansMono.DroidSansMono" :TypefaceFontName "Default" :Size size :OutlineSettings none)))
+  (if (Utilities|String|EqualExactly(String) Role "Emoji")
+    (return (SlateFont|MakeSlateFontInfo :FontObject "/Game/NHOS/UI/Fonts/F_Emoji.F_Emoji" :TypefaceFontName "Default" :Size size :OutlineSettings none)))
   (if (Utilities|String|EqualExactly(String) Role "Action")
     (return (SlateFont|MakeSlateFontInfo :FontObject "/Game/NHOS/UI/Fonts/F_UI.F_UI" :TypefaceFontName "Italic" :Size size :OutlineSettings none)))
   (return (SlateFont|MakeSlateFontInfo :FontObject "/Game/NHOS/UI/Fonts/F_UI.F_UI" :TypefaceFontName "Regular" :Size size :OutlineSettings none)))

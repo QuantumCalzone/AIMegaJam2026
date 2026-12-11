@@ -1,4 +1,8 @@
 (event EventBeginPlay
+  ; T133: the 3D label is never shown (WBP_Stage draws the name tags, T34), so it hides at once. Until now WBP_Stage
+  ; hid it when the show had its cast, and two labels read "ROBOT" behind the title. Not propagated: the speech bubble
+  ; is attached to the label and keeps showing.
+  (Rendering|SetVisibility :self (Variables|Default|GetLabel) :bNewVisibility false :bPropagateToChildren false)
   (CallFunction|InitHome)
   ; T75: the emotion parts, then the emote_test switch.
   (CallFunction|FaceSetup)

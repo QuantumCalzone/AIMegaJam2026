@@ -1,7 +1,10 @@
 ; T64: Action! or Enter (or T66's timer) sends my turn: BP_Show.HandleSend takes the action through WBP_Stage.TakeAction.
 ; From here until the next turn opens, the builder is disabled and the preview keeps the turn I sent (step 7).
+; T133: Fallback remembers that this turn went unfinished (only T66's timer sends one), so the sealed preview shows the
+; look around that was sent (MakePreview), not the half-built action.
 (fn Seal ()
   (bind (_v _i _t _r) (CallFunction|GetAction))
+  (set Fallback (not _r))
   (if (V Armed)
     (set Sent true)
     (CallFunction|Refresh))

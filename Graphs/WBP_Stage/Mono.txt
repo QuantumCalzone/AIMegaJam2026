@@ -1,4 +1,5 @@
-; T65: the mono font of the speech row (the counter; T66's timer), the builder's own MonoFont (T64: UIStyle has no
-; "Mono" role yet). If T34 adds one to UIStyle, this one line reads UIFont "Mono" instead.
+; T65: the mono font of the speech row (the counter; T66's timer) and of a counted clue (SetClue).
+; T133: it is UIStyle's Mono role now. Until then it read the builder's own MonoFont, the same face and size.
 (fn Mono ()
-  (return (Class|WBPActionBuilder|GetMonoFont :self (Variables|WBP_Stage|GetActionBuilder))))
+  (bind f (Class|UIStyle|UIFont :Role "Mono"))
+  (return f))

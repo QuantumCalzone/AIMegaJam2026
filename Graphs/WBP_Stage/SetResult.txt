@@ -1,0 +1,15 @@
+; T133: one line about the vote's result under the phase header ("Meta was cut. It was an AI." / "Tie: nobody was cut."),
+; from the cut or the tie (BP_Show.RunCue) through the reactions; SetPhase clears it at any other header. The banners with
+; the result fade after a few seconds, and a tie left no sign on screen at all. Name type (bold) in Text white, not gold:
+; gold means "act now", and this is a record. An empty line hides it.
+(fn SetResult (Line)
+  (if (Utilities|String|IsEmpty Line)
+    (Widget|SetVisibility :self (Variables|WBP_Stage|GetResultText) :InVisibility "Collapsed")
+    (return))
+  (bind f (Class|UIStyle|UIFont :Role "Name"))
+  (bind c (Class|UIStyle|UIColor :Role "Text"))
+  (Class|Text|SetFont :self (Variables|WBP_Stage|GetResultText) :Font f)
+  (Class|Text|SetColorandOpacity :self (Variables|WBP_Stage|GetResultText) :ColorAndOpacity (Utilities|Struct|MakeSlateColor :SpecifiedColor c))
+  (Class|Text|SetText :self (Variables|WBP_Stage|GetResultText) :Text (Utilities|Text|ToText(String) Line))
+  (print (cat "NHOS: RESULT " Line))
+  (Widget|SetVisibility :self (Variables|WBP_Stage|GetResultText) :InVisibility "HitTestInvisible"))

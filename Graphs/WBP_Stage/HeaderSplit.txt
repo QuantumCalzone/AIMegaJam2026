@@ -2,12 +2,14 @@
 ; first ("SCENE 3: FREE TALK IS OVER") gives its right part as the phase, since the clapperboard shows the scene.
 ; The forms seen in a full show: THE SCENE: SCENE n, TURN n OF n / FREE TALK: SCENE n, ROUND n OF n / LAST WORD: SCENE n /
 ; SCENE n: FREE TALK IS OVER / THE CUT: SCENE n / REACTIONS: SCENE n / THE REVEAL / THE SHOW IS OVER.
+; T133: Scene Prep's header ("SCENE PREP: SCENE n") starts with "SCENE " too, and showed as "SCENE n", the fourth place
+; that named the scene. It keeps its left part now, so the header reads SCENE PREP.
 (fn HeaderSplit (Text)
   (bind (_l _r _ok) (Utilities|String|Split :SourceString Text :InStr ":" :SearchCase "IgnoreCase" :SearchDir "FromStart"))
   (if (not _ok)
     (return Text ""))
   (bind _l2 (Utilities|String|Trim _l))
   (bind _r2 (Utilities|String|Trim _r))
-  (if (Utilities|String|StartsWith :SourceString _l2 :InPrefix "SCENE " :SearchCase "IgnoreCase")
+  (if (and (Utilities|String|StartsWith :SourceString _l2 :InPrefix "SCENE " :SearchCase "IgnoreCase") (not (Utilities|String|EqualExactly(String) _l2 "SCENE PREP")))
     (return _r2 ""))
   (return _l2 _r2))

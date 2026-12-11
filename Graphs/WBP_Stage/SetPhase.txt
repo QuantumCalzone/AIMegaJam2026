@@ -5,10 +5,13 @@
 ; T34 (row 4): the header shows only the phase, the part before the first ":" ("THE SCENE: SCENE 2, TURN 1 OF 3" ->
 ; "THE SCENE"); a scene turn's "TURN n OF 3" shows as pips under it (SetPips); the scene number is on the clapperboard (T53).
 ; BP_Show's header texts don't change: BPC_Analytics.CuePhase reads them (T68).
+; T133: the vote's result line (SetResult) stays through THE CUT and REACTIONS and goes at any other header.
 (fn SetPhase (Phase)
   (bind (_l _r) (CallFunction|HeaderSplit :Text Phase))
   (Class|Text|SetText :Text (Utilities|Text|ToText(String) _l) :self (Variables|WBP_Stage|GetPhaseHeader))
   (CallFunction|SetPips :Detail _r)
+  (if (not (or (streq _l "THE CUT") (streq _l "REACTIONS")))
+    (CallFunction|SetResult :Line ""))
   (bind _typed (Utilities|String|ToString(Text) (Class|TextBox|GetText :self (Variables|WBP_Stage|GetInputBox))))
   (Class|WBPActionBuilder|PhaseShown :self (Variables|WBP_Stage|GetActionBuilder) :Text _typed)
   (CallFunction|ShapeRow)

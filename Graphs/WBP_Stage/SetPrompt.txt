@@ -8,6 +8,8 @@
 ; T34: the turn line is gold on my move and quiet otherwise, from UIStyle (row 5); the focus ring follows the keyboard
 ; focus (RingTick, T33-1); the robots' name tags follow their robots (TagTick, row 2), and mine bounces when my input
 ; opens (TagBounce). The stage hides itself while the title or end screen is up (HideCheck).
+; T133: the turn line is gold on every "YOUR ..." prompt, also while the field is still closed (YOUR VOTE before a pick),
+; so the vote reads as my move like YOUR MOVE does. LastGold keeps the color from being set every frame.
 (fn SetPrompt (Turn Hint CanType)
   (CallFunction|HideCheck)
   (Widget|SetRenderOpacity :self (Variables|WBP_Stage|GetHintLabel) :InOpacity (select (Utilities|Text|TextIsEmpty :InText (Class|TextBox|GetText :self (Variables|WBP_Stage|GetInputBox))) 1.0 0.0))
@@ -17,15 +19,18 @@
   (if (not (Utilities|String|EqualExactly(String) Hint (Variables|Default|GetLastHint)))
     (Variables|Default|SetLastHint Hint)
     (Class|Text|SetText :Text (Utilities|Text|ToText(String) Hint) :self (Variables|WBP_Stage|GetHintLabel)))
-  (if (xor CanType (Variables|Default|GetLastCanType))
-    (Variables|Default|SetLastCanType CanType)
+  (bind _gold (or CanType (Utilities|String|StartsWith :SourceString Turn :InPrefix "YOUR " :SearchCase "CaseSensitive")))
+  (if (xor _gold (V LastGold))
+    (set LastGold _gold)
     (bind cGold (Class|UIStyle|UIColor :Role "Gold"))
     (bind cQuiet (Class|UIStyle|UIColor :Role "Quiet"))
+    (Class|Text|SetColorandOpacity :ColorAndOpacity (Utilities|Struct|MakeSlateColor :SpecifiedColor (select _gold cGold cQuiet)) :self (Variables|WBP_Stage|GetTurnText)))
+  (if (xor CanType (Variables|Default|GetLastCanType))
+    (Variables|Default|SetLastCanType CanType)
     (Widget|SetIsEnabled :self (Variables|WBP_Stage|GetInputBox) :bInIsEnabled CanType)
     (Widget|SetIsEnabled :self (Variables|WBP_Stage|GetSendButton) :bInIsEnabled (and CanType (not (V LastBlock))))
     (Widget|SetIsEnabled :self (Variables|WBP_Stage|GetPassButton) :bInIsEnabled (and CanType (Variables|Default|GetPassOn)))
     (Class|WBPActionBuilder|SetLive :self (Variables|WBP_Stage|GetActionBuilder) :On CanType)
-    (Class|Text|SetColorandOpacity :ColorAndOpacity (Utilities|Struct|MakeSlateColor :SpecifiedColor (select CanType cGold cQuiet)) :self (Variables|WBP_Stage|GetTurnText))
     (if CanType
       (Widget|SetKeyboardFocus :self (Variables|WBP_Stage|GetInputBox))
       (set TagBounceT 0.0)

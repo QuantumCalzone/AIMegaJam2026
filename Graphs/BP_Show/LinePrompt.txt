@@ -1,9 +1,16 @@
 ; T30: while lines still play, the turn line follows the screen, not the logic that runs ahead,
 ; and my input stays closed (UpdatePrompt calls this after PrepPrompt).
+; T133: "Your turn comes next." only when it does: the logic has my input open (PCan) and no other line waits in the
+; queue (PLeft counts them), so my input opens when the line on screen ends. Before, it showed whenever the logic had
+; run ahead to my input: after my last scene turn and all through the reactions, with several lines still to play.
 (fn LinePrompt ()
   (bind _busy (Class|BPCLinePlayer|IsBusy :self (Variables|Default|GetLinePlayer)))
   (if (not _busy)
     (return))
-  (Variables|Default|SetPTurn (select (Variables|Default|GetPCan) "Watch the stage. Your turn comes next." "Watch the stage."))
+  (set PLeft 0)
+  (for _k (Class|BPCLinePlayer|GetQKind :self (Variables|Default|GetLinePlayer))
+    (if (streq _k "line")
+      (set PLeft (+ (V PLeft) 1))))
+  (Variables|Default|SetPTurn (select (and (Variables|Default|GetPCan) (== (V PLeft) 0)) "Watch the stage. Your turn comes next." "Watch the stage."))
   (Variables|Default|SetPHint "Wait for the lines to finish.")
   (Variables|Default|SetPCan false))

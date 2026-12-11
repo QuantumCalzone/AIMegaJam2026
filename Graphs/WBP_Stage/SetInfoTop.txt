@@ -3,10 +3,13 @@
 ; am is a quiet caption above, "The cast knows you as Player 1" (the card's big "Player 1" read like my name). MeColor is
 ; no longer used: teal on paper is 1.9:1. The scene line drops the "." that ShowPrep adds after a title that ends in "?"
 ; or "!" (T84's "What's in the Glowing Briefcase?.").
+; T133: the scene panel shows the premise alone (BP_Show.CardPremise). ShowPrep still passes "Scene n: Title. premise" in
+; Scene, which is no longer shown: the clapperboard has the number and the banner the title, so the panel doesn't say
+; them again, and no title that ends in "?" gets a "." after it.
 (fn SetInfoTop (Me MeColor Role Want Note Scene)
   (Class|Text|SetText :self (Variables|WBP_Stage|GetMeText) :Text (Utilities|Text|ToText(String) (cat "The cast knows you as " Me)))
   (Class|Text|SetText :self (Variables|WBP_Stage|GetRoleText) :Text (Utilities|Text|ToText(String) Role))
   (Class|Text|SetText :self (Variables|WBP_Stage|GetWantText) :Text (Utilities|Text|ToText(String) (cat "You want: " Want)))
   (Class|Text|SetText :self (Variables|WBP_Stage|GetNoteText) :Text (Utilities|Text|ToText(String) Note))
-  (bind _dbl (or (Utilities|String|EndsWith :SourceString Scene :InSuffix "?." :SearchCase "IgnoreCase") (Utilities|String|EndsWith :SourceString Scene :InSuffix "!." :SearchCase "IgnoreCase")))
-  (Class|Text|SetText :self (Variables|WBP_Stage|GetSceneText) :Text (Utilities|Text|ToText(String) (select _dbl (Utilities|String|LeftChop :SourceString Scene :Count 1) Scene))))
+  (bind _premise (Class|BPShow|GetCardPremise :self (CallFunction|ShowRef)))
+  (Class|Text|SetText :self (Variables|WBP_Stage|GetSceneText) :Text (Utilities|Text|ToText(String) _premise)))

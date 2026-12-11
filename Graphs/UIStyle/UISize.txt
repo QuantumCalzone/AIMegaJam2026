@@ -41,6 +41,12 @@
   ; Stamp = 120: reveal stamp
   (if (Utilities|String|EqualExactly(String) Role "Stamp")
     (return 120.00))
+  ; Mono = 18: the mono face (the preview line, the word counter, the timer, a counted clue)
+  (if (Utilities|String|EqualExactly(String) Role "Mono")
+    (return 18.00))
+  ; Emoji = 26: an emoji clue on the note (emoji read small at 18)
+  (if (Utilities|String|EqualExactly(String) Role "Emoji")
+    (return 26.00))
   ; S1 = 4: spacing step 1
   (if (Utilities|String|EqualExactly(String) Role "S1")
     (return 4.00))

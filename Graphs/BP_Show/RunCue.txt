@@ -6,6 +6,8 @@
 ; T87: the "reveal" cue (WinReveal.RiseAll).
 ; T61: the "tip" cue (BPC_Stagehand.Say), the_cut with the ballot, and BPC_Stagehand.EndShow at the end screen, with
 ; T60's top-reason line (TopLine, set by ShowEndScreen's EndReveal; "" on a win).
+; T133: the cut and the tie leave one line about the result under the header (WBP_Stage.SetResult), which stays through
+; the reactions: my own cut, an AI's cut by its screen name, or the tie.
 (fn RunCue (Kind Text Num)
   ; T68: a phase's analytics event, queued by CueHeader right before its header (BPC_Analytics.CuePhase).
   (if (streq Kind "stat")
@@ -29,6 +31,7 @@
   (if (streq Kind "cut")
     (Class|BPCShowAudio|Reveal :self (V Audio) :IsHuman (== Num (V HumanSeat)))
     (CallFunction|CutActor :Seat Num)
+    (Class|WBPStage|SetResult :self (Variables|Default|GetStage) :Line (select (== Num (V HumanSeat)) "You were cut. They found the human." (cat (get (V SeatLabel) Num) " was cut. It was an AI.")))
     (return))
   ; T52: a tie cuts nobody. The drum roll stops with no stinger, the audience laughs, and the reactions start.
   ; T71: the Cut loop stops with the drum.
@@ -36,6 +39,7 @@
     (Class|BPCShowAudio|StopDrum :self (V Audio))
     (Class|BPCShowAudio|StopMusic :self (V Audio))
     (Class|BPCShowAudio|Sfx :self (V Audio) :Key "laughs" :Pitch 1.0)
+    (Class|WBPStage|SetResult :self (Variables|Default|GetStage) :Line "Tie: nobody was cut.")
     (CallFunction|EndCut)
     (return))
   ; T57: a Free Talk pass shows "passed" by that actor's name; "unpass" takes it off one seat, or every seat (Num -1).

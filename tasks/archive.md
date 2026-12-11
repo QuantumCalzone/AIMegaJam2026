@@ -4,6 +4,7 @@ This is the list of every task that is done or cancelled, one line each, newest 
 
 | ID | Title | Result | Date |
 |---|---|---|---|
+| [T133](T133.md) | The vote result, a timeout and Scene Prep read clearly | done | 2026-12-10 |
 | [T132](T132.md) | Speech bubbles never overlap | done | 2026-12-07 |
 | [T122](T122.md) | New costumes, part 2: the 8 new costumes' models, fitted to every character | done | 2026-12-07 |
 | [T129](T129.md) | New costumes, part 1: concepts for the 8 picked costumes, fitted to every character | done | 2026-12-06 |
