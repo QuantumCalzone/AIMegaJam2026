@@ -12,6 +12,7 @@ Before a build writes Blueprint graphs or changes a widget's tree through Unreal
 - Give a new function its output (`add_function_param`, `input_param` false) before `write_graph_dsl`: with no output yet, `(return x)` is dropped without a word (T134).
 - `retarget_node_class` refuses a call to the Blueprint's own function. To move such calls to a function library: `create_node` the new call, connect its pins like the old node's, delete the old node. `find_nodes` wants the title without spaces ("ShowRing") (T134).
 - Long code needn't go through the chat: expand it to a `.txt` under `Saved/`, and let an `execute_tool_script` read it with `AssetTools.read_file` and pass it to `write_graph_dsl` (T134).
+- `set_pin_value` does not mark the Blueprint unsaved, so `save_assets` answers true and writes nothing. After a save, look at the file's time. To save anyway, run editor Python: `unreal.EditorAssetLibrary.save_asset("/Game/...", only_if_is_dirty=False)` (T134).
 
 - Delete if: Unreal MCP's graph and widget tools change, or `Graphs/README.md` says all of this.
 - Last confirmed useful: 2026-12-10
