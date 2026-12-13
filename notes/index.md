@@ -21,3 +21,4 @@ Layout of a line: `- [file-name](file-name.md): when to open it, in one line.`
 - [mcp-graph-and-widget-edits](mcp-graph-and-widget-edits.md): before a build writes Blueprint graphs or changes a widget's tree through Unreal MCP.
 - [graph-read-marks-blueprint-unsaved](graph-read-marks-blueprint-unsaved.md): before a check reads a Blueprint graph through Unreal MCP, or when an asset is unsaved though you changed nothing.
 - [gamepad-reaches-pie](gamepad-reaches-pie.md): before a build or a check leaves the game's title screen open in PIE or in a game window.
+- [branch-switch-reload-crash](branch-switch-reload-crash.md): before a run switches branches in the main folder while the editor has the changed Blueprints loaded.
