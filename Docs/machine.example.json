@@ -1,0 +1,4 @@
+{
+	"_readme": "The marker of one of our own machines (T116). Copy this file to <Documents>/NoHumansOnSet/machine.json on Windows, or to ~/Library/Containers/com.YourCompany.AIMegaJam2026/Data/Documents/NoHumansOnSet/machine.json on a Mac (the sandboxed app's own Documents folder). It is outside every build folder, so every build that runs on the machine reads it at launch, and a new download doesn't replace it. analytics: \"test\" makes every packaged build on this machine send its analytics events marked \"test\": true, an autoplay run too; \"off\" makes every build send nothing. Any other value, or no file, changes nothing. The stricter value of this file and the build's Local/switches.json wins: \"off\" beats \"test\". The marker never makes the editor send. The game's log says what it read and where it looked: NHOS: ANALYTICS ... machine=<off|test|none> ... marker=<path>.",
+	"analytics": "test"
+}

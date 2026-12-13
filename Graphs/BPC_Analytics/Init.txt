@@ -9,6 +9,11 @@
 ; build that had the button) is set back to on and saved, so the save, IsOn and the events agree, and a returned
 ; button reads "on". The switch in Local/switches.json still wins. The "player" text stays in the off line below
 ; for a returned button; with Active = SwitchOk it can't print now.
+; T116: the machine's marker, <Get Platform User Dir>/NoHumansOnSet/machine.json (Documents on Windows, the
+; app's container on a Mac), outside every build folder. Its "analytics" is "test" or "off"; anything else, or
+; no file, is "none". The stricter value wins: "off" from the marker or the switch sends nothing, and the
+; marker's "test" makes a packaged build send test events (an autoplay run too, as the switch's "test" does).
+; The marker never makes the editor send: there its "test" does nothing.
 (fn Init ()
   (set Ready true)
   (bind _cl (Actor|GetComponentbyClass :self (Components|GetOwner) :ComponentClass "/Game/NHOS/Core/BPC_LLMClient.BPC_LLMClient_C"))
@@ -40,9 +45,18 @@
     (if _hp
       (bind _sp (Json|GetField _so "autoplay"))
       (set AutoOn _sp)))
-  (set Test (streq (V Switch) "test"))
+  (set Machine "none")
+  (set MachinePath (cat (Utilities|Platform|GetPlatformUserDir) "NoHumansOnSet/machine.json"))
+  (bind (_mo _mok) (Json|LoadJsonfromFile (Utilities|Struct|MakeFilePath (V MachinePath))))
+  (if _mok
+    (bind _hm (Json|HasField _mo "analytics"))
+    (if _hm
+      (bind _ma (Json|GetField _mo "analytics"))
+      (set TmpStr _ma)
+      (set Machine (select (streq (V TmpStr) "off") "off" (select (streq (V TmpStr) "test") "test" "none")))))
   (set Packaged (Utilities|Paths|DirectoryExists (cat (Utilities|Paths|GetProjectContentDirectory) "Paks")))
-  (set SwitchOk (or (V Test) (and (V Packaged) (and (not (streq (V Switch) "off")) (not (V AutoOn))))))
+  (set Test (and (not (or (streq (V Switch) "off") (streq (V Machine) "off"))) (or (streq (V Switch) "test") (and (streq (V Machine) "test") (V Packaged)))))
+  (set SwitchOk (or (V Test) (and (V Packaged) (and (not (or (streq (V Switch) "off") (streq (V Machine) "off"))) (not (V AutoOn))))))
   (set HaveSave false)
   (CallFunction|LoadSave)
   (if (not (V HaveSave))
@@ -56,8 +70,8 @@
       (SaveGame|SaveGametoSlot :SaveGameObject (V Save) :SlotName "player" :UserIndex 0)
       (print "NHOS: ANALYTICS save said off, back on")))
   (set Active (V SwitchOk))
-  (set TmpStr (cat " packaged=" (Utilities|String|ToString(Boolean) (V Packaged))))
+  (set TmpStr (cat " packaged=" (Utilities|String|ToString(Boolean) (V Packaged)) " marker=" (V MachinePath)))
   (if (V Active)
-    (print (cat "NHOS: ANALYTICS player " (V PlayerId) " test=" (Utilities|String|ToString(Boolean) (V Test)) " build=" (V Build) " relay=" (Utilities|String|ToString(Boolean) (not (Utilities|String|IsEmpty (V Url)))) (V TmpStr)))
+    (print (cat "NHOS: ANALYTICS player " (V PlayerId) " machine=" (V Machine) " test=" (Utilities|String|ToString(Boolean) (V Test)) " build=" (V Build) " relay=" (Utilities|String|ToString(Boolean) (not (Utilities|String|IsEmpty (V Url)))) (V TmpStr)))
     (else
-      (print (cat "NHOS: ANALYTICS off why=" (select (V SwitchOk) "player" (select (streq (V Switch) "off") "switch" (select (V Packaged) "autoplay" "editor"))) " player=" (V PlayerId) (V TmpStr))))))
+      (print (cat "NHOS: ANALYTICS off why=" (select (V SwitchOk) "player" (select (streq (V Switch) "off") "switch" (select (streq (V Machine) "off") "machine" (select (V Packaged) "autoplay" "editor")))) " player=" (V PlayerId) " machine=" (V Machine) (V TmpStr))))))
