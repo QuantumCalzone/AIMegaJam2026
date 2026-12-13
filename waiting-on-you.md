@@ -13,7 +13,4 @@ Layout of a question:
 
 ## Questions
 
-### T135: May I add the two options to the design docs?
-- Recommended answer: yes. `TurnInput.md` says after each timer that Extra time doubles it; `ArtInspiration.md` gets one line on the Text size and Extra time options in "Tonight's show".
-- Why: the docs then match the game. The exact words are under "Findings" in `Docs/tasks/T135.md` on the branch `task/T135`.
-- Asked: 2026-12-13 by CyberPower-GXi
+None open.
