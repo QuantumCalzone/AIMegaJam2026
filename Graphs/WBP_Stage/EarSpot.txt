@@ -6,9 +6,11 @@
 ; middle panel (its left edge is near x 740 at 1920 wide), so at most 640 wide from x 24.
 ; The scene's phases: bottom right, right of the lower panel (1080 wide from x 24) and of the stamp's middle band, at
 ; most 600 wide, and raised above the money burn's bill (bottom right, T35). Change these when a panel moves.
+; T135: above a 100% Text size (TextScale, FitTextSize) Scene Prep's earpiece is at most 560 wide (WBP_Earpiece's least),
+; so it stays left of the middle panel, which FitTextSize moves right.
 (fn EarSpot ()
   (bind _e (Class|UIStyle|UISize :Role "Edge"))
   (set EarE _e)
   (if (Widget|IsVisible :self (Variables|WBP_Stage|GetPrepSize))
-    (return 0.0 (V EarE) (V EarE) 640.0))
+    (return 0.0 (V EarE) (V EarE) (select (> (V TextScale) 1.0) 560.0 640.0)))
   (return 1.0 (- 0.0 (V EarE)) (V EarY) 600.0))

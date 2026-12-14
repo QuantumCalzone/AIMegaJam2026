@@ -2,6 +2,8 @@
 ; for me): its kind and its seconds from input.json. A scene turn, a Free Talk line, a last word (T58: LastWordOn, inside
 ; Free Talk) and a reaction each have their own; the vote ("the cut") and Scene Prep have none. 0 seconds means no timer.
 ; Autoplay never waits for a timer (step 8): it sends at once (AutoTurn, the canned lines).
+; T135: the title's Turn timer option (BPC_Stagehand.TimerMode) doubles each timer ("double": a scene turn 60 s, a last
+; word and a reaction 30 s) or turns them all off ("off": 0 s, so no turn shows a timer or sends itself).
 (fn TimerFor ()
   (set TimerKind "")
   (if (Utilities|String|EqualExactly(String) (V Phase) "scene")
@@ -13,4 +15,9 @@
   (if (or (V Autoplay) (Utilities|String|IsEmpty (V TimerKind)))
     (return (V TimerKind) 0.0))
   (bind _s (CallFunction|TimerSecs :Kind (V TimerKind)))
+  (bind _m (Class|BPCStagehand|TimerMode :self (V Stagehand)))
+  (if (Utilities|String|EqualExactly(String) _m "off")
+    (return (V TimerKind) 0.0))
+  (if (Utilities|String|EqualExactly(String) _m "double")
+    (return (V TimerKind) (* _s 2.0)))
   (return (V TimerKind) _s))

@@ -1,0 +1,9 @@
+; BPC_Stagehand.SaveOptions(Size, Timer) -> Boolean saved (T135): writes both title options to Local/options.json,
+; as SetTipsNext writes Local/progress.json. The title passes the value it changes and the one it keeps.
+(fn SaveOptions (Size Timer)
+  (bind _j (cat (cat "{\"text_size\": " (Utilities|String|ToString(Integer) Size)) (cat ", \"timer\": \"" (cat Timer "\"}"))))
+  (bind _o (Json|LoadJsonfromString _j))
+  (bind _p (cat (Utilities|Paths|GetProjectDirectory) "Local/options.json"))
+  (bind _ok (Json|SaveJsontoFile _o (Utilities|Struct|MakeFilePath _p)))
+  (print (cat (cat (cat "NHOS: OPTIONS saved text_size=" (Utilities|String|ToString(Integer) Size)) (cat " timer=" Timer)) (cat " ok=" (Utilities|String|ToString(Boolean) _ok))))
+  (return _ok))

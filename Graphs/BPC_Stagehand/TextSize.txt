@@ -1,0 +1,19 @@
+; BPC_Stagehand.TextSize -> Integer (T135): the title's Text size option, from Local/options.json's "text_size".
+; Only 100 and 115 count (125 waits for T137's Scene Prep layout); a missing file, field or any other value is 100. FileExists first, as in TipsNext,
+; so a first run logs no LogScript error. The options have their own file: SetTipsNext rewrites progress.json whole.
+(fn TextSize ()
+  (bind _p (cat (Utilities|Paths|GetProjectDirectory) "Local/options.json"))
+  (if (not (Utilities|Paths|FileExists _p))
+    (return 100))
+  (bind (_o _ok) (Json|LoadJsonfromFile (Utilities|Struct|MakeFilePath _p)))
+  (if (not _ok)
+    (return 100))
+  (set Prog _o)
+  (bind _h (Json|HasField (V Prog) "text_size"))
+  (if (not _h)
+    (return 100))
+  (bind _t (Json|GetField (V Prog) "text_size"))
+  (set TmpF _t)
+  (if (== (V TmpF) 115.0)
+    (return 115))
+  (return 100))

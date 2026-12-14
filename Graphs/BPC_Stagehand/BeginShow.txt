@@ -2,7 +2,9 @@
 ; It hushes the earpiece, forgets the keys shown, and decides whether this show teaches: the first show
 ; (no Local/progress.json), or the show after the title's toggle set tips to true. With autoplay on,
 ; only if Local/switches.json has stagehand_tips true.
+; T135: it also applies the saved Text size (ApplyTextSize), so an autoplay run, which skips the title, shows it too.
 (fn BeginShow ()
+  (CallFunction|ApplyTextSize)
   (if (not (V Loaded))
     (CallFunction|Load))
   (CallFunction|Hush)

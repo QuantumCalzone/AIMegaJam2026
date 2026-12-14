@@ -46,6 +46,7 @@ The turn panel sits at the bottom of the screen. From top to bottom: a preview l
   - A finished action goes as built.
   - An unfinished action (picked, but its targets incomplete) becomes “looks around”, the same fallback a bot gets when its command fails.
   - Whatever is typed goes as is.
+- The title's Turn timer option changes every timer: normal (the default), twice the time (60 seconds for a scene turn), or off (no timer, and no turn sends itself). It is kept on the player's computer.
 
 ## What happens after
 
@@ -56,7 +57,7 @@ The turn panel sits at the bottom of the screen. From top to bottom: a preview l
 ## Other phases
 
 - Free Talk: no builder and no timer. The speech field, a Say it button and a Pass button.
-- Last word and reactions after the Cut: no builder. The speech field, Say it and Pass, with 15 seconds each. When time runs out, what you typed is sent; an empty field is a pass.
+- Last word and reactions after the Cut: no builder. The speech field, Say it and Pass, with 15 seconds each (30 with twice the time, none with the timer off). When time runs out, what you typed is sent; an empty field is a pass.
 - The Face chip shows in Free Talk, the last word and the reactions too, and hides in the vote.
 - The send button names what it does: Action! in a scene turn, Say it where you send one line, and Vote at the vote.
 

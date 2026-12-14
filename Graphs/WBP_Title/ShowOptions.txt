@@ -1,0 +1,9 @@
+; WBP_Title.ShowOptions (T135): the labels of the two options say what is saved (BPC_Stagehand.TextSize and TimerMode,
+; from Local/options.json; a missing file is 100% and normal).
+(fn ShowOptions ()
+  (bind _show (Actor|GetActorOfClass "/Game/NHOS/Core/BP_Show.BP_Show_C"))
+  (bind _sh (Class|BPShow|GetStagehand :self _show))
+  (bind _s (Class|BPCStagehand|TextSize :self _sh))
+  (bind _m (Class|BPCStagehand|TimerMode :self _sh))
+  (Widget|SetText(Text) :self (Variables|WBP_Title|GetSizeLabel) :InText (Utilities|Text|ToText(String) (cat "Text size: " (cat (Utilities|String|ToString(Integer) _s) "%"))))
+  (Widget|SetText(Text) :self (Variables|WBP_Title|GetTimeLabel) :InText (Utilities|Text|ToText(String) (select (Utilities|String|EqualExactly(String) _m "double") "Turn timer: twice the time" (select (Utilities|String|EqualExactly(String) _m "off") "Turn timer: off" "Turn timer: normal")))))

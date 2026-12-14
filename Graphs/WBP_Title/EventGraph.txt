@@ -13,6 +13,9 @@
 ; now "Tonight's show": the three opening lines from stagehand.json (ShowOpening), How to play, and the Stagehand tips
 ; toggle (TipsButton; ShowTips says what the next show will do, from BPC_Stagehand.TipsNext). The earpiece is at Z 15,
 ; under the title (20), so a tip never shows over it.
+; T135: two options under Stagehand tips, in its style: Text size (SizeButton: 100%, 115%; the whole UI scales,
+; BPC_Stagehand.ApplyTextSize) and Turn timer (TimeButton: normal, twice the time, off; BP_Show.TimerFor). Each click
+; moves to the next value and saves both to Local/options.json (BPC_Stagehand.SaveOptions); ShowOptions draws the labels.
 (event UserInterface|EventPreConstruct (IsDesignTime)
   (bind fCap (Class|UIStyle|UIFont :Role "Caption"))
   (bind fBody (Class|UIStyle|UIFont :Role "Body"))
@@ -56,8 +59,16 @@
   (Class|UIStyle|StyleButton :Button (Variables|WBP_Title|GetTipsButton) :Label (Variables|WBP_Title|GetTipsLabel) :Kind "Secondary")
   (Class|Text|SetFont :self (Variables|WBP_Title|GetTipsCap) :Font fCap)
   (Class|Text|SetColorandOpacity :self (Variables|WBP_Title|GetTipsCap) :ColorAndOpacity cQuiet)
+  (Class|UIStyle|StyleButton :Button (Variables|WBP_Title|GetSizeButton) :Label (Variables|WBP_Title|GetSizeLabel) :Kind "Secondary")
+  (Class|Text|SetFont :self (Variables|WBP_Title|GetSizeCap) :Font fCap)
+  (Class|Text|SetColorandOpacity :self (Variables|WBP_Title|GetSizeCap) :ColorAndOpacity cQuiet)
+  (Class|UIStyle|StyleButton :Button (Variables|WBP_Title|GetTimeButton) :Label (Variables|WBP_Title|GetTimeLabel) :Kind "Secondary")
+  (Class|Text|SetFont :self (Variables|WBP_Title|GetTimeCap) :Font fCap)
+  (Class|Text|SetColorandOpacity :self (Variables|WBP_Title|GetTimeCap) :ColorAndOpacity cQuiet)
   (Class|UIStyle|ShowRing :Ring (Variables|WBP_Title|GetHelpRing) :On false)
   (Class|UIStyle|ShowRing :Ring (Variables|WBP_Title|GetTipsRing) :On false)
+  (Class|UIStyle|ShowRing :Ring (Variables|WBP_Title|GetSizeRing) :On false)
+  (Class|UIStyle|ShowRing :Ring (Variables|WBP_Title|GetTimeRing) :On false)
   (Class|UIStyle|ShowRing :Ring (Variables|WBP_Title|GetPlayRing) :On false)
   (Class|UIStyle|ShowRing :Ring (Variables|WBP_Title|GetFreeRing) :On false)
   (Class|UIStyle|ShowRing :Ring (Variables|WBP_Title|GetKeysRing) :On false)
@@ -73,7 +84,9 @@
   (Class|BPCLLMClient|CheckRelay :self (Class|BPShow|GetLLMClient :self _show))
   (CallFunction|ShowStats)
   (CallFunction|ShowOpening)
-  (CallFunction|ShowTips))
+  (CallFunction|ShowTips)
+  (Class|BPCStagehand|ApplyTextSize :self (Class|BPShow|GetStagehand :self _show))
+  (CallFunction|ShowOptions))
 
 (event UserInterface|EventDestruct
   (bind _show (Actor|GetActorOfClass "/Game/NHOS/Core/BP_Show.BP_Show_C"))
@@ -86,6 +99,8 @@
   (Class|UIStyle|ShowRing :Ring (Variables|WBP_Title|GetStatsRing) :On (Widget|HasKeyboardFocus :self (Variables|WBP_Title|GetStatsButton)))
   (Class|UIStyle|ShowRing :Ring (Variables|WBP_Title|GetHelpRing) :On (Widget|HasKeyboardFocus :self (Variables|WBP_Title|GetHelpButton)))
   (Class|UIStyle|ShowRing :Ring (Variables|WBP_Title|GetTipsRing) :On (Widget|HasKeyboardFocus :self (Variables|WBP_Title|GetTipsButton)))
+  (Class|UIStyle|ShowRing :Ring (Variables|WBP_Title|GetSizeRing) :On (Widget|HasKeyboardFocus :self (Variables|WBP_Title|GetSizeButton)))
+  (Class|UIStyle|ShowRing :Ring (Variables|WBP_Title|GetTimeRing) :On (Widget|HasKeyboardFocus :self (Variables|WBP_Title|GetTimeButton)))
   (if (V TitleCheck)
     (bind _show (Actor|GetActorOfClass "/Game/NHOS/Core/BP_Show.BP_Show_C"))
     (bind _cl (Class|BPShow|GetLLMClient :self _show))
@@ -159,6 +174,27 @@
   (Class|BPCStagehand|SetTipsNext :self _sh :On (not _on))
   (print (cat "NHOS: TITLE click tips=" (select _on "off" "on")))
   (CallFunction|ShowTips))
+
+; T135: Text size moves 100 -> 115 -> 100 (125 waits for T137), saves, and scales the UI at once (in a game window; not in PIE).
+(event OnClicked(SizeButton)
+  (bind _show (Actor|GetActorOfClass "/Game/NHOS/Core/BP_Show.BP_Show_C"))
+  (bind _sh (Class|BPShow|GetStagehand :self _show))
+  (bind _s (Class|BPCStagehand|TextSize :self _sh))
+  (bind _n (select (== _s 100) 115 100))
+  (Class|BPCStagehand|SaveOptions :self _sh :Size _n :Timer (Class|BPCStagehand|TimerMode :self _sh))
+  (Class|BPCStagehand|ApplyTextSize :self _sh)
+  (print (cat "NHOS: TITLE click text_size=" (Utilities|String|ToString(Integer) _n)))
+  (CallFunction|ShowOptions))
+
+; T135: Turn timer moves normal -> double -> off -> normal and saves; BP_Show.TimerFor reads it at each turn.
+(event OnClicked(TimeButton)
+  (bind _show (Actor|GetActorOfClass "/Game/NHOS/Core/BP_Show.BP_Show_C"))
+  (bind _sh (Class|BPShow|GetStagehand :self _show))
+  (bind _m (Class|BPCStagehand|TimerMode :self _sh))
+  (bind _n (select (Utilities|String|EqualExactly(String) _m "normal") "double" (select (Utilities|String|EqualExactly(String) _m "double") "off" "normal")))
+  (Class|BPCStagehand|SaveOptions :self _sh :Size (Class|BPCStagehand|TextSize :self _sh) :Timer _n)
+  (print (cat "NHOS: TITLE click timer=" _n))
+  (CallFunction|ShowOptions))
 
 ; T68: the Play stats toggle. BPC_Analytics.SetOn sends one last analytics_off when it turns off, then nothing.
 (event OnClicked(StatsButton)

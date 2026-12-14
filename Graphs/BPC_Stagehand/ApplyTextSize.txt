@@ -1,0 +1,14 @@
+; BPC_Stagehand.ApplyTextSize (T135): scales the whole UI to the saved Text size (TextSize). The engine multiplies its
+; DPI scale by UserInterfaceSettings' ApplicationScale each frame, so text, buttons, panels and name tags all grow at
+; once. Blueprints reach it only through this console command. It works in a game window and a Development build; the
+; editor refuses SET in PIE ("Set commands not allowed in the editor"), so in PIE the option saves and changes nothing.
+; Name the default object, not the class: SET <class> also saves the engine's config file on a machine with the editor.
+; The title calls it when it opens and on each click; BeginShow calls it at each draw, for autoplay runs (no title).
+; The stage keeps its top row at its 100% width on screen (WBP_Stage.FitTextSize), so the role card stays off the robots.
+(fn ApplyTextSize ()
+  (bind _s (CallFunction|TextSize))
+  (bind _v (select (== _s 125) "1.25" (select (== _s 115) "1.15" "1.0")))
+  (Development|ExecuteConsoleCommand :Command (cat "SET Default__UserInterfaceSettings ApplicationScale " _v))
+  (bind _show (Actor|GetActorOfClass "/Game/NHOS/Core/BP_Show.BP_Show_C"))
+  (Class|WBPStage|FitTextSize :self (Class|BPShow|GetStage :self _show) :Scale (select (== _s 125) 1.25 (select (== _s 115) 1.15 1.0)))
+  (print (cat "NHOS: OPTIONS text_size=" (Utilities|String|ToString(Integer) _s))))

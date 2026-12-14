@@ -1,0 +1,24 @@
+; WBP_Stage.FitTextSize(Scale) (T135): at a Text size above 100% (BPC_Stagehand.ApplyTextSize), the three panels across
+; the top (the phase header, the event banner and the role card) keep their 100% width and place on screen: their
+; designed widths (720, 660, 420) and the banner's left offset (768, its StageArea slot) divided by the scale. Their text
+; grows and wraps onto more lines, so the row still fits between the edges and the card stays clear of the robots.
+; In the card, the "Note: ... (bots only)" row (NoteHidden) is a wrap box and "The cast knows you as ..." (MeText) wraps,
+; so neither is cut off at the narrower width.
+; Scene Prep's panel (PrepSize) narrows to fit between the earpiece (EarSpot: at most 560 wide above 100%) and the
+; role card, measured in PIE: 650 wide at 115%, 560 at 125%, with its left offset 85 in place of 110. Above 100% its height is capped at 547 / Scale - 34, which keeps its top under the
+; robots' feet (about 0.49 of the screen's height down); the scene text (SceneScroll) scrolls when it is longer.
+; TextScale keeps the scale for EarSpot.
+(fn FitTextSize (Scale)
+  (set TextScale Scale)
+  (Layout|SizeBox|SetWidthOverride :self (Variables|WBP_Stage|GetHeaderSize) :InWidthOverride (/ 720.0 Scale))
+  (Layout|SizeBox|SetWidthOverride :self (Variables|WBP_Stage|GetBannerSize) :InWidthOverride (/ 660.0 Scale))
+  (Layout|SizeBox|SetWidthOverride :self (Variables|WBP_Stage|GetInfoSize) :InWidthOverride (/ 420.0 Scale))
+  (bind _bs (Slot|SlotasOverlaySlot (Variables|WBP_Stage|GetBannerSize)))
+  (Layout|OverlaySlot|SetPadding :self _bs :InPadding (Utilities|Struct|MakeMargin :Left (/ 768.0 Scale) :Top 24.0 :Right 0.0 :Bottom 0.0))
+  (Layout|SizeBox|SetWidthOverride :self (Variables|WBP_Stage|GetPrepSize) :InWidthOverride (select (> Scale 1.2) 560.0 (select (> Scale 1.0) 650.0 660.0)))
+  (bind _ps (Slot|SlotasOverlaySlot (Variables|WBP_Stage|GetPrepSize)))
+  (Layout|OverlaySlot|SetPadding :self _ps :InPadding (Utilities|Struct|MakeMargin :Left (select (> Scale 1.0) 85.0 110.0) :Top 0.0 :Right 0.0 :Bottom 24.0))
+  (if (> Scale 1.0)
+    (Layout|SizeBox|SetMaxDesiredHeight :self (Variables|WBP_Stage|GetPrepSize) :InMaxDesiredHeight (- (/ 547.0 Scale) 34.0))
+    (else
+      (Layout|SizeBox|ClearMaxDesiredHeight :self (Variables|WBP_Stage|GetPrepSize)))))

@@ -216,7 +216,7 @@ Size, weight, color and position follow this ranking: the first column is the bi
 
 | Screen | See first | Do next |
 | --- | --- | --- |
-| Title | The name, as a playbill over the stage | Play, on our relay. It stays greyed out, with a short line on why, until at least 3 AIs are working and today's budget isn't used up. Own keys and Test for Free are secondary buttons, each with one line on what it needs. |
+| Title | The name, as a playbill over the stage | Play, on our relay. It stays greyed out, with a short line on why, until at least 3 AIs are working and today's budget isn't used up. Own keys and Test for Free are secondary buttons, each with one line on what it needs. The "Tonight's show" panel has two accessibility options under Stagehand tips, both kept on the player's computer: Text size (100% or 115%, which scales the whole UI) and Turn timer (normal, twice the time, or off). |
 | Key entry | Which providers still need a key | Save and Play |
 | AI service unavailable | What went wrong, in one sentence | Enter your own keys |
 | Scene Prep | The scene in the middle, then your part and the note's clue | Start the scene |
