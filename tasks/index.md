@@ -13,7 +13,7 @@ Next free ID: T137
 
 | ID | Title | Status | Priority | Depends on | Areas | Claim |
 |---|---|---|---|---|---|---|
-| [T135](T135.md) | Accessibility options: a UI scale and an Extra time toggle | blocked | 80 | T134 | `Content/NHOS/UI/WBP_Title.uasset`, `Content/NHOS/UI/WBP_Stage.uasset`, `Content/NHOS/Core/BP_Show.uasset`, `Content/NHOS/Core/BPC_Stagehand.uasset`, `Content/NHOS/Data/input.json`, `Content/NHOS/UI/WBP_HowToPlay.uasset`, `Graphs/`, `Docs/Design/TurnInput.md`, `Docs/Design/ArtInspiration.md`, `Docs/tasks/T135.md` | |
+| [T135](T135.md) | Accessibility options: a UI scale and an Extra time toggle | blocked | 80 | T134 | `Content/NHOS/UI/WBP_Title.uasset`, `Content/NHOS/UI/WBP_Stage.uasset`, `Content/NHOS/Core/BP_Show.uasset`, `Content/NHOS/Core/BPC_Stagehand.uasset`, `Content/NHOS/Data/input.json`, `Content/NHOS/UI/WBP_HowToPlay.uasset`, `Graphs/`, `Docs/Design/TurnInput.md`, `Docs/Design/ArtInspiration.md`, `Docs/tasks/T135.md` | CyberPower-GXi 2026-12-14 00:03 |
 | [T113](T113.md) | A cover, screenshots and a trailer that make people want to play | todo | 90 | T119, T129, T122, T132, T133, T134, T135 | `Docs/ItchMedia/`, `Docs/ItchPage.md`, `.gitattributes`, `Content/NHOS/Media/`, `Docs/tasks/T113.md` | |
 | [T120](T120.md) | The Mac game remembers its keys and its first show | todo | 100 | none | `Content/NHOS/Core/BPC_LLMClient.uasset`, `Content/NHOS/Core/BPC_Stagehand.uasset`, `Graphs/BPC_LLMClient/`, `Graphs/BPC_Stagehand/`, `Docs/Builds.md`, `Docs/ItchPage.md`, `Docs/tasks/T120.md` | |
 | [T123](T123.md) | The web, part 1: a spike on the UE 5.9 Preview | todo | 130 | none | `Docs/Web/`, `Docs/tasks/` | |
