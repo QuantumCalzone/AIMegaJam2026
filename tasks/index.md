@@ -2,7 +2,7 @@
 
 This is the list of every task that is not finished, one line each. Agents read it to pick their work, and the slash commands keep it up to date. Finished tasks move to [archive.md](archive.md), so this list stays small.
 
-Next free ID: T138
+Next free ID: T139
 
 - ID: permanent. It never changes and is never used again. It links to the task file, which holds the goal, the design link and the "Done when" lines.
 - Status: `todo`, `in progress`, `checking`, `blocked` (it needs the user) or `needs rework` (it failed its check). A `done` task leaves this list.
@@ -22,3 +22,4 @@ Next free ID: T138
 | [T127](T127.md) | The web, part 5: the game's files and modes in a browser | todo | 170 | T123, T124, T120 | `Content/NHOS/Core/`, `Content/NHOS/UI/WBP_Title.uasset`, `Graphs/`, `Config/DefaultGame.ini`, `Docs/Design/`, `Docs/tasks/T127.md` | |
 | [T128](T128.md) | The web, part 6: the web build on itch.io | todo | 180 | T124, T125, T126, T127 | `Docs/Builds.md`, `Docs/ItchPage.md`, `Tools/deploy_itch.py`, `Tools/check_build_secrets.py`, `Content/Python/`, `Docs/tasks/T128.md` | |
 | [T137](T137.md) | Scene Prep fits a 125% text size | todo | 190 | T135 | `Content/NHOS/UI/WBP_Stage.uasset`, `Content/NHOS/UI/WBP_Title.uasset`, `Content/NHOS/Core/BPC_Stagehand.uasset`, `Graphs/`, `Docs/Design/ArtInspiration.md`, `Docs/tasks/T135.md` | |
+| [T138](T138.md) | Loose ends at 115% text, and a lost click on Action! | todo | 200 | none | `Content/NHOS/UI/WBP_Stage.uasset`, `Content/NHOS/UI/WBP_HowToPlay.uasset`, `Content/NHOS/UI/WBP_Earpiece.uasset`, `Graphs/`, `Docs/tasks/T138.md` | |
