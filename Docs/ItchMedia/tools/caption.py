@@ -11,7 +11,11 @@ Kinds:
     hook   big centred words, white with an ink outline and a soft shadow; {you:...} {gold:...} {red:...}
            {openai:...} {anthropic:...} {spacexai:...} {meta:...} colour a stretch
     quote  a chat-style ink panel at the bottom: the speaker's seat bar and name, then the line, word for
-           word as the show logged it ("NHOS:" lines)
+           word as the show logged it ("NHOS:" lines); the line at 70 px, the name at 0.8 x that but never
+           under 56 px (quote_sizes)
+
+Every caption stays inside the title-safe area, 5% in from each edge (SAFE: 96 px left and right, 54 px top
+and bottom at 1080p); cut_trailer.py checks it.
     stamp  a tilted curtain-red slab with white letters, for CUT! and the like
     title  the end card's name, in the cover's style (gold gradient, ink outline), with a line under it
 
@@ -34,6 +38,9 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 UE_ROOT = os.environ.get("UE_ROOT", "E:/Epic Games/UE_5.8")
 FONTS = os.path.join(UE_ROOT, "Engine", "Content", "Slate", "Fonts")
 W, H = 1920, 1080
+MIN_PX = 56                 # nothing is set smaller at 1080p (11 px on a phone 390 px wide)
+SAFE = (96, 54)             # the title-safe margin, 5% of the width and of the height: every caption stays inside
+QUOTE_SIZE = 70             # a quote's line; its speaker's name is 0.8 x that, never under MIN_PX
 
 INK = (0x16, 0x12, 0x25)
 OLD_GOLD = (0xA9, 0x87, 0x3A)
@@ -76,13 +83,26 @@ def outlined(canvas, xy, text, f, fill, stroke, anchor="ls", shadow=True):
     ImageDraw.Draw(canvas).text(xy, text, font=f, fill=fill, anchor=anchor, stroke_width=stroke, stroke_fill=INK)
 
 
-def veiled(veil):
-    """A blank caption frame, or one with an ink veil (0..1) over the whole shot, to quiet a busy background."""
-    return Image.new("RGBA", (W, H), INK + (round(255 * veil),) if veil else (0, 0, 0, 0))
+def veiled(veil, veil_from=None, ramp=240):
+    """A blank caption frame, or one with an ink veil (0..1) to quiet a busy background: over the whole shot, or,
+    with veil_from (px), only below that line, rising to full strength over `ramp` px."""
+    if not veil:
+        return Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    if veil_from is None:
+        return Image.new("RGBA", (W, H), INK + (round(255 * veil),))
+    col = Image.new("L", (1, H))
+    for y in range(H):
+        k = min(1.0, max(0.0, (y - float(veil_from)) / ramp))
+        col.putpixel((0, y), round(255 * veil * (k * k * (3 - 2 * k))))
+    img = Image.new("RGBA", (W, H), INK + (0,))
+    img.putalpha(col.resize((W, H)))
+    return img
 
 
-def hook(text, size=104, y_center=None, veil=0.0):
-    img = veiled(veil)
+def hook(text, size=104, y_center=None, veil=0.0, panel=False, veil_from=None, x_left=None):
+    """Big words, centred, or left-aligned at x_left (px). panel: an ink plate with old-gold trim behind each
+    line, for a line over a background of its own colour (a bot's name over that bot)."""
+    img = veiled(veil, veil_from)
     f = font("Black", size)
     lines = text.split("|")
     lead = round(size * 1.18)
@@ -90,9 +110,14 @@ def hook(text, size=104, y_center=None, veil=0.0):
     for i, line in enumerate(lines):
         parts = runs(line)
         width = sum(f.getlength(t) for t, _ in parts)
-        x = (W - width) / 2
+        x = (W - width) / 2 if x_left is None else float(x_left)
+        if panel:
+            px, top, bot = round(size * 0.5), y0 + i * lead - size * 0.98, y0 + i * lead + size * 0.40
+            d = ImageDraw.Draw(img)
+            d.rounded_rectangle((x - px, top, x + width + px, bot), round(size * 0.22), fill=INK + (225,),
+                                outline=OLD_GOLD, width=4)
         for t, col in parts:
-            outlined(img, (x, y0 + i * lead), t, f, col, stroke=max(4, size // 14))
+            outlined(img, (x, y0 + i * lead), t, f, col, stroke=max(4, size // 14), shadow=not panel)
             x += f.getlength(t)
     return img
 
@@ -111,18 +136,50 @@ def wrap(text, f, max_w):
     return lines
 
 
-def quote(speaker, line, size=58, max_w=1500):
+def wrap_balanced(text, f, max_w):
+    """Two lines instead of a long line and a one-word widow: break after a sentence where both lines fit and
+    the shorter is at least a quarter of the longer, else at the most even point. Never more lines than wrap()."""
+    greedy = wrap(text, f, max_w)
+    if len(greedy) != 2:
+        return greedy
+    words = text.split()
+    fits, sentence = [], []
+    for i in range(1, len(words)):
+        a, b = " ".join(words[:i]), " ".join(words[i:])
+        wa, wb = f.getlength(a), f.getlength(b)
+        if max(wa, wb) > max_w:
+            continue
+        fits.append((max(wa, wb), [a, b]))
+        if a.rstrip("”")[-1] in ".?!" and min(wa, wb) >= 0.25 * max(wa, wb):
+            sentence.append((max(wa, wb), [a, b]))
+    pick = min(sentence or fits, key=lambda x: x[0], default=None)
+    return pick[1] if pick else greedy
+
+
+def quote_lines(line, size=QUOTE_SIZE, max_w=1500):
+    """The lines a quote is set in, with its curly quotes."""
+    return wrap_balanced(f"“{line}”", font("Bold", size), max_w)
+
+
+def quote_sizes(size=QUOTE_SIZE):
+    """The font sizes a quote sets, in px: its line, and its speaker's name (0.8 x the line, never under MIN_PX)."""
+    return {"line": size, "speaker's name": max(MIN_PX, round(size * 0.8))}
+
+
+def quote(speaker, line, size=QUOTE_SIZE, max_w=1500):
     """A chat line, big: the seat bar, the name in its seat color, the words in white, on an ink panel."""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    name_f, line_f = font("Black", round(size * 0.8)), font("Bold", size)
-    body = wrap(f"\u201c{line}\u201d", line_f, max_w)
+    name_px = quote_sizes(size)["speaker's name"]
+    name_f, line_f = font("Black", name_px), font("Bold", size)
+    body = quote_lines(line, size, max_w)
     pad, bar, gap = 32, 12, 12
     lead = round(size * 1.25)
-    name_h = round(size * 0.8)
+    name_h = name_px
     text_w = max([line_f.getlength(b) for b in body] + [name_f.getlength(speaker)])
     pw = round(text_w + pad * 2 + bar + 24)
     ph = round(pad * 2 + name_h + gap + lead * len(body) - (lead - size))
-    x0, y0 = (W - pw) // 2, H - 48 - ph            # 48 from the bottom: clear of a phone's player bar
+    # 10 px inside the title-safe margin (64 px from the bottom), which also clears a phone's player bar
+    x0, y0 = (W - pw) // 2, H - SAFE[1] - 10 - ph
     d = ImageDraw.Draw(img)
     sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
     ImageDraw.Draw(sh).rounded_rectangle((x0, y0 + 8, x0 + pw, y0 + ph + 8), 24, fill=(0, 0, 0, 150))
@@ -154,13 +211,14 @@ def stamp(text, size=200, angle=-8):
     return img
 
 
-def title(sub, size=190, veil=0.0):
-    """NO HUMANS / ON SET in the cover's style, and one white line under it (for "Free on itch.io")."""
-    img = veiled(veil)
+def title(sub, size=190, veil=0.0, y_top=None, veil_from=None):
+    """NO HUMANS / ON SET in the cover's style, and one white line under it (for "Free on itch.io").
+    y_top: where the name's capitals start, px (default 24% down the frame). veil_from: see veiled()."""
+    img = veiled(veil, veil_from)
     f = font("Black", size)
     cap = 0.711 * size
     lines = [("NO HUMANS", 0.02), ("ON SET", 0.08)]
-    top = H * 0.24
+    top = H * 0.24 if y_top is None else float(y_top)
     stroke = round(size * 0.06)
     fills, outline = [], Image.new("L", img.size, 0)
     for text, track in lines:

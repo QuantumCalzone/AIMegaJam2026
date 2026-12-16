@@ -1,0 +1,840 @@
+{
+ "A": {
+  "robots": {
+   "human": {
+    "loc": [
+     35,
+     0
+    ],
+    "yaw": "camera",
+    "emote": "scared"
+   },
+   "visionary": {
+    "loc": [
+     155,
+     -190
+    ],
+    "yaw": "human",
+    "mix": 0.6,
+    "emote": "suspicious"
+   },
+   "worrier": {
+    "loc": [
+     210,
+     -95
+    ],
+    "yaw": "human",
+    "mix": 0.6,
+    "emote": "suspicious"
+   },
+   "overclocker": {
+    "loc": [
+     210,
+     95
+    ],
+    "yaw": "human",
+    "mix": 0.6,
+    "emote": "angry"
+   },
+   "copycat": {
+    "loc": [
+     155,
+     190
+    ],
+    "yaw": "human",
+    "mix": 0.6,
+    "emote": "smug"
+   }
+  },
+  "lit": [
+   "human"
+  ],
+  "backdrop": "",
+  "dim": {
+   "BackdropWashL": 0.8,
+   "BackdropWashR": 0.8,
+   "FrontWash": 0.12,
+   "FillLight": 0.1,
+   "KeyLight": 0.25,
+   "RimPink": 2.2,
+   "RimCyan": 2.2
+  },
+  "spots": [
+   {
+    "from": "human",
+    "loc": [
+     35,
+     0,
+     430
+    ],
+    "look": [
+     35,
+     0,
+     0
+    ],
+    "intensity": 5000,
+    "inner": 10,
+    "outer": 16,
+    "radius": 900
+   }
+  ],
+  "camera": {
+   "loc": [
+    -225,
+    0,
+    80
+   ],
+   "look": [
+    85,
+    0,
+    140
+   ],
+   "focal": 24,
+   "fstop": 2.0,
+   "focus": "human",
+   "focus_z": 125,
+   "pp": {
+    "auto_exposure_bias": 5.5
+   }
+  },
+  "tint": {
+   "BackdropWashL": [
+    1.0,
+    0.1,
+    0.14
+   ],
+   "BackdropWashR": [
+    1.0,
+    0.1,
+    0.14
+   ]
+  }
+ },
+ "B": {
+  "robots": {
+   "visionary": {
+    "loc": [
+     -70,
+     -290
+    ],
+    "yaw": "camera",
+    "emote": "suspicious"
+   },
+   "worrier": {
+    "loc": [
+     -70,
+     -195
+    ],
+    "yaw": "camera",
+    "emote": "suspicious"
+   },
+   "overclocker": {
+    "loc": [
+     -70,
+     -100
+    ],
+    "yaw": "camera",
+    "emote": "suspicious"
+   },
+   "copycat": {
+    "loc": [
+     -70,
+     -5
+    ],
+    "yaw": "camera",
+    "emote": "suspicious"
+   },
+   "human": {
+    "loc": [
+     -90,
+     150
+    ],
+    "yaw": "camera",
+    "emote": "worried"
+   }
+  },
+  "lit": [
+   "human"
+  ],
+  "dim": {
+   "BackdropWashL": 0.8,
+   "BackdropWashR": 0.8,
+   "FrontWash": 0.3,
+   "FillLight": 0.2,
+   "KeyLight": 0.5,
+   "RimPink": 2.0,
+   "RimCyan": 2.0
+  },
+  "backdrop": "",
+  "spots": [
+   {
+    "from": "human",
+    "loc": [
+     -90,
+     150,
+     430
+    ],
+    "look": [
+     -90,
+     150,
+     0
+    ],
+    "intensity": 6000,
+    "inner": 10,
+    "outer": 16,
+    "radius": 900
+   },
+   {
+    "from": "overclocker",
+    "loc": [
+     -700,
+     150,
+     480
+    ],
+    "look": [
+     -90,
+     150,
+     110
+    ],
+    "intensity": 4500,
+    "inner": 5,
+    "outer": 8,
+    "radius": 2000,
+    "color": [
+     1,
+     0.95,
+     0.85
+    ]
+   }
+  ],
+  "camera": {
+   "loc": [
+    -860,
+    -60,
+    40
+   ],
+   "look": [
+    -70,
+    -60,
+    100
+   ],
+   "focal": 47,
+   "fstop": 2.0,
+   "focus": 780,
+   "pp": {
+    "auto_exposure_bias": 5.5
+   }
+  },
+  "tint": {
+   "BackdropWashL": [
+    0.25,
+    0.2,
+    1.0
+   ],
+   "BackdropWashR": [
+    0.6,
+    0.1,
+    0.9
+   ]
+  }
+ },
+ "C": {
+  "robots": {
+   "human": {
+    "loc": [
+     54,
+     -162
+    ],
+    "yaw": "camera",
+    "yaw_add": 15,
+    "emote": "worried"
+   },
+   "visionary": {
+    "loc": [
+     12,
+     243
+    ],
+    "yaw": "human",
+    "mix": 0.5,
+    "emote": "suspicious"
+   },
+   "worrier": {
+    "loc": [
+     -20,
+     138
+    ],
+    "yaw": "human",
+    "mix": 0.5,
+    "emote": "suspicious"
+   },
+   "overclocker": {
+    "loc": [
+     -52,
+     44
+    ],
+    "yaw": "human",
+    "mix": 0.5,
+    "emote": "angry"
+   },
+   "copycat": {
+    "loc": [
+     -80,
+     -40
+    ],
+    "yaw": "human",
+    "mix": 0.5,
+    "emote": "smug"
+   }
+  },
+  "lit": [
+   "human"
+  ],
+  "backdrop": "",
+  "dim": {
+   "FrontWash": 0.55,
+   "KeyLight": 0.55,
+   "FillLight": 0.6
+  },
+  "spots": [
+   {
+    "from": "visionary",
+    "loc": [
+     260,
+     60,
+     300
+    ],
+    "look": [
+     -90,
+     120,
+     125
+    ],
+    "intensity": 4500,
+    "inner": 18,
+    "outer": 30,
+    "radius": 1500,
+    "color": [
+     1,
+     0.92,
+     0.8
+    ]
+   },
+   {
+    "from": "copycat",
+    "loc": [
+     200,
+     300,
+     250
+    ],
+    "look": [
+     -90,
+     100,
+     110
+    ],
+    "intensity": 2500,
+    "inner": 20,
+    "outer": 40,
+    "radius": 1500,
+    "color": [
+     0.8,
+     0.9,
+     1
+    ]
+   },
+   {
+    "from": "overclocker",
+    "loc": [
+     320,
+     -230,
+     230
+    ],
+    "look": [
+     81,
+     -164,
+     130
+    ],
+    "intensity": 1500,
+    "inner": 15,
+    "outer": 30,
+    "radius": 1200,
+    "color": [
+     1,
+     0.9,
+     0.8
+    ]
+   }
+  ],
+  "camera": {
+   "loc": [
+    270,
+    -170,
+    115
+   ],
+   "look": [
+    -150,
+    50,
+    172
+   ],
+   "focal": 24,
+   "fstop": 2.8,
+   "focus": "human",
+   "focus_z": 130,
+   "pp": {
+    "auto_exposure_bias": 5.7
+   }
+  }
+ },
+ "D": {
+  "robots": {
+   "human": {
+    "loc": [
+     60,
+     0
+    ],
+    "yaw": "camera",
+    "emote": "scared"
+   },
+   "visionary": {
+    "loc": [
+     95,
+     -84
+    ],
+    "yaw": "human",
+    "mix": 0.75,
+    "emote": "suspicious"
+   },
+   "overclocker": {
+    "loc": [
+     95,
+     86
+    ],
+    "yaw": "human",
+    "mix": 0.75,
+    "emote": "angry"
+   },
+   "worrier": {
+    "loc": [
+     300,
+     -55
+    ],
+    "yaw": "human",
+    "mix": 0.8,
+    "emote": "suspicious"
+   },
+   "copycat": {
+    "loc": [
+     320,
+     4
+    ],
+    "yaw": "human",
+    "mix": 0.8,
+    "emote": "smug"
+   }
+  },
+  "lit": [
+   "human"
+  ],
+  "backdrop": "",
+  "dim": {
+   "BackdropWashL": 0.4,
+   "BackdropWashR": 0.4,
+   "FrontWash": 0.03,
+   "FillLight": 0.02,
+   "KeyLight": 0.05,
+   "RimPink": 1.2,
+   "RimCyan": 1.2,
+   "FootGlow0": 0.1,
+   "FootGlow1": 0.1,
+   "FootGlow2": 0.1
+  },
+  "tint": {
+   "BackdropWashL": [
+    1.0,
+    0.1,
+    0.14
+   ],
+   "BackdropWashR": [
+    1.0,
+    0.1,
+    0.14
+   ]
+  },
+  "spots": [
+   {
+    "from": "human",
+    "loc": [
+     60,
+     0,
+     430
+    ],
+    "look": [
+     60,
+     0,
+     0
+    ],
+    "intensity": 4500,
+    "inner": 6,
+    "outer": 11,
+    "radius": 900
+   },
+   {
+    "from": "copycat",
+    "loc": [
+     -260,
+     -170,
+     330
+    ],
+    "look": [
+     60,
+     0,
+     135
+    ],
+    "intensity": 2500,
+    "inner": 6,
+    "outer": 10,
+    "radius": 1500,
+    "color": [
+     1,
+     0.95,
+     0.88
+    ]
+   }
+  ],
+  "camera": {
+   "loc": [
+    -320,
+    0,
+    130
+   ],
+   "look": [
+    60,
+    0,
+    102
+   ],
+   "focal": 85,
+   "fstop": 2.0,
+   "focus": "human",
+   "focus_z": 135,
+   "pp": {
+    "auto_exposure_bias": 5.0
+   }
+  }
+ },
+ "E": {
+  "robots": {
+   "human": {
+    "loc": [
+     60,
+     0
+    ],
+    "yaw": "camera",
+    "emote": "scared"
+   },
+   "worrier": {
+    "loc": [
+     85,
+     -80
+    ],
+    "yaw": "human",
+    "mix": 0.7,
+    "emote": "suspicious"
+   },
+   "visionary": {
+    "loc": [
+     85,
+     82
+    ],
+    "yaw": "human",
+    "mix": 0.7,
+    "emote": "angry"
+   },
+   "overclocker": {
+    "loc": [
+     280,
+     -60
+    ],
+    "yaw": "human",
+    "mix": 0.8,
+    "emote": "angry"
+   },
+   "copycat": {
+    "loc": [
+     280,
+     62
+    ],
+    "yaw": "human",
+    "mix": 0.8,
+    "emote": "suspicious"
+   }
+  },
+  "lit": [
+   "human"
+  ],
+  "backdrop": "",
+  "dim": {
+   "BackdropWashL": 0.4,
+   "BackdropWashR": 0.4,
+   "FrontWash": 0.03,
+   "FillLight": 0.02,
+   "KeyLight": 0.05,
+   "RimPink": 1.2,
+   "RimCyan": 1.2,
+   "FootGlow0": 0.1,
+   "FootGlow1": 0.1,
+   "FootGlow2": 0.1
+  },
+  "tint": {
+   "BackdropWashL": [
+    0.35,
+    0.15,
+    1.0
+   ],
+   "BackdropWashR": [
+    0.6,
+    0.1,
+    0.9
+   ]
+  },
+  "spots": [
+   {
+    "from": "human",
+    "loc": [
+     60,
+     0,
+     430
+    ],
+    "look": [
+     60,
+     0,
+     0
+    ],
+    "intensity": 4500,
+    "inner": 6,
+    "outer": 11,
+    "radius": 900
+   },
+   {
+    "from": "copycat",
+    "loc": [
+     -150,
+     -160,
+     300
+    ],
+    "look": [
+     60,
+     0,
+     135
+    ],
+    "intensity": 2500,
+    "inner": 6,
+    "outer": 10,
+    "radius": 1500,
+    "color": [
+     1,
+     0.95,
+     0.88
+    ]
+   }
+  ],
+  "camera": {
+   "loc": [
+    -190,
+    0,
+    98
+   ],
+   "look": [
+    60,
+    0,
+    104
+   ],
+   "focal": 55,
+   "fstop": 2.0,
+   "focus": "human",
+   "focus_z": 135,
+   "pp": {
+    "auto_exposure_bias": 5.0
+   }
+  }
+ },
+ "F": {
+  "robots": {
+   "human": {
+    "loc": [
+     60,
+     0
+    ],
+    "yaw": "camera",
+    "emote": "scared"
+   },
+   "visionary": {
+    "loc": [
+     230,
+     -62
+    ],
+    "yaw": "human",
+    "mix": 0.3,
+    "emote": "suspicious"
+   },
+   "overclocker": {
+    "loc": [
+     230,
+     64
+    ],
+    "yaw": "human",
+    "mix": 0.3,
+    "emote": "angry"
+   },
+   "worrier": {
+    "loc": [
+     330,
+     -40
+    ],
+    "yaw": "human",
+    "mix": 0.3,
+    "emote": "suspicious"
+   },
+   "copycat": {
+    "loc": [
+     330,
+     42
+    ],
+    "yaw": "human",
+    "mix": 0.3,
+    "emote": "suspicious"
+   }
+  },
+  "lit": [
+   "human",
+   "visionary",
+   "overclocker",
+   "worrier",
+   "copycat"
+  ],
+  "backdrop": "",
+  "dim": {
+   "BackdropWashL": 0.15,
+   "BackdropWashR": 0.15,
+   "FrontWash": 0.03,
+   "FillLight": 0.02,
+   "KeyLight": 0.05,
+   "RimPink": 0.25,
+   "RimCyan": 0.25,
+   "FootGlow0": 0.1,
+   "FootGlow1": 0.1,
+   "FootGlow2": 0.1
+  },
+  "tint": {
+   "BackdropWashL": [
+    1.0,
+    0.1,
+    0.14
+   ],
+   "BackdropWashR": [
+    1.0,
+    0.1,
+    0.14
+   ]
+  },
+  "spots": [
+   {
+    "from": "human",
+    "loc": [
+     60,
+     0,
+     430
+    ],
+    "look": [
+     60,
+     0,
+     0
+    ],
+    "intensity": 3000,
+    "inner": 6,
+    "outer": 11,
+    "radius": 900
+   },
+   {
+    "from": "visionary",
+    "loc": [
+     -240,
+     -150,
+     320
+    ],
+    "look": [
+     60,
+     0,
+     135
+    ],
+    "intensity": 1000,
+    "inner": 6,
+    "outer": 10,
+    "radius": 1500,
+    "color": [
+     1,
+     0.95,
+     0.88
+    ]
+   },
+   {
+    "from": "overclocker",
+    "loc": [
+     230,
+     64,
+     430
+    ],
+    "look": [
+     230,
+     64,
+     0
+    ],
+    "intensity": 0
+   },
+   {
+    "from": "worrier",
+    "loc": [
+     330,
+     -40,
+     430
+    ],
+    "look": [
+     330,
+     -40,
+     0
+    ],
+    "intensity": 0
+   },
+   {
+    "from": "copycat",
+    "loc": [
+     330,
+     42,
+     430
+    ],
+    "look": [
+     330,
+     42,
+     0
+    ],
+    "intensity": 0
+   }
+  ],
+  "camera": {
+   "loc": [
+    -300,
+    0,
+    128
+   ],
+   "look": [
+    60,
+    0,
+    122
+   ],
+   "focal": 135,
+   "fstop": 1.4,
+   "focus": "human",
+   "focus_z": 135,
+   "pp": {
+    "auto_exposure_bias": 5.0
+   }
+  }
+ }
+}

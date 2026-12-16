@@ -20,9 +20,9 @@ The text for the game's itch.io page: step 3 of [T21](tasks/T21.md), used for th
 | Uploads | `no-humans-on-set-windows.zip`, from butler's channel `windows`, marked Windows (T89), and `no-humans-on-set-mac.zip`, from butler's channel `mac`, marked macOS (T92): each push that changes the game replaces its platform's file (see "Deploys to itch.io" in `Docs/Builds.md`). The PC pushes the Windows file and the Mac the Mac file, each from Tools > itch.io. Since 2026-11-17 the page holds no jam zip (`QuantumCalzone_NoHumansOnSet_Windows.zip`); never replace one that goes up through the web form. |
 | Genre | Other |
 | Tags | social-deduction, ai, llm, improv, comedy, robots, text-based, unreal-engine |
-| Cover image | 630 × 500, a crop of the theater mid-scene |
-| Screenshots | The theater mid-scene, Scene Prep, Free Talk, the reveal stamp, the end screen, and the title screen with the three ways to play |
-| Gameplay video | The gameplay video made for the jam |
+| Cover image | `Docs/ItchMedia/cover.png` (630 × 500), or `cover_full.png` (2520 × 2000) for a sharper upload: the scared cardboard box between OpenAI and SpaceXAI, with "You're the only human." above the name. A render of the game itself (T113; picked 2026-12-16). |
+| Screenshots | Five, uploaded in this order, from `Docs/ItchMedia/screenshots/`: `01-free-talk.png` (an AI accuses you in Free Talk), `02-the-scene.png` (a thrown prop and the action builder), `03-the-cut.png` (the META IS AN AI stamp), `04-scene-prep.png`, `05-end-screen.png` (YOU WIN and what the AIs thought). Each is 1920 × 1080, a frame of a real show on Play; that folder's `README.md` has the proof for every AI line. Spares there: the YOU ARE THE HUMAN stamp, the win reveal and the title screen. |
+| Gameplay video | The trailer, `Docs/ItchMedia/trailer.mp4` (57 s). itch.io takes a YouTube or Vimeo link, not a file: upload it to YouTube with the title, description and credits in `Docs/ItchMedia/trailer.md`, then paste the link here: **[YOU: the YouTube link]**. |
 | Theme: color | BG `#0E0B18`, BG 2 `#161225`, Text `#FFFFFF`, Link `#F2C14E` (itch.io also paints the Download button in it). Under More options: border `#A9873A`, and if it asks for a button text color, `#161225`. These are the game's own UI colors (the palette in `Docs/Design/ArtInspiration.md`): the ink panels, white text, gold for "act now" and the old-gold trim. Curtain red can't be the link color: red on ink measures 3.2:1. |
 | Theme: text | Font Roboto (the game's body font, and the cover's), size Large. If More options offers a header font, Roboto there too. |
 | Theme: layout | Screenshots: Sidebar, so they stay in view beside the long description. |
@@ -33,7 +33,7 @@ The text for the game's itch.io page: step 3 of [T21](tasks/T21.md), used for th
 - **Yes, it does.**
 - **Text and dialogue:** yes. Four LLMs write the AI actors' lines live during every show. The prompts, scene cards and director's notes were written with Claude.
 - **Code:** yes. Claude agents built the Blueprints through Unreal MCP.
-- **Graphics:** yes. The costume headpieces, the story props and the opera-house set pieces are 3D models we made with Meshy (image to 3D) from reference images we made with Leonardo.ai. Claude agents built the theater, the robots and the backdrops in the editor from the engine's basic shapes.
+- **Graphics:** yes. The costume headpieces, the story props and the opera-house set pieces are 3D models we made with Meshy (image to 3D) from reference images we made with Leonardo.ai. Claude agents built the theater, the robots and the backdrops in the editor from the engine's basic shapes. The cover, the screenshots and the trailer (T113) are frames of the game itself, with no generated image and no paint-over. The page's banner is still cut from the jam's key art, which was made with Leonardo.ai's edit model from our own concept images.
 - **Sound:** no **[T20: confirm once the audio is in]**.
 
 ---

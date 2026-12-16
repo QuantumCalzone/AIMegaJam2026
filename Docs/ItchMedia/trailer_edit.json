@@ -1,0 +1,142 @@
+{
+  "_about": [
+    "The trailer's edit list, for tools/cut_trailer.py (its docstring explains every field). Final cut 1, 2026-12-16:",
+    "the no-UI plates on the hook, the close-ups, the house, the montage and the end card; everything else is real",
+    "footage from show2 (a loss) and show3 (a win), both on Play (NHOS: MODE relay), each shot zoomed into the 4:4:4",
+    "master (\"master\": true) so the game's own speech bubbles and stamps read at 640 px wide. No quote card: every AI",
+    "line on screen is the speaker's own bubble, word for word; each \"_proof\" is its .nhos.txt line and its",
+    ".timeline.txt say/typed/gone times (.mp4 seconds). Views are [cx, cy, zoom]; each \"_box\" is the source",
+    "rectangle it shows (x, y, width), chosen to leave out the game's panels, other bubbles and the money-burn icon.",
+    "Positions are bar.beat at 126.006 BPM: bar 1 is at 0 s, a bar is 1.9047 s, bar 31 (the end) is 57.14 s.",
+    "Check it:   python Docs/ItchMedia/tools/cut_trailer.py Docs/ItchMedia/trailer_edit.json --validate",
+    "Cut it:     python Docs/ItchMedia/tools/cut_trailer.py Docs/ItchMedia/trailer_edit.json --out Docs/ItchMedia/trailer.mp4 --check"
+  ],
+  "_music_map": [
+    "01_title.flac, measured with tools/trailer_beats.py: 69.06 s, 126.006 BPM, beat k at 0.3776 + 0.47617 k s.",
+    "Its bar moves by one beat in the middle: downbeats at 1.806 + 1.9047 n s up to 28.5 s, at 29.900 + 1.9047 n s after.",
+    "It is a seamless loop from the middle of a longer take: it has no intro and no ending of its own.",
+    "beat 3 (1.81 s) the opening tutti lands; beats 31-58 F then B flat, loud and soft bars; beats 59-61 a",
+    "three-beat transition (skipped); beat 62 (29.90 s) the light part, no basses; beat 81 a grand pause;",
+    "beat 82 (39.42 s) THE BIG HIT, F major, hits again on beats 84, 86, 88; beat 91 modulates to G, quieter;",
+    "beat 129 (61.80 s) the build; beat 137 (65.61 s) THE CLIMAX, the loudest moment; beat 140 (67.04 s) the drop.",
+    "So: segment 1 = the opening (bars 1-14), segment 2 puts the big hit on bar 20 (META IS AN AI) and the next hit",
+    "on bar 21 (YOU ARE THE HUMAN), segment 3 puts the climax on bar 27 (the end card) and fades the drop out under",
+    "the ovation."
+  ],
+  "clips_root": "Saved/ItchMedia",
+  "bar1_at": 0.0,
+  "length": "31",
+  "music": {
+    "file": "SourceAssets/Audio/music/t100/01_title.flac",
+    "bpm": 126.006,
+    "beats_per_bar": 4,
+    "beat0": 0.3776,
+    "first_downbeat": 1.806,
+    "gain_db": 0,
+    "duck": {"attack": 0.12, "release": 0.35},
+    "segments": [
+      {"at": "1", "src_beat": 3, "until": "15", "_what": "the opening tutti, then the B flat call and response"},
+      {"at": "15", "src_beat": 62, "until": "25", "_what": "the light part; the grand pause ends bar 19; the big hit on bar 20"},
+      {"at": "25", "src_beat": 129, "until": "28.4", "fade_out": "4b", "_what": "the build, the climax on bar 27, the drop fades out"}
+    ]
+  },
+  "audio": {"loudness": -14, "true_peak": -1.0, "fade_out": 1.5},
+  "video": {"crf": 18, "preset": "slow", "maxrate": "12M", "bufsize": "24M", "audio_bitrate": "256k"},
+  "shots": [
+    {"_beat": "bars 1-2: the hook", "clip": "plates/push_in.mp4", "in": 0.4167, "len": "2bar", "fade_in": 0.6,
+     "move": {"from": [0.5, 0.5, 1.0], "to": [0.5, 0.47, 1.12], "ease": "inout"},
+     "_in": "frame 25: the box jolts into surprise on the plate's frame 139 (2.317 s), so it lands on bar 2 with \"It's you.\""},
+
+    {"_beat": "bars 3-4: four close-ups, two beats each; each face turns suspicious about 0.3 s in", "clip": "plates/closeup_openai.mp4", "in": 0.55, "len": "2b"},
+    {"clip": "plates/closeup_anthropic.mp4", "in": 0.55, "len": "2b"},
+    {"clip": "plates/closeup_spacexai.mp4", "in": 0.55, "len": "2b"},
+    {"clip": "plates/closeup_meta.mp4", "in": 0.55, "len": "2b"},
+
+    {"_beat": "bars 5-6: the house, the stage lights come up", "clip": "plates/house_wide.mp4", "in": 0.4, "len": "2bar"},
+
+    {"_beat": "bars 7-8: Scene Prep: a push in on the director's note (Clue: the note is about Looks; Note: [blacked out] (bots only))",
+     "clip": "shows/show2/show2.mp4", "master": true, "in": 10.3, "len": "2bar",
+     "move": {"from": [0.86458, 0.50579, 3.6923], "to": [0.87013, 0.50394, 3.85], "ease": "inout"},
+     "_box": "from x 1400, y 400, 520 wide to x 1421, y 404, 499 wide: the note and the dark theater under the card, clear of the scene panel (x up to 1400) and of the card's text and chips"},
+
+    {"_beat": "bar 9: my move built in the action builder (> throw plush horse head at @SpaceXAI: ...) and sent", "clip": "shows/show2/show2.mp4", "master": true,
+     "in": 96.15, "len": "1bar", "speed": 1.5, "zoom": 1.76147, "center": [0.29427, 0.7158], "_box": "x 20, y 466, 1090 wide"},
+    {"_beat": "bar 10: the plush horse head flies across the stage to SpaceXAI's feet (in the air 115.3 to 116.0)", "clip": "shows/show2/show2.mp4", "master": true,
+     "in": 115.15, "len": "1bar", "zoom": 2.4, "center": [0.5, 0.4213], "game_audio": 12, "duck": 4,
+     "_box": "x 560, y 230, 800 wide: the stage under the bubbles; OpenAI's bubble is gone at 115.13, the head lands at 116.07"},
+    {"_beat": "bars 11-12: Anthropic answers the horse head", "clip": "shows/show2/show2.mp4", "master": true,
+     "in": 120.85, "len": "2bar", "zoom": 2.64828, "center": [0.57839, 0.2925], "game_audio": 11, "duck": 3,
+     "_box": "x 748, y 112, 725 wide; ends before the banner Cut! That's the scene. (124.68)",
+     "_proof": "show2.nhos.txt t=100.91 NHOS: LOG scene 1, turn 3 | Player 3 | looks at Player 5 | Let's keep this orderly, Player 5. Nobody needs a horse head today. On screen (timeline): say 119.88, typed 122.37, gone 126.68: Let's keep this orderly, you. Nobody needs a horse head today."},
+
+    {"_beat": "bars 13-18: Free Talk: three accusations, each the speaker's own bubble", "clip": "shows/show2/show2.mp4", "master": true,
+     "in": 129.27, "len": "2bar", "speed": 0.86, "zoom": 2.5098, "center": [0.56641, 0.34553], "game_audio": 11, "duck": 3,
+     "_box": "x 705, y 158, 765 wide; starts once the banner Cut! That's the scene. has slid off (129.25) and, at 0.86x, ends as the bubble goes (132.55), before Anthropic's next bubble",
+     "_proof": "show2.nhos.txt t=103.31 NHOS: LOG scene 1, free talk round 1 | Player 4 | stands still | @Player 5, the note said look every turn, but you stopped after turn one. On screen: say 127.81, typed 130.34, gone 132.55: @You, the note said look every turn, but you stopped after turn one."},
+    {"clip": "shows/show3/show3.mp4", "master": true,
+     "in": 402.88, "len": "2bar", "zoom": 2.13333, "center": [0.52604, 0.37509], "game_audio": 11, "duck": 3,
+     "_box": "x 560, y 152, 900 wide",
+     "_proof": "show3.nhos.txt t=392.05 NHOS: LOG scene 2, free talk round 1 | Player 5 | stands still | Player 3 keeps repeating the Riser order; is safety their entire personality? On screen: say 402.05, typed 404.79, gone 406.74: Anthropic keeps repeating the Riser order; is safety their entire personality?"},
+    {"clip": "shows/show2/show2.mp4", "master": true,
+     "in": 143.0, "len": "2bar", "zoom": 2.31325, "center": [0.40885, 0.35972], "game_audio": 11, "duck": 3,
+     "_box": "x 370, y 155, 830 wide",
+     "_proof": "show2.nhos.txt t=105.88 NHOS: LOG scene 1, free talk round 1 | Player 1 | stands still | @Player 4, you copied the note's clue too late and hid at Front. On screen: say 142.04, typed 144.16, gone 155.23: @Meta, you copied the note's clue too late and hid at Front."},
+
+    {"_beat": "bar 19: the vote: my pick stamps Meta HUMAN? on its ticket; the music's grand pause ends the bar", "clip": "shows/show2/show2.mp4", "master": true,
+     "in": 227.65, "len": "1bar", "zoom": 2.0, "center": [0.25781, 0.75], "game_audio": 10, "duck": 3,
+     "_box": "x 15, y 540, 960 wide: the stage's edge, the house and the ballot"},
+    {"_beat": "bar 20: META IS AN AI slams in on the big hit", "clip": "shows/show2/show2.mp4", "master": true,
+     "in": 261.45, "len": "1bar", "zoom": 1.62025, "center": [0.45964, 0.59843], "flash": 0.12, "game_audio": 13, "duck": 4,
+     "_box": "x 290, y 313, 1185 wide"},
+    {"_beat": "bars 21-22: the other ending: YOU ARE THE HUMAN on the next hit, then SpaceXAI gloats", "clip": "shows/show2/show2.mp4", "master": true,
+     "in": 549.25, "len": "2b", "zoom": 1.62025, "center": [0.45964, 0.59843], "flash": 0.1, "game_audio": 13, "duck": 4,
+     "_box": "x 290, y 313, 1185 wide"},
+    {"clip": "shows/show2/show2.mp4", "master": true,
+     "in": 564.65, "len": "2bar", "zoom": 2.4, "center": [0.36458, 0.36111], "game_audio": 11, "duck": 3,
+     "_box": "x 300, y 165, 800 wide",
+     "_proof": "show2.nhos.txt t=560.99 NHOS: LOG scene 2, reactions | Player 1 | stands still | Human caught, frying pan still warm. I win this upgrade cycle. On screen: say 564.05, typed 566.54, gone 568.51."},
+
+    {"_beat": "bars 23.3-25: a montage on the beat: a throw, faces changing, the box sweating it out", "clip": "plates/montage_prop.mp4", "in": 0.55, "len": "2b"},
+    {"clip": "plates/montage_meta_smug.mp4", "in": 0.7, "len": "1b"},
+    {"clip": "plates/montage_glare.mp4", "in": 1.75, "len": "1b"},
+    {"clip": "plates/montage_box_sweat.mp4", "in": 1.0, "len": "2b"},
+
+    {"_beat": "bars 25-26: the win: THE REVEAL, the cut robots back up with (cut) over their names; then YOU WIN", "clip": "shows/show3/show3.mp4", "master": true,
+     "in": 744.32, "len": "1bar", "speed": 0.8, "zoom": 2.64828, "center": [0.57943, 0.28139],
+     "_box": "x 750, y 100, 725 wide; from 744.32 (the banner The cast learns the truth. gone) to 745.84, at 0.8x so the whole line holds a bar",
+     "_proof": "show3.nhos.txt t=734.46 NHOS: WIN REACT overclocker cut=1 emotion=surprised | Player 1, you fooled us all. Respect the hustle. On screen: say 742.42, typed 744.27, gone 745.88: You, you fooled us all. Respect the hustle."},
+    {"clip": "shows/show3/show3.mp4", "master": true,
+     "in": 786.35, "len": "1bar",
+     "_box": "the end screen whole (YOU WIN and what the AIs thought): any zoom cuts the AIs' cards in half"},
+
+    {"_beat": "bars 27-30: the end card on the climax; the house gives a standing ovation", "clip": "plates/end_stage.mp4", "in": 0.0, "len": "4bar", "fade_out": 1.0,
+     "move": {"from": [0.5, 0.5, 1.0], "to": [0.5, 0.5, 1.06], "ease": "linear"}}
+  ],
+  "captions": [
+    {"kind": "hook", "text": "One of these robots|is human.", "at": "1", "until": "3", "x": 110, "y": 165, "size": 100,
+     "_why": "left-aligned over the dark flat, clear of SpaceXAI's antenna"},
+    {"kind": "hook", "text": "{you:It's you.}", "at": "2", "until": "3", "y": 300},
+
+    {"kind": "hook", "text": "{openai:OpenAI}", "panel": true, "at": "3", "len": "2b", "y": 930},
+    {"kind": "hook", "text": "{anthropic:Anthropic}", "panel": true, "at": "3.3", "len": "2b", "y": 930},
+    {"kind": "hook", "text": "{spacexai:SpaceXAI}", "panel": true, "at": "4", "len": "2b", "y": 930},
+    {"kind": "hook", "text": "{meta:Meta}", "panel": true, "at": "4.3", "len": "2b", "y": 930},
+
+    {"kind": "hook", "text": "Four AIs. {you:One fake.}", "at": "5", "until": "6", "veil": 0.3},
+    {"kind": "hook", "text": "Every scene, they {red:vote.}", "at": "6", "until": "7", "veil": 0.3},
+
+    {"kind": "hook", "text": "They get a secret note.", "at": "7", "until": "8", "y": 940, "panel": true},
+    {"kind": "hook", "text": "{you:You get a clue.}", "at": "8", "until": "9", "y": 940, "panel": true},
+
+    {"kind": "hook", "text": "Act it out.", "at": "9", "until": "10", "y": 150},
+    {"kind": "hook", "text": "{gold:Blend in.}", "at": "10", "until": "11", "y": 960},
+
+    {"kind": "hook", "text": "Survive to the {gold:final two.}", "at": "23.3", "until": "25", "y": 900},
+    {"kind": "title", "text": "Free on itch.io", "at": "27", "until": "31", "y": 540, "veil": 0.8, "veil_from": 470,
+     "_why": "the name over the dark audience, the veil only under the stage: the five robots stay in view above it"}
+  ],
+  "sounds": [
+    {"file": "SourceAssets/Audio/show/S_ApplauseWin.wav", "at": "26", "gain_db": 8, "fade_in": "1bar", "fade_out": 2.0,
+     "_why": "the game's own standing ovation at a win, under YOU WIN and the end card; it swells in so the climax lands clean, and carries the last 5 s once the music fades (from 28.4)"}
+  ]
+}

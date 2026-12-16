@@ -4,6 +4,7 @@ This is the list of every task that is done or cancelled, one line each, newest 
 
 | ID | Title | Result | Date |
 |---|---|---|---|
+| [T113](T113.md) | A cover, screenshots and a trailer that make people want to play | done | 2026-12-16 |
 | [T135](T135.md) | Accessibility options: a UI scale and an Extra time toggle | done | 2026-12-13 |
 | [T116](T116.md) | My own machines never count in the play stats | done | 2026-12-13 |
 | [T134](T134.md) | A copy pass on the game's strings, and one focus ring in `UIStyle` | done | 2026-12-11 |

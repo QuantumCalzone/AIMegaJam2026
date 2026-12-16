@@ -40,6 +40,9 @@ def main(argv):
     if verb == "start":
         world = game_world()
         unreal.SystemLibrary.execute_console_command(world, "au.DisableAppVolume 1")
+        # A submix auto-disables after 0.1 s of silence and then renders nothing, so the recording skipped every
+        # silent stretch (with the music muted, a 14-minute show came out as 7.5 minutes of sound). Render silence.
+        unreal.SystemLibrary.execute_console_command(world, "au.NeverDisableSubmixes 1")
         # The engine's red on-screen notes (for example "Video memory has been exhausted" while several
         # editors share the GPU) would land in the shot.
         unreal.SystemLibrary.execute_console_command(world, "DisableAllScreenMessages")
